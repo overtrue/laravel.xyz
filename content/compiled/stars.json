@@ -31,7 +31,7 @@
     "twitter_username": null,
     "public_repos": 11,
     "public_gists": 9,
-    "followers": 36360,
+    "followers": 36403,
     "following": 3,
     "created_at": "2010-11-01T20:15:30Z",
     "updated_at": "2026-12-02T01:34:14Z"
@@ -68,7 +68,7 @@
     "twitter_username": "freekmurze",
     "public_repos": 168,
     "public_gists": 21,
-    "followers": 5324,
+    "followers": 5331,
     "following": 17,
     "created_at": "2010-11-16T13:38:15Z",
     "updated_at": "2026-11-30T21:07:47Z"
@@ -105,10 +105,10 @@
     "twitter_username": "enunomaduro",
     "public_repos": 329,
     "public_gists": 23,
-    "followers": 9572,
+    "followers": 9587,
     "following": 9,
     "created_at": "2013-09-14T08:11:58Z",
-    "updated_at": "2026-11-24T14:51:21Z"
+    "updated_at": "2026-12-02T13:21:20Z"
   },
   {
     "name": "Mohamed Said",
@@ -178,9 +178,9 @@
     "hireable": null,
     "bio": "We create open source, digital products and courses for the developer community",
     "twitter_username": "spatie_be",
-    "public_repos": 583,
+    "public_repos": 628,
     "public_gists": 0,
-    "followers": 3912,
+    "followers": 3913,
     "following": 0,
     "created_at": "2014-05-09T16:26:39Z",
     "updated_at": "2026-09-08T12:11:06Z"
@@ -292,7 +292,7 @@
     "twitter_username": null,
     "public_repos": 93,
     "public_gists": 50,
-    "followers": 5715,
+    "followers": 5722,
     "following": 3,
     "created_at": "2013-02-22T14:58:02Z",
     "updated_at": "2026-08-09T11:31:29Z"
@@ -327,9 +327,9 @@
     "hireable": null,
     "bio": "CEO at @tighten. Podcaster (Laravel Podcast, Pragmatic AI, Business of Laravel), open source maintainer, blogger, etc.",
     "twitter_username": "mattstauffer",
-    "public_repos": 113,
+    "public_repos": 114,
     "public_gists": 48,
-    "followers": 2345,
+    "followers": 2346,
     "following": 19,
     "created_at": "2009-11-11T16:01:24Z",
     "updated_at": "2026-12-02T05:04:00Z"
@@ -366,7 +366,7 @@
     "twitter_username": "jbrooksuk",
     "public_repos": 76,
     "public_gists": 52,
-    "followers": 2449,
+    "followers": 2450,
     "following": 133,
     "created_at": "2010-04-17T14:13:52Z",
     "updated_at": "2026-11-19T14:47:49Z"
@@ -406,7 +406,7 @@
     "followers": 1192,
     "following": 8,
     "created_at": "2015-05-31T15:34:11Z",
-    "updated_at": "2026-12-01T08:27:57Z"
+    "updated_at": "2026-12-02T12:14:46Z"
   },
   {
     "name": "Mior Muhammad Zaki",
@@ -700,7 +700,7 @@
     "twitter_username": "seldaek",
     "public_repos": 324,
     "public_gists": 33,
-    "followers": 4730,
+    "followers": 4729,
     "following": 1,
     "created_at": "2010-01-16T18:28:47Z",
     "updated_at": "2026-11-28T17:42:14Z"
@@ -812,7 +812,7 @@
     "twitter_username": null,
     "public_repos": 243,
     "public_gists": 53,
-    "followers": 4057,
+    "followers": 4058,
     "following": 14,
     "created_at": "2011-05-23T08:11:19Z",
     "updated_at": "2026-11-08T22:25:34Z"
@@ -924,10 +924,10 @@
     "twitter_username": "reinink",
     "public_repos": 27,
     "public_gists": 68,
-    "followers": 3424,
+    "followers": 3431,
     "following": 0,
     "created_at": "2011-06-28T18:50:23Z",
-    "updated_at": "2026-11-17T15:50:11Z"
+    "updated_at": "2026-12-02T15:19:24Z"
   },
   {
     "name": "Nico Verbruggen",
@@ -959,9 +959,9 @@
     "hireable": null,
     "bio": "Software developer. You can find all of my public contributions here. Learn more on my website.",
     "twitter_username": null,
-    "public_repos": 80,
+    "public_repos": 81,
     "public_gists": 12,
-    "followers": 404,
+    "followers": 405,
     "following": 15,
     "created_at": "2013-02-27T11:50:57Z",
     "updated_at": "2026-11-18T20:03:34Z"
@@ -998,7 +998,7 @@
     "twitter_username": null,
     "public_repos": 178,
     "public_gists": 28,
-    "followers": 13457,
+    "followers": 13465,
     "following": 12,
     "created_at": "2013-05-02T15:35:48Z",
     "updated_at": "2026-11-12T14:24:07Z"
@@ -1036,7 +1036,7 @@
     "twitter_username": "evanyou",
     "public_repos": 198,
     "public_gists": 73,
-    "followers": 112304,
+    "followers": 112166,
     "following": 101,
     "created_at": "2010-11-28T01:05:40Z",
     "updated_at": "2026-10-29T12:18:16Z"
@@ -1072,7 +1072,7 @@
     "hireable": true,
     "bio": "Keep calm and coding.",
     "twitter_username": "overtrue666",
-    "public_repos": 126,
+    "public_repos": 127,
     "public_gists": 31,
     "followers": 7247,
     "following": 256,
@@ -1111,7 +1111,7 @@
     "twitter_username": "fabpot",
     "public_repos": 94,
     "public_gists": 12,
-    "followers": 13831,
+    "followers": 13836,
     "following": 0,
     "created_at": "2009-01-17T13:42:51Z",
     "updated_at": "2026-11-29T12:12:21Z"
@@ -1186,7 +1186,7 @@
     "twitter_username": "jeffrey_way",
     "public_repos": 67,
     "public_gists": 161,
-    "followers": 17288,
+    "followers": 17286,
     "following": 0,
     "created_at": "2010-01-15T20:52:15Z",
     "updated_at": "2026-04-23T17:12:36Z"

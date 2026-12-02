@@ -17,6 +17,7 @@ function restore(key:string):Draft | undefined {
 }
 for (const root of document.querySelectorAll<HTMLElement>('[data-quiz]')) {
   const id = root.dataset.quiz!, key = root.dataset.key!;
+  const quizBase = root.dataset.quizBase || '/challenges/';
   const stops:Stop[] = JSON.parse(root.dataset.stops!);
   const find = <T extends HTMLElement = HTMLElement>(selector:string) => root.querySelector<T>(selector)!;
   const stages = [...root.querySelectorAll<HTMLElement>('[data-question]')];
@@ -46,7 +47,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-quiz]')) {
     link.hidden = score() < passCount;
     if (!link.hidden) {
       const next = nextStop(stops,id);
-      link.href = next ? href('/challenges/'+next.id+'/') : href('/challenges/');
+      link.href = next ? href(quizBase+next.id+'/') : href(quizBase);
       link.querySelector('span')!.textContent = next ? t('Next round · ','下一关 · ') + next.title : t('View challenge trail','查看闯关全程');
     }
   }
@@ -57,7 +58,8 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-quiz]')) {
     result.hidden = !finished;
     for (const [i,stage] of stages.entries()) {
       const answered = i < draft.answers.length;
-      find('[data-signal="'+i+'"]').dataset.state = answered ? (right(i) ? 'correct' : 'wrong') : i === draft.index ? 'active' : 'waiting';
+      const signal = root.querySelector<HTMLElement>('[data-signal="'+i+'"]');
+      if (signal) signal.dataset.state = answered ? (right(i) ? 'correct' : 'wrong') : i === draft.index ? 'active' : 'waiting';
       stage.hidden = draft.index !== i;
       if (stage.hidden) continue;
       const hint = stage.querySelector('details');

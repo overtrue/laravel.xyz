@@ -132,6 +132,7 @@ test('course challenges grade locked answers, resume bilingually and keep person
     await page.waitForFunction(()=>document.querySelector('[data-total-score]')?.textContent==='100');
     assert.equal(await page.locator('[data-clears]').innerText(),'1');
     await page.locator('#quiz-record .record-cta').click();
+    await page.locator('[data-quiz-row="php-composer"][data-result="perfect"]').waitFor();
     assert.equal(await page.locator('[data-quiz-row="php-composer"]').getAttribute('data-result'),'perfect');
     assert.equal(await page.locator('[data-recommend]').getAttribute('href'),'/zh/challenges/taskboard/');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
@@ -154,6 +155,7 @@ test('course challenges grade locked answers, resume bilingually and keep person
     await open('/zh/courses/?route=ship&level=advanced');
     await page.locator('[data-roadmap][data-ready]').waitFor();
     await page.locator('.map-stats a').click();
+    await page.waitForFunction(() => document.querySelector('[data-recommend]')?.getAttribute('href') === '/zh/challenges/deploy-operate/');
     assert.equal(await page.locator('[data-recommend]').getAttribute('href'),'/zh/challenges/deploy-operate/');
     for (const id of urls.filter(id=>id!=='php-composer')) {
       await open('/zh/challenges/'+id+'/');
@@ -181,4 +183,22 @@ test('course challenges grade locked answers, resume bilingually and keep person
     await paper.locator('.quiz-paper summary').first().click();
     assert.ok(await paper.locator('.quiz-paper details').first().locator('strong').isVisible());
   } finally { await browser.close(); }
+});
+
+test('rust challenges stay off the PHP scoreboard', async () => {
+  const catalog = await (await fetch(origin + '/account-catalog.json')).json();
+  assert.equal(catalog.quizzes['rust-start'], '1100');
+  assert.equal(Object.keys(catalog.quizzes).filter(id => id.startsWith('rust-')).length, 7);
+  for (const locale of ['', '/zh']) {
+    const response = await fetch(origin + locale + '/rust/challenges/rust-start/');
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.ok(html.includes('data-key="1100"'));
+    assert.equal((html.match(/data-question="/g) || []).length, 4);
+    assert.equal((html.match(/type="radio"/g) || []).length, 12);
+  }
+  const home = await (await fetch(origin + '/')).text();
+  assert.equal((home.match(/data-path=/g) || []).length, 2);
+  const phpChallenges = await (await fetch(origin + '/challenges/')).text();
+  assert.equal((phpChallenges.match(/data-quiz-row=/g) || []).length, 9);
 });

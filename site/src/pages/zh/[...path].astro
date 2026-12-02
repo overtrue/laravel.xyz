@@ -14,14 +14,24 @@ import Ecosystem from '../ecosystem.astro';
 import About from '../about.astro';
 import Orbit from '../orbit.astro';
 import Privacy from '../privacy.astro';
+import RustHome from '../rust/index.astro';
+import RustCoursePage from '../rust/[course].astro';
+import RustLesson from '../rust/learn/[slug].astro';
+import RustChallenges from '../rust/challenges/index.astro';
+import RustChallenge from '../rust/challenges/[id].astro';
 import { getTools, sections, type Section, type Tool } from '../../data/catalog';
 import { getCourses, getGuidePages, type Course } from '../../lib/site';
+import { getRustCourses, getRustGuidePages } from '../../lib/rust';
+import type { RustCourseId } from '../../data/rust';
 
 type Page = {
-  kind: 'home' | 'learn' | 'courses' | 'challenges' | 'tools' | 'ecosystem' | 'about' | 'privacy' | 'orbit';
+  kind: 'home' | 'learn' | 'courses' | 'challenges' | 'tools' | 'ecosystem' | 'about' | 'privacy' | 'orbit' | 'rust' | 'rust-challenges';
 } | { kind: 'chapter'; chapter: Awaited<ReturnType<typeof getGuidePages>>[number] }
   | { kind: 'challenge'; id:CourseId }
   | { kind: 'course'; course: Course }
+  | { kind: 'rust-course'; course: Awaited<ReturnType<typeof getRustCourses>>[number] }
+  | { kind: 'rust-chapter'; chapter: Awaited<ReturnType<typeof getRustGuidePages>>[number] }
+  | { kind: 'rust-challenge'; id: RustCourseId }
   | { kind: 'tool'; tool: Tool }
   | { kind: 'catalog'; section: Section };
 
@@ -36,6 +46,8 @@ export async function getStaticPaths() {
     { params: { path: 'about' }, props: { kind: 'about' } },
     { params: { path: 'orbit' }, props: { kind: 'orbit' } },
     { params: { path: 'privacy' }, props: { kind: 'privacy' } },
+    { params: { path: 'rust' }, props: { kind: 'rust' } },
+    { params: { path: 'rust/challenges' }, props: { kind: 'rust-challenges' } },
   ];
 
   for (const chapter of await getGuidePages('zh')) {
@@ -44,6 +56,13 @@ export async function getStaticPaths() {
   for (const course of await getCourses('zh')) {
     pages.push({ params: { path: 'challenges/' + course.id }, props: { kind:'challenge', id:course.id } });
     if (course.id !== 'taskboard') pages.push({ params: { path: `courses/${course.id}` }, props: { kind: 'course', course } });
+  }
+  for (const chapter of await getRustGuidePages('zh')) {
+    pages.push({ params: { path: `rust/learn/${chapter.guide.id}` }, props: { kind: 'rust-chapter', chapter } });
+  }
+  for (const course of await getRustCourses('zh')) {
+    pages.push({ params: { path: `rust/${course.id}` }, props: { kind: 'rust-course', course } });
+    pages.push({ params: { path: `rust/challenges/${course.id}` }, props: { kind: 'rust-challenge', id: course.id } });
   }
   for (const tool of getTools('zh')) {
     pages.push({ params: { path: `tools/${tool.id}` }, props: { kind: 'tool', tool } });
@@ -71,3 +90,8 @@ const page: Page = Astro.props;
 {page.kind === 'about' && <About />}
 {page.kind === 'orbit' && <Orbit />}
 {page.kind === 'privacy' && <Privacy />}
+{page.kind === 'rust' && <RustHome />}
+{page.kind === 'rust-challenges' && <RustChallenges />}
+{page.kind === 'rust-course' && <RustCoursePage course={page.course} />}
+{page.kind === 'rust-chapter' && <RustLesson {...page.chapter} />}
+{page.kind === 'rust-challenge' && <RustChallenge id={page.id} />}

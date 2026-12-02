@@ -145,7 +145,7 @@ code { font-family: var(--mono); }
   .header-actions { gap: 7px; }
 }
 
-@media (max-width: 1130px) {
+@media (max-width: 1359px) {
   .header-inner { display:flex; flex-wrap:wrap; justify-content:space-between; column-gap:var(--space-3); row-gap:0; padding-top:10px; }
   .header-actions { margin-inline-start:auto; }
   .main-nav { order:1; flex:0 0 100%; min-width:0; margin-top:4px; justify-content:flex-start; flex-wrap:wrap; gap:1px; }

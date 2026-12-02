@@ -36,6 +36,7 @@ jobs:
       - run: node ./scripts/packages.js
       - run: node ./scripts/languages.js
       - name: Commit & Push
+        if: github.event_name != 'pull_request'
         run: |
           git config user.name github-actions
           git config user.email github-actions@github.com

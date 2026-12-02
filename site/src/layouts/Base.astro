@@ -27,6 +27,7 @@ const pageTitle = home ? `${siteName} · ${t('Free Laravel courses and ecosystem
 const sharedAnchors = ['/courses/', '/challenges/', '/ecosystem/', '/stars/', '/orbit/'].includes(englishPath);
 const navigation = [
   { title: t('Free courses', '免费课程'), path: '/courses/', icon: 'route' },
+  { title: 'Rust', path: '/rust/', icon: 'terminal' },
   { title: t('Ecosystem', '生态'), path: '/ecosystem/', icon: 'orbit' },
   { title: t('Docs', '文档'), path: '/docs/', icon: 'books' },
   { title: t('Packages', '扩展包'), path: '/packages/', icon: 'package' },
@@ -108,6 +109,7 @@ const navigation = [
         </div>
         <nav aria-label={t('Footer navigation', '页脚')}>
           <a href={href('/courses/')}>{t('Free learning paths','免费学习路线')}</a>
+          <a href={href('/rust/')}>Laravel Rust</a>
           <a href={href('/challenges/')}>{t('Course challenges','课程闯关')}</a>
           <a href={href('/ecosystem/')}>{t('Ecosystem', '生态选型')}</a>
           <a href={href('/orbit/')}>{t('My Orbit','我的小宇宙')}</a>

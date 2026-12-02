@@ -29,7 +29,8 @@ export function nextStop(stops:Stop[], after?:string) {
   const offset = path.findIndex(id => id === after) + 1;
   const order = new Set([...path.slice(offset), ...path.slice(0, offset), ...options]);
   for (const id of order) {
-    const stop = stops.find(item => item.id === id)!;
-    if (id !== after && (bestScore(id, stop.key) ?? -1) < passCount) return stop;
+    const stop = stops.find(item => item.id === id);
+    if (!stop || id === after) continue;
+    if ((bestScore(id, stop.key) ?? -1) < passCount) return stop;
   }
 }

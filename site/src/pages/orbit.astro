@@ -8,13 +8,18 @@ import LearningResume from '../components/LearningResume.astro';
 import { challengeIds, getChallenge } from '../data/challenges';
 import { getLocale, localize, withoutLocale } from '../lib/locale';
 import { coursePath } from '../data/courses';
+import { rustCoursePath } from '../data/rust';
 import { getCourses } from '../lib/site';
+import { getRustCourses } from '../lib/rust';
 import { searchEntries } from '../lib/search';
 const { locale, t, href } = localize(getLocale(Astro.url.pathname));
 const title = t('My Orbit','我的小宇宙');
 const description = t('Pick up your last lesson and revisit the people, tools and projects you saved.', '从上次的课时继续，找回你收藏的人物、工具和项目。');
 const items = (await searchEntries(locale)).map(entry => ({key:'key' in entry ? entry.key : withoutLocale(entry.href),link:entry.href,title:entry.title,type:entry.type}));
-const courses = await getCourses(locale);
+const finished = [
+  ...(await getCourses(locale)).map(course => ({ title: course.title, href: coursePath(course.id), lessons: course.lessons.map(lesson => lesson.id).join(' ') })),
+  ...(await getRustCourses(locale)).map(course => ({ title: course.title, href: rustCoursePath(course.id), lessons: course.lessons.map(lesson => lesson.id).join(' ') })),
+];
 const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
 ---
 <Base {title} {description}>
@@ -33,7 +38,7 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
     <AccountPanel/>
     <div class="orbit-quizzes" id="quiz-record"><QuizRecord/></div>
     <section class="course-finishes" data-finishes hidden aria-labelledby="finishes-title"><h2 id="finishes-title"><Icon name="flag" size={18}/>{t('Courses completed','已完成的课程')}</h2>
-      <ul role="list">{courses.map(course => <li data-finished-course={course.lessons.map(lesson => lesson.id).join(' ')} hidden><a href={href(coursePath(course.id))}><Icon name="check" size={15}/>{course.title}</a></li>)}</ul>
+      <ul role="list">{finished.map(course => <li data-finished-course={course.lessons} hidden><a href={href(course.href)}><Icon name="check" size={15}/>{course.title}</a></li>)}</ul>
     </section>
     <noscript><p>{t('Enable JavaScript to save items and see your progress on this device.','启用 JavaScript 后可在这台设备上收藏内容、查看进度。')}</p></noscript>
     <section id="collection" class="collection" aria-labelledby="collection-title">

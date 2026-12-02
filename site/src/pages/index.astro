@@ -51,6 +51,15 @@ const description = communityMission(locale) + ' ' + t('Free lessons for your fi
     </div>
   </section>
 
+  <section class="shell rust-entry" aria-labelledby="rust-entry-title">
+    <a href={href('/rust/')}>
+      <small>{t('Beta · separate from the PHP paths', '测试版 · 与 PHP 路线分开')}</small>
+      <h2 id="rust-entry-title">Laravel Rust</h2>
+      <p>{t('Build Field Notes in Rust, from laravel new --rust to a release checklist. Official APIs only, and the beta can still change.', '用 Rust 做 Field Notes，从 laravel new --rust 到发布清单。只采用官方接口，测试版仍可能变化。')}</p>
+      <span>{t('Open the Rust path', '进入 Rust 路线')} <Icon name="right" size={16}/></span>
+    </a>
+  </section>
+
   <div class="shell home-lab"><QuickLab id="blade"/><a class="text-link challenge-trail-link" href={href('/challenges/')}><Icon name="flag" size={16}/>{t('Play the course challenges','进入课程闯关')} <Icon name="right" size={15}/></a></div>
 
   <section class="people-spread" aria-labelledby="people-title"><div class="shell people-inner">
@@ -95,6 +104,13 @@ const description = communityMission(locale) + ' ' + t('Free lessons for your fi
 
 <style>
   .challenge-trail-link { margin-top:12px; }
+  .rust-entry { padding-bottom: clamp(28px, 4vw, 48px); }
+  .rust-entry a { display:block; padding:18px 0 20px; border-block:1px solid var(--line-strong); }
+  .rust-entry small { color:var(--accent); font:.72rem/1.4 var(--mono); letter-spacing:.03em; }
+  .rust-entry h2 { margin:8px 0 6px; font:560 clamp(1.6rem,2.4vw,2.2rem)/1.15 var(--display); letter-spacing:-.03em; }
+  .rust-entry p { max-width:62ch; margin:0; color:var(--muted); }
+  .rust-entry a > span { display:inline-flex; align-items:center; gap:6px; margin-top:12px; font-weight:600; }
+  .rust-entry a:hover h2, .rust-entry a:hover > span { color:var(--accent); }
   .frontispiece { overflow:hidden; background:var(--paper); border-bottom:1px solid var(--line); }
   .hero-inner { display:grid; grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr); gap:clamp(10px,2.3vw,38px); align-items:center; min-height:clamp(460px,39.5vw,645px); padding-block:clamp(38px,4.6vw,74px); }
   .hero-copy { min-width:0; container-type:inline-size; }

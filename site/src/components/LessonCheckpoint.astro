@@ -1,8 +1,8 @@
 ---
 import Icon from './Icon.astro';
 import { getLocale, localize } from '../lib/locale';
-interface Props { lesson:string; course:string; prompt:string }
-const { lesson, course, prompt } = Astro.props;
+interface Props { lesson:string; course:string; prompt:string; backHref?:string }
+const { lesson, course, prompt, backHref = '/courses/' } = Astro.props;
 const { t, href } = localize(getLocale(Astro.url.pathname));
 ---
 <section class="checkpoint" aria-labelledby="checkpoint-title">
@@ -10,7 +10,7 @@ const { t, href } = localize(getLocale(Astro.url.pathname));
   <p>{prompt}</p>
   <div class="checkpoint-actions">
     <button class="button primary" type="button" data-complete={lesson} aria-pressed="false" hidden><Icon name="check" size={17}/><span>{t('Complete task', '完成任务')}</span></button>
-    <a class="text-link" data-back-course={course} href={href('/courses/')}><Icon name="map" size={16}/>{t('Back to roadmap','返回路线图')}</a>
+    <a class="text-link" data-back-course={course} href={href(backHref)}><Icon name="map" size={16}/>{t('Back to roadmap','返回路线图')}</a>
   </div>
   <small data-completion-status role="status"></small>
   <div class="checkpoint-receipt" data-receipt hidden>

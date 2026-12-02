@@ -1,0 +1,124 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { rustLevels, rustStops, rustCoursePath, rustDocs } from '../../data/rust';
+import { getRustCourses } from '../../lib/rust';
+import { getLocale, localize } from '../../lib/locale';
+
+const { locale, t, href } = localize(getLocale(Astro.url.pathname));
+const courses = await getRustCourses(locale);
+const lessons = courses.reduce((sum, course) => sum + course.lessons.length, 0);
+const title = 'Laravel Rust';
+const description = t(
+  'A free, project-based path through the Laravel Rust beta. Build Field Notes from the first binary to a release checklist.',
+  '一套免费的 Laravel Rust 测试版实战路线。从第一个二进制做到发布清单，项目是 Field Notes。',
+);
+const first = courses[0]?.lessons[0];
+---
+<Base {title} {description}>
+  <div class="shell rust-home">
+    <header class="page-intro rust-intro">
+      <p class="rust-kicker"><i></i>{t('Beta · announced 1 December 2026', '测试版 · 2026 年 12 月 1 日发布')}</p>
+      <h1>Laravel Rust<em>.</em></h1>
+      <p>{t(
+        'Laravel, reimagined in Rust — not a line-by-line PHP port. This independent series builds one small notebook, Field Notes, from install to a production-minded beta deploy. APIs can still change before 1.0.',
+        '这是用 Rust 重新设计的 Laravel，不是 PHP 的逐行移植。这套独立课程用一个小笔记本 Field Notes，从安装做到面向生产的测试版发布。1.0 之前接口仍可能变化。',
+      )}</p>
+      <div class="rust-actions">
+        {first && <a class="button primary" href={href(`/rust/learn/${first.id}/`)}>{t('Start with the beta brief', '从测试版导读开始')} <Icon name="right" size={16}/></a>}
+        <a class="text-link" href={href('/rust/challenges/')}><Icon name="flag" size={16}/>{t('Course challenges', '课程闯关')}</a>
+      </div>
+      <p class="rust-credit">{t(
+        'Lessons follow the official docs and launch posts. Artisan Orbit writes them; they are not an official Laravel course.',
+        '课时依据官方文档和发布文。由 Artisan Orbit 编写，不是 Laravel 官方课程。',
+      )} <a href="https://laravel.com/rust/">{t('laravel.com/rust', 'laravel.com/rust')}</a></p>
+    </header>
+
+    <section class="rust-audiences" aria-label={t('Who this is for', '适合谁')}>
+      <article>
+        <h2>{t('You already write Laravel PHP', '你已经在写 Laravel PHP')}</h2>
+        <p>{t('Routes, validation, policies, and queues are still the job. The syntax is Rust, the checks move to compile time, and the stack is async.', '路由、验证、策略和队列仍是你的工作。语法换成 Rust，检查提前到编译期，整条栈是异步的。')}</p>
+      </article>
+      <article>
+        <h2>{t('Rust is new to you', '你刚接触 Rust')}</h2>
+        <p>{t('You do not need to know the borrow checker’s edge cases first. Each lesson shows the framework type, then the one Rust idea that makes that type compile.', '不必先啃借用检查器的边角。每一课先给出框架类型，再补上让它能编译的那一点 Rust。')}</p>
+      </article>
+    </section>
+
+    <section class="rust-path" aria-labelledby="rust-path-title">
+      <div class="section-heading"><h2 id="rust-path-title">{t('The Field Notes path', 'Field Notes 路线')}</h2><span>{t(`${courses.length} courses · ${lessons} lessons`, `${courses.length} 门课 · ${lessons} 节`)}</span></div>
+      <ol>
+        {courses.map((course, index) => {
+          const level = rustLevels.find(item => item.id === course.level)!;
+          const start = course.lessons[0];
+          return <li>
+            <a href={href(start ? `/rust/learn/${start.id}/` : rustCoursePath(course.id))}>
+              <span class="rust-index">{String(index + 1).padStart(2, '0')}</span>
+              <span>
+                <small><Icon name={rustStops[course.id].icon} size={14}/>{level[locale].title}</small>
+                <strong>{course.title}</strong>
+                <em>{course.description}</em>
+              </span>
+              <Icon name="right" size={18}/>
+            </a>
+          </li>;
+        })}
+      </ol>
+    </section>
+
+    <section class="rust-figures" aria-labelledby="rust-figures-title">
+      <h2 id="rust-figures-title">{t('Figures published with the launch', '随发布公布的数字')}</h2>
+      <p>{t(
+        'These numbers are from Laravel’s Cloud comparison of the same application, not from this site. A cold build is the part that gets slower.',
+        '这些数字来自 Laravel 在 Cloud 上对同一个应用的对比，不是本站测的。变慢的是冷构建。',
+      )}</p>
+      <dl>
+        <div><dt>{t('Peak throughput', '峰值吞吐')}</dt><dd>1,774 <span>req/s</span></dd><small>{t('Laravel PHP: 97 req/s on the same instance size', '同样实例规格下 Laravel PHP 为 97 req/s')}</small></div>
+        <div><dt>{t('Median latency at 50 req/s', '50 req/s 时的延迟中位数')}</dt><dd>62 <span>ms</span></dd><small>{t('Laravel PHP: 78 ms', 'Laravel PHP：78 ms')}</small></div>
+        <div><dt>{t('Memory at 50 req/s', '50 req/s 时的内存')}</dt><dd>16 <span>MB</span></dd><small>{t('Laravel PHP: 134 MB', 'Laravel PHP：134 MB')}</small></div>
+        <div><dt>{t('Cold build on Cloud', 'Cloud 上的冷构建')}</dt><dd>~3 <span>{t('min', '分钟')}</span></dd><small>{t('Laravel PHP: 27 seconds', 'Laravel PHP：27 秒')}</small></div>
+      </dl>
+      <p class="rust-source">{t('Method notes live on', '测量方法写在')} <a href="https://laravel.com/rust/">laravel.com/rust</a> {t('and', '和')} <a href="https://laravel.com/blog/laravel-rust-and-laravel-cloud-for-every-framework">{t('the Cloud launch post', 'Cloud 发布文')}</a>. {t('Docs:', '文档：')} <a href={rustDocs}>{rustDocs}</a></p>
+    </section>
+  </div>
+</Base>
+<style>
+  .rust-home { padding-bottom: var(--section-space); }
+  .rust-intro { max-width: 68ch; }
+  .rust-kicker { display:inline-flex; align-items:center; gap:8px; margin:0 0 14px; color:var(--accent); font:400 .74rem/1.4 var(--mono); letter-spacing:.03em; }
+  .rust-kicker i { width:7px; height:7px; border-radius:50%; background:var(--signal); }
+  .rust-intro h1 em { color:var(--accent); font-style:normal; }
+  .rust-actions { display:flex; flex-wrap:wrap; gap:10px 22px; align-items:center; margin-top:22px; }
+  .rust-credit { font-size:.92rem; }
+  .rust-credit a, .rust-source a { color:var(--accent); }
+  .rust-audiences { display:grid; grid-template-columns:1fr 1fr; gap:clamp(16px,3vw,40px); padding-block:8px 28px; border-bottom:1px solid var(--line); }
+  .rust-audiences h2 { margin:0 0 8px; font:560 1.2rem/1.3 var(--display); letter-spacing:-.03em; }
+  .rust-audiences p { margin:0; color:var(--muted); max-width:46ch; }
+  .rust-path { padding-top:clamp(28px,4vw,48px); }
+  .section-heading { display:flex; justify-content:space-between; gap:12px; align-items:baseline; flex-wrap:wrap; }
+  .section-heading h2 { margin:0; }
+  .section-heading span { color:var(--muted); font:.78rem/1.4 var(--mono); }
+  .rust-path ol { list-style:none; margin:18px 0 0; padding:0; border-top:1px solid var(--line-strong); }
+  .rust-path li + li { border-top:1px solid var(--line); }
+  .rust-path a { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:clamp(12px,2vw,22px); align-items:center; padding:16px 4px; }
+  .rust-path a:hover { background:var(--wash); }
+  .rust-index { font:.82rem var(--mono); color:var(--muted); }
+  .rust-path small { display:inline-flex; align-items:center; gap:6px; color:var(--accent); font:.74rem/1.4 var(--mono); }
+  .rust-path strong { display:block; margin-top:3px; font:560 1.28rem/1.25 var(--display); letter-spacing:-.03em; }
+  .rust-path em { display:block; margin-top:4px; color:var(--muted); font-style:normal; font-size:.94rem; }
+  .rust-figures { margin-top:clamp(36px,5vw,64px); padding-top:28px; border-top:1px solid var(--line-strong); }
+  .rust-figures h2 { margin-top:0; }
+  .rust-figures > p { max-width:62ch; color:var(--muted); }
+  .rust-figures dl { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; margin:22px 0; }
+  .rust-figures dt { color:var(--muted); font:.75rem/1.4 var(--mono); }
+  .rust-figures dd { margin:6px 0 0; font:560 clamp(1.6rem,2.4vw,2.2rem)/1 var(--display); letter-spacing:-.04em; }
+  .rust-figures dd span { font-size:.7em; color:var(--muted); }
+  .rust-figures small { display:block; margin-top:6px; color:var(--muted); font-size:.82rem; }
+  .rust-source { font-size:.9rem; color:var(--muted); }
+  @media(max-width:800px) {
+    .rust-audiences, .rust-figures dl { grid-template-columns:1fr 1fr; }
+  }
+  @media(max-width:560px) {
+    .rust-audiences, .rust-figures dl { grid-template-columns:1fr; }
+  }
+</style>

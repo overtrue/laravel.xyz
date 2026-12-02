@@ -3,10 +3,12 @@ import Icon from './Icon.astro';
 import type { CourseId } from '../data/courses';
 import { quizKey, quizPath } from '../data/quizzes';
 import { getLocale, localize } from '../lib/locale';
-const { id, optional = false } = Astro.props as {id:CourseId;optional?:boolean};
+const { id, optional = false, to, answerKey } = Astro.props as {id:CourseId | string; optional?:boolean; to?:string; answerKey?:string};
 const {t,href} = localize(getLocale(Astro.url.pathname));
+const key = answerKey ?? quizKey(id as CourseId);
+const destination = to ?? quizPath(id as CourseId);
 ---
-<a class="text-link course-challenge" data-course-quiz={id} data-key={quizKey(id)} href={href(quizPath(id))}><Icon name="flag" size={16}/>{optional ? t('Optional full-course quiz','选做 · 整门课的测验') : t('Course challenge','课程闯关')}<span hidden></span><Icon name="right" size={15}/></a>
+<a class="text-link course-challenge" data-course-quiz={id} data-key={key} href={href(destination)}><Icon name="flag" size={16}/>{optional ? t('Optional full-course quiz','选做 · 整门课的测验') : t('Course challenge','课程闯关')}<span hidden></span><Icon name="right" size={15}/></a>
 <script>
   import { bestScore } from '../scripts/quiz-progress';
   import { passCount, points } from '../lib/quiz-score';

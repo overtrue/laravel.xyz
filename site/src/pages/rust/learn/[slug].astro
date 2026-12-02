@@ -1,0 +1,205 @@
+---
+import { render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/Icon.astro';
+import LessonCheckpoint from '../../../components/LessonCheckpoint.astro';
+import { rustCoursePath, rustQuizPath, type RustCourseId } from '../../../data/rust';
+import { getRustGuidePages, type RustGuide } from '../../../lib/rust';
+import { getLocale, localize } from '../../../lib/locale';
+
+type Step = { id: string; title: string };
+interface Props {
+  guide: RustGuide;
+  course: { id: RustCourseId; level: string; title: string };
+  steps: Step[];
+}
+
+export async function getStaticPaths() {
+  return (await getRustGuidePages('en')).map(props => ({ params: { slug: props.guide.id }, props }));
+}
+
+const { t, href } = localize(getLocale(Astro.url.pathname));
+const { guide, course, steps } = Astro.props;
+const { Content, headings } = await render(guide);
+const { title, description, minutes, sources, checkpoint } = guide.data;
+const at = steps.findIndex(step => step.id === guide.id);
+const before = steps[at - 1];
+const next = steps[at + 1];
+const endUrl = href(rustQuizPath(course.id));
+const endTitle = t('Take the course challenge', '进入课程闯关');
+---
+<Base {title} {description} article>
+  <div class="shell">
+    <header class="page-intro article-intro">
+      <nav class="breadcrumbs" aria-label={t('Breadcrumb', '面包屑')}><a href={href('/rust/')}>Laravel Rust</a><Icon name="chevron" size={15}/><a href={href(rustCoursePath(course.id))}>{course.title}</a></nav>
+      <h1>{title}</h1>
+      <p>{description}</p>
+      <div class="lesson-tools">
+        <div class="article-meta"><span class="tag free-tag"><Icon name="flag" size={14}/>{t('Free task', '免费任务')}</span><span class="tag">{t('Beta', '测试版')}</span><span><Icon name="clock" size={15}/> {minutes}{t(' min', ' 分钟')}</span></div>
+        <nav class="step-rail" data-steps data-end={next ? '' : endUrl} data-end-title={endTitle} aria-label={t('Course', '本课程')}>
+          <small>{t('Course', '本课程')} · {at + 1}/{steps.length}</small>
+          {steps.map((step, index) => {
+            const number = String(index + 1).padStart(2, '0');
+            return <a data-rail={step.id} href={href(`/rust/learn/${step.id}/`)} aria-current={step.id === guide.id ? 'step' : undefined} title={step.title}><span>{number}</span><Icon name="check" size={14}/></a>;
+          })}
+        </nav>
+      </div>
+    </header>
+    <article class="article-layout">
+      <aside class="article-toc">
+        <nav aria-label={t('On this page', '本篇目录')}>
+          <h2><Icon name="list" size={16}/>{t('On this page', '本篇目录')}</h2>
+          <ul>{headings.filter(heading => heading.depth === 2).map(heading => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ul>
+        </nav>
+      </aside>
+      <div class="guide-body">
+        <div class="guide-content"><div class="prose" data-guide-text><Content /></div></div>
+        <LessonCheckpoint lesson={guide.id} course={course.id} prompt={checkpoint} backHref="/rust/"/>
+        <aside class="article-sources" aria-labelledby="source-heading">
+          <h2 id="source-heading">{t('References', '参考文档')}</h2>
+          <ul>{sources.map(({ label, url }) => <li><a href={url}>{label} <Icon name="external" size={14}/></a></li>)}</ul>
+        </aside>
+        <div class="read-controls" data-read-controls hidden>
+          <button class="button" type="button" data-read-button={guide.id} aria-pressed="false"><Icon name="mark" size={16}/><span>{t('Mark as read', '标为已读')}</span></button>
+          <small aria-live="polite" data-read-status></small>
+        </div>
+        <nav class="article-paging" aria-label={t('Lesson navigation', '课时导航')}>
+          {before && <a href={href(`/rust/learn/${before.id}/`)}><small><Icon name="left" size={15}/>{t('Previous lesson', '上一课')}</small><strong>{before.title}</strong></a>}
+          <a data-paging-next href={next ? href(`/rust/learn/${next.id}/`) : endUrl}><small data-paging-label>{next ? t('Next lesson', '下一课') : t('Up next', '接下来')} <Icon name="right" size={15}/></small><strong>{next?.title ?? endTitle}</strong></a>
+        </nav>
+      </div>
+    </article>
+  </div>
+</Base>
+<script>
+  import { rememberLesson } from '../../../scripts/orbit';
+  import { isDone, markDone } from '../../../scripts/learning';
+  import { getReadGuides, markRead } from '../../../scripts/reading';
+  import { getLocale, localize } from '../../../lib/locale';
+  const { t } = localize(getLocale(location.pathname));
+  const complete = document.querySelector<HTMLButtonElement>('[data-complete]')!;
+  const status = document.querySelector<HTMLElement>('[data-completion-status]')!;
+  const slug = complete.dataset.complete!;
+  rememberLesson(slug);
+  const steps = [...document.querySelectorAll<HTMLAnchorElement>('[data-rail]')];
+  const receipt = document.querySelector<HTMLElement>('[data-receipt]')!;
+  const nextCheckpoint = document.querySelector<HTMLAnchorElement>('[data-next-checkpoint]')!;
+  const rail = document.querySelector<HTMLElement>('[data-steps]')!;
+  function renderCompletion() {
+    for (const step of steps) {
+      const done = isDone(step.dataset.rail!);
+      step.toggleAttribute('data-done', done);
+      if (done) step.setAttribute('aria-description', t('Completed', '已完成'));
+      else step.removeAttribute('aria-description');
+    }
+    const done = isDone(slug);
+    receipt.hidden = !done;
+    const at = steps.findIndex(step => step.dataset.rail === slug);
+    const next = done ? [...steps.slice(at + 1), ...steps.slice(0, at)].find(step => !isDone(step.dataset.rail!)) : steps[at + 1];
+    const nextHref = next?.getAttribute('href') ?? rail.dataset.end ?? '';
+    const nextTitle = next?.title ?? rail.dataset.endTitle ?? '';
+    const pager = document.querySelector<HTMLAnchorElement>('[data-paging-next]')!;
+    if (nextHref) pager.setAttribute('href', nextHref);
+    pager.querySelector('strong')!.textContent = nextTitle;
+    pager.querySelector('[data-paging-label]')!.firstChild!.textContent = (next ? t('Next lesson', '下一课') : t('Up next', '接下来')) + ' ';
+    if (done) {
+      const count = steps.filter(step => isDone(step.dataset.rail!)).length;
+      receipt.querySelector('[data-receipt-label]')!.textContent = next ? t(count + ' of ' + steps.length + ' tasks complete', '已完成 ' + count + ' / ' + steps.length + ' 个任务') : t('Course complete!', '这门课完成了！');
+      nextCheckpoint.setAttribute('href', nextHref);
+      nextCheckpoint.textContent = t('Up next · ', '接下来 · ') + nextTitle + ' →';
+    }
+    complete.setAttribute('aria-pressed', String(done));
+    complete.querySelector('span')!.textContent = done ? t('Completed · undo', '已完成 · 撤销') : t('Complete task', '完成任务');
+  }
+  complete.hidden = false;
+  renderCompletion();
+  complete.addEventListener('click', () => {
+    const done = !isDone(slug);
+    if (markDone(slug, done)) {
+      renderCompletion();
+      status.textContent = done ? t('Task saved on this device.', '已在这台设备上标记完成。') : t('Task reopened.', '任务已重新开放。');
+    } else status.textContent = t('This browser could not save your progress.', '当前浏览器无法保存进度。');
+  });
+  window.addEventListener('pageshow', () => { rememberLesson(slug); renderCompletion(); });
+  window.addEventListener('storage', renderCompletion);
+  window.addEventListener('orbit:activity', renderCompletion);
+
+  document.querySelectorAll<HTMLElement>('[data-guide-text] pre.astro-code').forEach((pre, index) => {
+    const panel = document.createElement('div');
+    panel.className = 'guide-code';
+    pre.before(panel);
+    panel.append(pre);
+    pre.id = `example-${index + 1}`;
+    pre.tabIndex = 0;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.copy = pre.id;
+    button.setAttribute('aria-live', 'polite');
+    button.textContent = t('Copy', '复制');
+    panel.prepend(button);
+  });
+
+  const readButton = document.querySelector<HTMLButtonElement>('[data-read-button]');
+  const readStatus = document.querySelector<HTMLElement>('[data-read-status]');
+  if (readButton?.dataset.readButton && readStatus && getReadGuides()) {
+    const id = readButton.dataset.readButton;
+    const label = readButton.querySelector('span')!;
+    const sync = () => {
+      const marked = getReadGuides()?.has(id) ?? false;
+      readButton.setAttribute('aria-pressed', String(marked));
+      label.textContent = marked ? t('Read', '已读') : t('Mark as read', '标为已读');
+    };
+    sync();
+    window.addEventListener('orbit:activity', sync);
+    window.addEventListener('storage', sync);
+    document.querySelector<HTMLElement>('[data-read-controls]')!.hidden = false;
+    readButton.addEventListener('click', () => {
+      if (markRead(id, !getReadGuides()?.has(id))) {
+        sync();
+        readStatus.textContent = t('Reading mark updated.', '已更新阅读标记。');
+      } else readStatus.textContent = t('This browser could not save your progress.', '当前浏览器无法保存进度。');
+    });
+  }
+</script>
+<style>
+  .article-intro { max-width:none; padding-bottom:24px; border-bottom:1px solid var(--line-strong); }
+  .article-intro h1 { max-width:26ch; }
+  .lesson-tools { display:flex; flex-wrap:wrap; align-items:center; gap:9px 24px; justify-content:space-between; margin-top:18px; }
+  .article-meta { display:flex; align-items:center; flex-wrap:wrap; gap:10px 16px; color:var(--muted); font-size:.85rem; }
+  .article-meta > span:has(svg) { display:inline-flex; align-items:center; gap:6px; }
+  .step-rail { display:flex; align-items:center; flex-wrap:wrap; row-gap:5px; }
+  .step-rail small { margin-inline-end:8px; font:var(--caption)/1.45 var(--mono); color:var(--muted); }
+  .step-rail a { position:relative; width:34px; height:34px; display:grid; place-items:center; border-block:1px solid var(--line-strong); border-left:1px solid var(--line-strong); color:var(--muted); font:var(--caption)/1.4 var(--mono); }
+  .step-rail a:last-child { border-right:1px solid var(--line-strong); }
+  .step-rail a[aria-current] { color:var(--accent); background:var(--accent-wash); box-shadow:inset 0 -2px var(--signal); }
+  .step-rail a:hover { color:white; background:var(--ink); }
+  .step-rail a :global(svg), .step-rail [data-done] span { display:none; }
+  .step-rail [data-done] :global(svg) { display:block; }
+  .article-layout { display:grid; grid-template-columns:minmax(0,1fr) clamp(185px,22%,280px); grid-template-areas:"reading toc"; column-gap:clamp(20px,5vw,72px); align-items:start; padding-top:20px; }
+  .article-toc { position:sticky; top:20px; grid-area:toc; border-left:1px solid var(--line-strong); padding:3px 0 4px 18px; }
+  .article-toc h2 { display:flex; align-items:center; gap:7px; font-size:.97rem; font-weight:620; }
+  .article-toc ul { list-style:none; margin:9px 0 0; padding:0; }
+  .article-toc a { display:block; font-size:.87rem; padding:6px 0; color:var(--muted); }
+  .article-toc a:hover { text-decoration:underline; }
+  .guide-body { min-width:0; grid-area:reading; }
+  .guide-content > .prose { max-width:76ch; }
+  .guide-content { display:contents; }
+  .article-sources { border-top:1px solid var(--line); margin:29px 0; padding:20px 0 0; }
+  .article-sources h2 { font-size:1rem; }
+  .article-sources ul { display:flex; flex-wrap:wrap; gap:6px 18px; list-style:none; padding:0; }
+  .article-sources a { color:var(--accent); font-size:.9rem; padding-block:5px; }
+  .read-controls { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-block:24px; color:var(--muted); }
+  .read-controls button[aria-pressed="true"] { background:var(--accent-wash); color:var(--accent); }
+  .article-paging { display:flex; flex-wrap:wrap; gap:0; border-block:1px solid var(--line); }
+  .article-paging a { display:grid; flex:1; min-width:min(210px,100%); gap:6px; border:1px solid var(--line); background:var(--surface); padding:15px; border-radius:var(--radius); }
+  .article-paging a:hover { background:var(--wash); }
+  .article-paging small { color:var(--muted); }
+  .guide-body :global(.guide-code) { position:relative; background:var(--wash); border:1px solid var(--line); border-radius:var(--radius); margin-block:1.15em; padding-top:36px; }
+  .guide-body :global(.guide-code pre) { margin:0; border:0; border-top:1px solid var(--line); border-radius:0 0 var(--radius) var(--radius); }
+  .guide-body :global(.guide-code button) { position:absolute; top:5px; right:7px; padding:4px 9px; border-radius:var(--radius); border:1px solid var(--line-strong); background:var(--surface); color:var(--ink); font-size:.77rem; }
+  @media (max-width:800px) {
+    .article-layout { grid-template-columns:minmax(0,1fr); grid-template-areas:"toc" "reading"; row-gap:16px; padding-top:0; }
+    .article-toc { position:static; padding:11px 14px; border:1px solid var(--line); }
+    .article-intro { padding-block:clamp(19px,5vw,32px) 14px; }
+  }
+</style>

@@ -21,7 +21,7 @@ const groups = [
   <div class="shell arena">
     <nav class="breadcrumbs" aria-label={t('Breadcrumb','面包屑')}><a href={href('/courses/')}>{t('Free courses','免费课程')}</a><Icon name="chevron" size={15}/><span>{title}</span></nav>
     <header class="arena-intro">
-      <div><h1>{title}<em>.</em></h1><p>{t('Choose a course. Solve '+questionCount+' scenarios. Get '+passCount+' right to clear the round.','挑一门课，挑战 '+questionCount+' 道实战题。答对 '+passCount+' 道就能过关。')}</p></div>
+      <div><h1>{title}</h1><p>{t('Choose a course. Solve '+questionCount+' scenarios. Get '+passCount+' right to clear the round.','挑一门课，挑战 '+questionCount+' 道实战题。答对 '+passCount+' 道就能过关。')}</p></div>
       <QuizRecord hub/>
     </header>
     <div id="rounds" class="rounds">
@@ -54,7 +54,7 @@ const groups = [
   .arena { padding-block:var(--intro-space) var(--section-space); }
   .arena-intro { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(290px,.8fr); gap:clamp(20px,6vw,80px); align-items:center; margin:20px 0 clamp(30px,5vw,66px); }
   h1 { max-width:16ch; }
-  h1 em { color:var(--accent); font-style:normal; } .arena-intro p { max-width:42ch; color:var(--muted); margin:var(--space-3) 0 0; font-size:var(--lead); line-height:1.6; }
+  .arena-intro p { max-width:42ch; color:var(--muted); margin:var(--space-3) 0 0; font-size:var(--lead); line-height:1.6; }
   .round-group { display:grid; grid-template-columns:minmax(145px, .6fr) minmax(0,1.4fr); gap:clamp(14px,3vw,46px); align-items:start; padding:clamp(17px,2.5vw,29px) 0; border-top:1px solid var(--line-strong); }
   .round-group header { padding-top:3px; } .round-group header a { margin-top:6px; font-size:.83rem; }
   details.round-group { display:block; }
@@ -64,7 +64,7 @@ const groups = [
   h2 { margin-top:5px; font:550 clamp(1.15rem,1.8vw,1.65rem)/1.22 var(--display); letter-spacing:-.028em; }
   .round-group ul { padding:0; margin:0; list-style:none; } .round-group li+li { border-top:1px solid var(--line); }
   .round-row { display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; gap:12px; align-items:center; padding:8px 6px; min-height:52px; }
-  .round-row:hover { background:#f4f1f7; } .round-icon { display:grid; place-items:center; width:37px; height:37px; color:#655476; background:#efebf2; }
+  .round-row:hover { background:var(--wash); } .round-icon { display:grid; place-items:center; width:37px; height:37px; color:var(--olive); background:var(--olive-wash); }
   .round-row strong { font-weight:550; line-height:1.38; } .round-row small { color:var(--muted); font-size:.76rem; }
   .round-row[data-result=passed] .round-icon { background:#e3efdf; color:#386740; } .round-row[data-result=perfect] .round-icon { background:#fff0cf; color:#76531c; }
   @media(max-width:700px){.arena-intro { grid-template-columns:1fr; } .round-group { grid-template-columns:1fr; gap:9px; }}

@@ -96,12 +96,12 @@ const lessonPath = '/learn/' + lab.lesson + '/';
   .lab-stamp small { display:block; color:var(--muted); font-size:.76rem; font-weight:450; margin-top:3px; }
   .lab-console { align-self:center; border-left:1px solid color-mix(in srgb,var(--lab-ink) 20%,transparent); }
   .lab-file { color:var(--lab-ink); }
-  .snippet { margin:9px 0 15px; padding:12px 14px; border-radius:3px; background:#282630; color:#fff8eb; }
+  .snippet { margin:9px 0 15px; padding:12px 14px; border-radius:var(--radius); background:var(--night); color:var(--night-ink); }
   pre { margin:0; overflow-x:auto; font:400 .86rem/1.6 var(--mono); }
   .lab-output { display:flex; align-items:baseline; gap:7px; padding-top:6px; color:#bedfbd; font:.72rem/1.55 var(--mono); }
   .lab-output code { overflow-wrap:anywhere; }
   .lab-options { display:flex; flex-wrap:wrap; gap:7px; }
-  .lab-options button { gap:7px; padding:8px 11px; min-height:40px; max-width:100%; overflow-wrap:anywhere; text-align:left; color:var(--ink); background:var(--surface); border:1px solid #b9b6c1; border-radius:4px; font-size:.85rem; font-weight:550; }
+  .lab-options button { gap:7px; padding:8px 11px; min-height:40px; max-width:100%; overflow-wrap:anywhere; text-align:left; color:var(--ink); background:var(--surface); border:1px solid var(--line-strong); border-radius:var(--radius); font-size:.85rem; font-weight:550; }
   .lab-options button:hover,.lab-options button:focus-visible { border-color:var(--lab-ink); }
   .answer-marker { width:9px; height:9px; flex:none; border:1.4px solid #807b89; border-radius:50%; }
   .lab-options [data-answer-state="correct"] { border-color:#418260; background:#e2f2e7; }

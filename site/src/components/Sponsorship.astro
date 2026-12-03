@@ -14,10 +14,10 @@ const { t } = localize(getLocale(Astro.url.pathname));
   <a href={sponsor} class="sponsor-button">{t('GitHub Sponsors','去 GitHub 赞助')}<Icon name="external" size={16}/></a>
 </aside>
 <style>
-.support { display:flex; align-items:center; gap:clamp(12px,2vw,28px); padding:clamp(17px,2.5vw,32px); margin-top:clamp(32px,5vw,66px); border-block:1px solid #e4cfc7; background:#fbf1eb; color:#332624; }
+.support { display:flex; align-items:center; gap:clamp(12px,2vw,28px); padding:clamp(17px,2.5vw,32px); margin-top:clamp(32px,5vw,66px); border-block:1px solid var(--line); background:var(--wash); color:var(--ink); }
 .support h2 { margin:0; font:560 clamp(1.28rem,2.1vw,1.95rem)/1.2 var(--display); letter-spacing:-.036em; }
-.support p { margin:5px 0 0; color:#654f4a; font-size:.91rem; line-height:1.55; }
-.sponsor-button { display:inline-flex; gap:7px; align-items:center; flex:none; margin-left:auto; padding:9px 13px; min-height:40px; color:#71372d; background:#fffaf6; border:1px solid #c79d92; border-radius:4px; font-size:.85rem; font-weight:600; }
-.sponsor-button:hover { background:#ffe2d6; }
+.support p { margin:5px 0 0; color:var(--muted); font-size:.91rem; line-height:1.55; }
+.sponsor-button { display:inline-flex; gap:7px; align-items:center; flex:none; margin-left:auto; padding:9px 13px; min-height:40px; color:var(--ink); background:var(--paper); border:1px solid var(--control-border); border-radius:var(--radius); font-size:.85rem; font-weight:600; }
+.sponsor-button:hover { background:var(--accent-wash); }
 @media(max-width:650px) { .support { display:grid; grid-template-columns:auto minmax(0,1fr); gap:8px 14px; } .support>svg { width:44px; height:auto; align-self:start; } .sponsor-button { grid-column:2; margin:0; justify-self:start; } }
 </style>

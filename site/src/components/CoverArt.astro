@@ -5,42 +5,38 @@ interface Props { art: Artwork }
 const { art } = Astro.props;
 const { t } = localize(getLocale(Astro.url.pathname));
 const course = art === 'web' || art === 'api' || art === 'ship';
-const tint = art === 'web' ? '#df432b' : art === 'api' ? '#6452bd' : art === 'ship' ? '#b6abff' : '#cf3c26';
 const label = {
   web:t('Taskboard','任务看板'), api:'JSON API', ship:t('Deployment','部署'),
   atlas:t('Documentation','文档'), instruments:'php artisan', dependencies:'composer.json', community:t('Community','社区'),
 }[art];
 ---
-<svg class:list={['cover-art', { course }]} viewBox={course ? '0 0 570 220' : '0 0 350 230'} style={'--tint:'+tint} data-vector={art} aria-hidden="true" focusable="false">
+<svg class:list={['cover-art', { course }]} viewBox={course ? '0 0 570 220' : '0 0 350 230'} data-vector={art} aria-hidden="true" focusable="false">
   {art === 'web' && <g>
-    <g class="wire" stroke="#e6afa1"><path d="M25 153h80q14 0 14-14v-26q0-12 12-12h85"/><path d="M66 164h43q21 0 21-22v-24q0-6 6-6h80"/></g>
-    <rect x="32" y="123" width="108" height="25" rx="12.5" fill="#fffaf7" stroke="#e9bcac"/><text class="code" x="48" y="140" fill="#8e4033">GET /tasks</text>
-    <rect x="201" y="26" width="262" height="160" rx="7" fill="white" stroke="#c59d92"/><path d="M202 53h260" stroke="#e5d9d5"/>
-    <g fill="#ceaaa0">{[215,223,231].map(cx=><circle cx={cx} cy="40" r="2.3"/>)}</g>
-    <rect x="270" y="34" width="120" height="13" rx="6" fill="#f7efeb"/><text class="micro" x="329" y="43.5" text-anchor="middle">localhost/tasks</text>
-    <text class="headline" x="219" y="83">{label}</text><path d="M220 95h222" stroke="#ebe3e0"/>
-    <rect x="219" y="107" width="106" height="59" rx="3" fill="#fff0e9"/><rect x="334" y="107" width="110" height="59" rx="3" fill="#f2f1f5"/>
-    <circle cx="229" cy="118" r="2.6" fill="#e65b38"/><text class="micro" x="236" y="121">{t('To do','待办')}</text><circle cx="345" cy="118" r="2.6" fill="#7a7597"/><text class="micro" x="352" y="121">{t('Done','已完成')}</text>
-    <g stroke-linecap="round"><path d="M231 135h66m-66 9h48" stroke="white" stroke-width="4"/><path d="M231 135h48m-48 9h27" stroke="#cda89b" stroke-width="2"/><path d="m345 138 3 3 6-7" stroke="#776395" fill="none" stroke-width="1.4"/><path d="M361 138h56m-56 8h35" stroke="#c7bfce" stroke-width="2"/></g>
-    <g class="float"><rect x="421" y="152" width="97" height="28" rx="14" fill="#e34c30"/><text class="code" x="437" y="170" fill="white">+ {t('New task','新任务')}</text></g>
+    <g fill="none" stroke="#9c321a" stroke-width="2"><path d="M0 138h73l24-24h70m264-30h45l28-28h66"/><path d="M0 152h81l24-24h62m264-30h53l28-28h58"/></g>
+    <path d="M151 26h266v161H151z" fill="#fff5e7"/><path d="M151 26h266v25H151z" fill="#ffd9c2"/>
+    <g fill="#b77258">{[165,174,183].map(cx=><circle cx={cx} cy="39" r="2"/>)}</g>
+    <text x="225" y="43" class="micro" fill="#774632">localhost/tasks</text>
+    <text x="168" y="81" class="headline">{label}</text><path d="M168 91h229" stroke="#dec6b3"/>
+    <g fill="#efddc7"><path d="M168 102h110v66H168z"/><path d="M286 102h111v66H286z"/></g>
+    <text x="177" y="119" class="code" fill="#61422c">{t('To do','待办')}</text><text x="295" y="119" class="code" fill="#61422c">{t('Done','已完成')}</text>
+    <g stroke="#a5896e" stroke-width="2"><path d="M177 132h68m-68 10h51m68-10h77m-77 10h48"/></g>
+    <g class="float"><path d="M376 148h101v30H376z" fill="#6d2513"/><text class="code" x="388" y="167" fill="#fff5e7">+ {t('New task','新任务')}</text></g>
   </g>}
   {art === 'api' && <g>
-    <g class="wire" stroke="#a59acc"><path d="M32 83h90q12 0 12 12v20q0 10 12 10h69"/><path d="M477 156h42q10 0 10-10v-19h19"/></g>
-    <rect x="38" y="48" width="133" height="27" rx="13.5" fill="#faf8ff" stroke="#bcb0d8"/><text class="code" x="53" y="66" fill="#544180">GET /api/tasks</text>
-    <rect x="189" y="28" width="281" height="160" rx="7" fill="#fcfbff" stroke="#b2a8ca"/><path d="M190 57h279" stroke="#d9d2e7"/>
-    <text class="code" x="207" y="47" fill="#615188">application/json</text><g fill="#9f95b2">{[439,447,455].map(cx=><circle cx={cx} cy="43" r="2"/>)}</g>
-    <g class="json" font-family="var(--mono)" font-size="16"><text x="207" y="80" fill="#68549e">{'{'}</text><text x="225" y="104" fill="#76549d">"data"<tspan fill="#383642">: [</tspan></text><text x="241" y="127" fill="#514c5d">{'{ '}<tspan fill="#996342">"id"</tspan>: 1<tspan> {'}'}</tspan></text><text x="226" y="150" fill="#383642">]</text><text x="207" y="172" fill="#68549e">{'}'}</text></g>
-    <g class="float"><rect x="420" y="146" width="93" height="29" rx="14.5" fill="#6654ba"/><circle cx="436" cy="161" r="2.8" fill="#e3dbff"/><text class="code" x="447" y="165" fill="white">200 OK</text></g>
+    <g fill="none" stroke="#83aeff" stroke-width="2"><path d="M0 70h72l29 30h55M0 82h68l29 30h59m243 38h74l30-30h69"/><path d="M399 163h80l30-30h61"/></g>
+    <path d="M145 32h249v164H145z" fill="#102f78"/><path d="M154 24h227l23 23v140H154z" fill="#f2f6ff"/>
+    <path d="M381 24v23h23" fill="#b9d3fc"/>
+    <text class="code" x="172" y="48" fill="#304d81">GET /api/tasks</text><path d="M172 59h211" stroke="#c5d5ef"/>
+    <g class="json" font-family="var(--mono)" font-size="16" fill="#21477b"><text x="172" y="84">{'{'}</text><text x="192" y="108">"data": [</text><text x="216" y="132">{'{ "id": 1 }'}</text><text x="192" y="154">]</text><text x="172" y="174">{'}'}</text></g>
+    <g class="float"><path d="M363 135h95v30h-95z" fill="#bbd9ff"/><circle cx="378" cy="150" r="3" fill="#264a80"/><text class="code" x="388" y="154" fill="#193969">200 OK</text></g>
   </g>}
   {art === 'ship' && <g>
-    <g class="wire" stroke="#736b99"><path d="M13 140h110q13 0 13-13V95q0-12 12-12h67"/><path d="M436 148h46q11 0 11-11v-17h52"/></g>
-    <rect x="33" y="107" width="114" height="26" rx="13" fill="#2c293b" stroke="#6a627f"/><text class="code" x="49" y="124" fill="#e2d6f4">$ git push</text>
-    <rect x="188" y="28" width="277" height="159" rx="7" fill="#282833" stroke="#777486"/><path d="M189 57h275" stroke="#484552"/>
-    <circle cx="207" cy="43" r="3.1" fill="#b4a2ff"/><text class="code" x="219" y="47" fill="#ece8fc">{t('Release pipeline','发布流水线')}</text>
-    <g fill="none" stroke="#9a8acd" stroke-width="1.4"><path d="M219 104h77q9 0 9 9v8q0 8 9 8h44m-53-18v-21q0-7 8-7h55"/><circle cx="220" cy="104" r="8" fill="#423c57"/><circle cx="367" cy="83" r="8" fill="#423c57"/><circle cx="361" cy="129" r="8" fill="#423c57"/></g>
-    <g fill="none" stroke="#d4ccff" stroke-width="1.5" stroke-linecap="round"><path d="m217 104 2 2 4-5m141-18 2 2 4-5m-12 46 2 2 4-5"/></g>
-    <g class="micro" fill="#d2ccd9"><text x="204" y="133">Build</text><text x="381" y="86">Test</text><text x="375" y="133">Deploy</text></g>
-    <g class="float"><rect x="411" y="156" width="99" height="27" rx="13.5" fill="#d6cef7"/><path d="M422 170h5l3-5 3 10 3-5h4" fill="none" stroke="#574384" stroke-width="1.3"/><text class="micro" x="447" y="173" fill="#42335b">Healthy</text></g>
+    <path d="M0 106h143m271 23h156" stroke="#bac59a" stroke-width="2" stroke-dasharray="5 5"/>
+    <path d="M139 29h288v157H139z" fill="#292c21"/><path d="M139 29h288v30H139z" fill="#373b2c"/>
+    <circle cx="157" cy="44" r="3" fill="#cde995"/><text class="code" x="168" y="48" fill="#faf7e8">{label}</text>
+    <g fill="none" stroke="#bcce91" stroke-width="2"><path d="M174 103h70l23-22h55m-78 22 30 30h45"/><path d="M165 96h15v15h-15zm159-22h15v15h-15zm-3 52h15v15h-15z" fill="#535d3c"/></g>
+    <g class="code" fill="#f1f3e1"><text x="154" y="135">Build</text><text x="347" y="86">Test</text><text x="345" y="138">Deploy</text></g>
+    <g class="float"><path d="M382 153h84v27h-84z" fill="#d1e1a7"/><text class="code" x="396" y="171" fill="#30401d">Healthy</text></g>
   </g>}
   {art === 'atlas' && <g>
     <g class="wire guide"><path d="M14 152h40q13 0 13-13V96m193 79h34q12 0 12-12v-21h30"/></g>

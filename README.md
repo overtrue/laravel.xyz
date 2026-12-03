@@ -18,7 +18,7 @@ npm run build
 
 课程阶段和大纲位于 `site/src/data/courses.ts`。英文课时位于 `site/src/guides/en/`，中文课时位于 `site/src/guides/`。译文使用相同的文件名、`course` 和 `order`。精选资料和工具位于 `site/src/data/catalog.ts`，人物推荐位于 `site/src/data/people.ts`。
 
-设计变量位于 `site/src/styles/base.css`。白底、细分割线、Instrument Sans 和 IBM Plex Mono 参考官网，品牌色和代码工作区使用本站的设计。 [Laravel 官网](https://laravel.com/)
+设计变量位于 `site/src/styles/base.css`。暖白底色、细分栏线和深色直角按钮参考 Laravel 官网。本站自托管 Instrument Sans 与 IBM Plex Mono，请求流程使用原创交互矢量图。 [Laravel 官网](https://laravel.com/)
 
 课程闯关位于 `/challenges/`。双语题库在 `site/src/data/quizzes.ts`，每门课四题，答对三题过关。成绩按题目和选项的原始位置核算，修改已发布题目的顺序或正确选项时要更新答卷版本。完整站点启动后，在 `site/` 运行 `npm run test:quizzes` 验证答题、重试和成绩保留。
 

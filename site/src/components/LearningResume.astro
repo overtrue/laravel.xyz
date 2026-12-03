@@ -86,16 +86,16 @@ const first = courses.find(course => course.id === 'php-composer')!.lessons[0];
 </script>
 <style>
 .resume { min-width:0; }
-.resume-eyebrow { display:flex; align-items:center; gap:8px; color:#f0a68f; font:.75rem/1.5 var(--mono); }
+.resume-eyebrow { display:flex; align-items:center; gap:8px; color:var(--night-muted); font:.75rem/1.5 var(--mono); }
 .resume h2 { margin:20px 0 12px; font:530 clamp(1.65rem,3.2vw,3.1rem)/1.12 var(--display); max-width:20ch; letter-spacing:-.045em; text-wrap:pretty; }
 .resume h2:lang(zh-CN) { line-height:1.26; }
-.resume p { margin:0 0 21px; color:#d5d1df; font-size:.9rem; line-height:1.55; }
-.resume:not(.resume-home) .button { background:#ffe3d7; color:#572d23; border-color:#ffe3d7; }
-.resume:not(.resume-home) .button:hover { background:#fff1e9; }
+.resume p { margin:0 0 21px; color:var(--night-muted); font-size:.9rem; line-height:1.55; }
+.resume:not(.resume-home) .button { background:var(--paper); color:var(--ink); border-color:var(--paper); }
+.resume:not(.resume-home) .button:hover { background:var(--wash); }
 .course-progress { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:-7px 0 19px; }
-.course-progress small { color:#ded8e6; font-size:.74rem; }
-.course-progress progress { appearance:none; display:block; width:82px; height:3px; border:0; background:#5c5569; color:#eebfab; }
-.course-progress progress::-webkit-progress-bar { background:#5c5569; } .course-progress progress::-webkit-progress-value { background:#eebfab; } .course-progress progress::-moz-progress-bar { background:#eebfab; }
-.resume-map { display:inline-flex; margin:5px 0 0 13px; font-size:.85rem; color:#ded8e6; text-underline-offset:4px; }
+.course-progress small { color:var(--night-muted); font-size:.74rem; }
+.course-progress progress { appearance:none; display:block; width:82px; height:3px; border:0; background:#575a50; color:#d3dea5; }
+.course-progress progress::-webkit-progress-bar { background:#575a50; } .course-progress progress::-webkit-progress-value { background:#d3dea5; } .course-progress progress::-moz-progress-bar { background:#d3dea5; }
+.resume-map { display:inline-flex; margin:5px 0 0 13px; font-size:.85rem; color:var(--night-muted); text-underline-offset:4px; }
 .resume-map:hover { text-decoration:underline; }
 </style>

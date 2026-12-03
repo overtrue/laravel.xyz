@@ -48,17 +48,17 @@ const { hub = false } = Astro.props as {hub?:boolean};
   }
 </script>
 <style>
-  .quiz-record { min-width:0; padding:clamp(18px,2.8vw,34px); background:#292539; color:#fbf7ee; border-top:3px solid #bfabe7; }
-  .record-head,.record-cta { display:flex; align-items:center; gap:9px; } .record-head { color:#e0d5ed; font-size:.91rem; }
+  .quiz-record { min-width:0; padding:clamp(18px,2.8vw,34px); background:var(--night); color:var(--night-ink); border-inline-start:3px solid var(--olive-field); }
+  .record-head,.record-cta { display:flex; align-items:center; gap:9px; } .record-head { color:var(--night-muted); font-size:.91rem; }
   .record-values { display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 24px; margin:15px 0 4px; }
-  .record-values p { margin:0; color:#d1c9db; font:.77rem/1.4 var(--mono); }
-  .record-values b { color:#fff9ee; font:550 clamp(1.4rem,2.5vw,2.2rem)/1 var(--display); letter-spacing:-.035em; }
+  .record-values p { margin:0; color:var(--night-muted); font:.77rem/1.4 var(--mono); }
+  .record-values b { color:var(--night-ink); font:550 clamp(1.6rem,2.8vw,2.5rem)/1 var(--display); letter-spacing:-.035em; }
   .score-track { display:flex; gap:4px; list-style:none; padding:0; margin:0 0 5px; }
   .score-track li { flex:1; min-width:0; } .score-track a { display:grid; align-items:center; height:32px; }
-  .score-track i { display:block; height:7px; background:#4d475d; border:1px solid #726983; }
-  .score-track [data-result=tried] i { background:repeating-linear-gradient(120deg,#8f7eaa 0 2px,#50475e 2px 5px); }
+  .score-track i { display:block; height:9px; background:#4f5343; border:1px solid #838875; }
+  .score-track [data-result=tried] i { background:repeating-linear-gradient(120deg,#a9a991 0 2px,#555848 2px 5px); }
   .score-track [data-result=passed] i { background:#c4e4b7; border-color:#c4e4b7; } .score-track [data-result=perfect] i { background:#ffcf83; border-color:#ffcf83; }
   .score-track a:hover i,.score-track a:focus-visible i { outline:1px solid #fff; outline-offset:2px; }
-  .record-cta { width:fit-content; min-height:36px; font-size:.88rem; font-weight:600; color:#efdeff; }
+  .record-cta { width:fit-content; min-height:36px; font-size:.88rem; font-weight:600; color:var(--night-ink); }
   .record-cta:hover { text-decoration:underline; } .record-cta:focus-visible,.score-track a:focus-visible { outline-color:white; }
 </style>

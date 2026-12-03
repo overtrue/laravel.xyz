@@ -176,7 +176,7 @@ const endTitle = t('Take the course challenge', '进入课程闯关');
   .step-rail a :global(svg), .step-rail [data-done] span { display:none; }
   .step-rail [data-done] :global(svg) { display:block; }
   .article-layout { display:grid; grid-template-columns:minmax(0,1fr) clamp(185px,22%,280px); grid-template-areas:"reading toc"; column-gap:clamp(20px,5vw,72px); align-items:start; padding-top:20px; }
-  .article-toc { position:sticky; top:20px; grid-area:toc; border-left:1px solid var(--line-strong); padding:3px 0 4px 18px; }
+  .article-toc { position:sticky; top:calc(20px + var(--sticky-offset)); grid-area:toc; border-left:1px solid var(--line-strong); padding:3px 0 4px 18px; }
   .article-toc h2 { display:flex; align-items:center; gap:7px; font-size:.97rem; font-weight:620; }
   .article-toc ul { list-style:none; margin:9px 0 0; padding:0; }
   .article-toc a { display:block; font-size:.87rem; padding:6px 0; color:var(--muted); }

@@ -118,7 +118,7 @@ const practice: Partial<Record<typeof topics[number]['id'], { path: string; titl
 
   .ecosystem-layout { display: grid; grid-template-columns: minmax(164px, .3fr) minmax(0, 1fr); gap: clamp(23px, 6vw, 90px); }
   .ecosystem-index { padding-top: clamp(24px, 5vw, 57px); }
-  .ecosystem-index nav { position: sticky; top: 28px; display: grid; }
+  .ecosystem-index nav { position: sticky; top: calc(28px + var(--sticky-offset)); display: grid; }
   .ecosystem-index p { color: var(--muted); padding-inline: 12px; margin: 0 0 8px; font: .79rem var(--mono); }
   .ecosystem-index a { display:flex; align-items:center; gap:9px; min-height: 40px; padding: 10px 12px; border-radius: var(--radius); color: var(--muted); font-size: .94rem; font-weight: 570; }
   .ecosystem-index a:hover { color: var(--accent); background: var(--accent-wash); }

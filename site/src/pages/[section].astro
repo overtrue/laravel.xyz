@@ -168,17 +168,13 @@ const catalogSection = !peoplePage && section !== 'jobs';
 
 <style>
   .people-cover { display:grid; grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr); align-items:center; gap:clamp(25px,4.5vw,70px); padding-block:var(--intro-space); border-bottom:1px solid var(--line-strong); }
-  .people-cover h1 em { display:block; color:var(--accent); font-weight:inherit; font-style:normal; }
+  .people-cover h1 em { display:block; color:var(--muted); font-weight:inherit; font-style:normal; }
   .people-cover p { max-width:42ch; margin:var(--space-3) 0 9px; font-size:var(--lead); color:var(--muted); line-height:1.6; text-wrap:pretty; }
-  .contact-sheet { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(5px,.8vw,12px); padding:24px 0; }
-  .contact-sheet a { align-self:center; min-width:0; transform:translateY(var(--lift,0px)) rotate(var(--tilt,0deg)); transition:transform var(--art-transition); }
-  .contact-sheet a:nth-child(1) { --lift:8px; --tilt:-2deg; }
-  .contact-sheet a:nth-child(2) { --lift:-18px; --tilt:2deg; }
-  .contact-sheet a:nth-child(3) { --lift:20px; --tilt:-2deg; }
-  .contact-sheet a:nth-child(4) { --lift:-7px; --tilt:2deg; }
-  .contact-sheet :global(img) { aspect-ratio:.76; height:auto; width:100%; border:5px solid var(--surface); box-shadow:0 1px 4px #39351c36; }
-  .contact-sheet span { display:block; margin-top:7px; text-align:center; font:500 clamp(.74rem,1vw,.95rem)/1.25 var(--sans); }
-  .contact-sheet a:is(:hover,:focus-visible) { transform:translateY(-5px) rotate(0deg); color:var(--accent); }
+  .contact-sheet { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1px; background:var(--line); align-items:stretch; }
+  .contact-sheet a { display:block; min-width:0; background:var(--paper); }
+  .contact-sheet :global(img) { aspect-ratio:.81; height:auto; width:100%; object-fit:cover; }
+  .contact-sheet span { display:block; padding:8px 3px; text-align:center; font:520 clamp(.74rem,1vw,.9rem)/1.3 var(--sans); }
+  .contact-sheet a:is(:hover,:focus-visible) span { text-decoration:underline; text-underline-offset:3px; }
   .catalog-tabs { display:flex; flex-wrap:wrap; gap:0 15px; border-bottom:1px solid var(--line-strong); }
   .catalog-tabs a { position:relative; padding:13px 2px; color:var(--muted); font-size:.9rem; font-weight:550; }
   .catalog-tabs a:hover,.catalog-tabs a[aria-current] { color:var(--accent); }
@@ -223,7 +219,7 @@ const catalogSection = !peoplePage && section !== 'jobs';
   #community-directory { scroll-margin-top:18px; }
   @media(max-width:760px) { .people-cover { grid-template-columns:1fr; } .contact-sheet { width:100%; max-width:550px; justify-self:center; } .community-list { grid-template-columns:1fr; } }
   @media(max-width:590px) { .catalog-grid a { grid-template-columns:29px minmax(0,1fr) 16px; } .entry-glyph { width:28px; height:30px; } .catalog-grid a>small { display:none; } .catalog-tabs { gap:0 10px; } .catalog-tabs a { padding:9px 0; } }
-  @media(max-width:460px) { .people-cover { gap:14px; } .contact-sheet { padding:15px 3px; } .contact-sheet span { font-size:.81rem; } }
+  @media(max-width:460px) { .people-cover { gap:14px; } .contact-sheet span { font-size:.81rem; } }
   @media(max-width:420px) { .community-list li,.community-person { gap:5px; } .entry-actions { gap:0; } .community-person { min-width:0; } .community-person strong { overflow-wrap:anywhere; } }
   @media(max-width:350px) { .community-list li { flex-wrap:wrap; } .contact-sheet span { font-size:.74rem; } }
 </style>

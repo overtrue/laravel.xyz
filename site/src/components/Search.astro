@@ -147,13 +147,13 @@ const { t, href } = localize(getLocale(Astro.url.pathname));
 </script>
 
 <style>
-  .search-entry { position: relative; display: flex; align-items: center; border: 1px solid var(--line); border-radius: 24px; background: transparent; color: var(--muted); }
+  .search-entry { position:relative; display:flex; align-items:center; border:1px solid transparent; color:var(--muted); }
   .search-entry:hover { color: var(--ink); border-color: var(--line-strong); background: var(--wash); }
   .search-trigger { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 36px; padding: 7px 10px; font-size: .875rem; white-space: nowrap; }
-  .search-trigger::after { content: ''; position: absolute; inset: -1px; border-radius: 24px; }
+  .search-trigger::after { content:''; position:absolute; inset:-1px; }
   .search-trigger:focus-visible { outline: none; }
   .search-trigger:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 4px; }
-  kbd { pointer-events: none; margin-right: 9px; font: 650 .72rem var(--mono); padding: 3px 4px; background: var(--wash); border: 1px solid var(--line); border-radius: 4px; color: var(--muted); }
+  kbd { pointer-events:none; margin-right:6px; font:400 .7rem var(--mono); white-space:nowrap; padding:2px 4px; border:1px solid var(--line); }
   .site-search { width: min(590px, calc(100% - 32px)); margin: min(17vh, 126px) auto auto; max-height: min(65vh, 670px); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); padding: 0; box-shadow: 0 24px 70px #271a1538; }
   .site-search::backdrop { background: #241c1980; backdrop-filter: blur(3px); }
   .search-form { display: flex; align-items: center; gap: 10px; padding: 12px 14px 12px 18px; border-bottom: 1px solid var(--line); }
@@ -163,7 +163,7 @@ const { t, href } = localize(getLocale(Astro.url.pathname));
   .search-panel { padding: 10px 13px 14px; }
   .search-status { font-size: .82rem; color: var(--muted); margin: 6px 7px 8px; }
   .search-results { list-style: none; padding: 0; margin: 0; }
-  .search-results :global(a) { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 11px 9px; border-radius: 8px; }
+  .search-results :global(a) { display:flex; align-items:baseline; justify-content:space-between; gap:10px; padding:11px 9px; }
   .search-results :global(a:hover), .search-results :global(a:focus-visible) { background: var(--wash); }
   .search-results :global(small) { color: var(--muted); white-space: nowrap; }
   @media (max-width: 600px) { kbd { display: none; } }

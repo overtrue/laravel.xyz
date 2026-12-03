@@ -120,3 +120,52 @@ test('practice, navigation and completion follow the same learning path', {timeo
     assert.match(await plain.locator('#try-it noscript details[open] p').innerText(),/缺少标题/);
   } finally { await browser.close(); }
 });
+
+test('the request diagram can be explored and replayed on a phone', {timeout:90000}, async () => {
+  const browser = await chromium.launch({channel:process.env.ORBIT_CHROME_CHANNEL || 'chrome'});
+  try {
+    const page = await browser.newPage({viewport:{width:390,height:844},reducedMotion:'no-preference'});
+    const stage = page.locator('[data-module]:visible');
+    const run = page.locator('[data-send]');
+    for (const prefix of ['', '/zh']) {
+      await page.goto(origin+prefix+'/');
+      assert.equal(await stage.getAttribute('data-module'),'route');
+      await page.locator('#inspect-route').focus();
+      await page.keyboard.press('ArrowRight');
+      assert.equal(await stage.getAttribute('data-module'),'blade');
+      await run.click();
+      await page.locator('[data-running="route"]').waitFor();
+      await page.locator('[data-running="blade"]').waitFor();
+      await page.locator('[data-running="browser"]').waitFor();
+      assert.equal(await stage.getAttribute('data-module'),'browser');
+      await run.click();
+      await page.locator('label.step[for=inspect-blade]').click();
+      assert.equal(await page.locator('[data-engine]').getAttribute('data-running'),null);
+      assert.equal(await stage.getAttribute('data-module'),'blade');
+      const more = page.locator('.nav-more');
+      await more.locator('summary').click();
+      await more.locator('a').first().focus();
+      await page.keyboard.press('Escape');
+      assert.equal(await more.evaluate(el => el.open),false);
+      assert.equal(await more.locator('summary').evaluate(el => el===document.activeElement),true);
+      await more.locator('summary').click();
+      await more.locator('a[href="'+prefix+'/stars/"]').click();
+      await page.waitForURL(origin+prefix+'/stars/');
+    }
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.goto(origin+'/');
+    await run.click();
+    assert.equal(await stage.getAttribute('data-module'),'browser');
+    await page.setViewportSize({width:1280,height:800});
+    assert.equal(await stage.count(),3);
+    const plain = await browser.newPage({viewport:{width:320,height:568},javaScriptEnabled:false});
+    await plain.goto(origin+'/zh/');
+    await plain.locator('label.step[for=inspect-browser]').click();
+    assert.equal(await plain.locator('[data-module]:visible').getAttribute('data-module'),'browser');
+    assert.match(await plain.locator('.step-note:visible').innerText(),/读完入门篇/);
+    assert.ok(await plain.locator('[data-send]').isHidden());
+    await plain.locator('.nav-more summary').click();
+    await plain.locator('.nav-more a[href="/zh/docs/"]').click();
+    await plain.waitForURL(origin+'/zh/docs/');
+  } finally { await browser.close(); }
+});

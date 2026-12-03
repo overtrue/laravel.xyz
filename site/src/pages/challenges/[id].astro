@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
+import RoundMeter from '../../components/RoundMeter.astro';
 import { courses, coursePath, type CourseId } from '../../data/courses';
 import { quizzes, quizKey, quizStops } from '../../data/quizzes';
 import { getCourses } from '../../lib/site';
@@ -25,21 +26,7 @@ const review = [...new Set(questions.map(q => q.lesson))];
     <nav class="breadcrumbs" aria-label={t('Breadcrumb','面包屑')}><a href={href('/courses/')}>{t('Free courses','免费课程')}</a><Icon name="chevron" size={15}/><a href={href('/challenges/')}>{t('Course challenges','课程闯关')}</a></nav>
     <header class="quiz-heading"><h1>{stops.find(stop => stop.id === id)!.title}<em>.</em></h1><p>{t('Answer '+passCount+' of '+questionCount+' correctly to clear this round.','共 '+questionCount+' 题，答对 '+passCount+' 题即可过关。')}</p></header>
     <div class="quiz-board">
-      <aside class="quiz-meter" aria-label={t('Round progress','本轮进度')}>
-        <div class="meter-heading"><Icon name="flag" size={17}/>{t('Round score','本轮得分')}</div>
-        <p class="meter-number"><b data-round-score>0</b><span>/ 100</span></p>
-        <svg class="meter-art" viewBox="0 0 224 110" fill="none" aria-hidden="true">
-          <path d="M8 101H217" stroke="#7e728e" stroke-dasharray="2 5"/>
-          <path d="M15 94V80h49V62h49V44h49V26h45v68z" fill="#433b52" stroke="#9586a4"/>
-          {[0,1,2,3].map(i => <g data-signal={i}>
-            <path d={'M'+(16+i*49)+' '+(81-i*18)+'h'+(i===3?43:48)+'v'+(12+i*18)+'h-'+(i===3?43:48)+'z'} class="step-fill"/>
-            <circle cx={38+i*49} cy={69-i*18} r="5" class="step-light"/>
-          </g>)}
-          <path d="M195 25V2" stroke="#edce9e" stroke-width="1.5"/><path d="M195 2h18l-5 4 5 4h-18z" fill="#ffd48b"/>
-        </svg>
-        <p class="meter-best"><span>{t('Personal best','个人最高')}</span><b data-personal-best>—</b></p>
-        <a class="meter-course" href={href(coursePath(id))}>{t('Course lessons','回到课程')} <Icon name="right" size={14}/></a>
-      </aside>
+      <RoundMeter courseUrl={href(coursePath(id))}/>
       <div class="quiz-play" data-play hidden>
         {questions.map((q,index) => <section class="quiz-question" data-question={index} hidden aria-labelledby={'question-'+index}>
           <span class="quiz-counter">{t('Question','第')} {index+1} / {questions.length} {t('','题')}</span>

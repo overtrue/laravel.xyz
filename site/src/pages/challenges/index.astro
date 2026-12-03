@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import QuizRecord from '../../components/QuizRecord.astro';
+import '../../styles/challenges.css';
 import { courses, type CourseId } from '../../data/courses';
 import { learningStarts, stops } from '../../data/roadmap';
 import { quizPath } from '../../data/quizzes';
@@ -50,23 +51,3 @@ const groups = [
     if ((event.currentTarget as HTMLAnchorElement).hash === '#more-rounds') extra.open = true;
   });
 </script>
-<style>
-  .arena { padding-block:var(--intro-space) var(--section-space); }
-  .arena-intro { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(290px,.8fr); gap:clamp(20px,6vw,80px); align-items:center; margin:20px 0 clamp(30px,5vw,66px); }
-  h1 { max-width:16ch; }
-  .arena-intro p { max-width:42ch; color:var(--muted); margin:var(--space-3) 0 0; font-size:var(--lead); line-height:1.6; }
-  .round-group { display:grid; grid-template-columns:minmax(145px, .6fr) minmax(0,1.4fr); gap:clamp(14px,3vw,46px); align-items:start; padding:clamp(17px,2.5vw,29px) 0; border-top:1px solid var(--line-strong); }
-  .round-group header { padding-top:3px; } .round-group header a { margin-top:6px; font-size:.83rem; }
-  details.round-group { display:block; }
-  .round-group summary { cursor:pointer; font-weight:600; padding-block:4px; }
-  .round-group summary small { display:inline-block; margin-inline-start:8px; font-weight:400; color:var(--muted); }
-  details.round-group[open] ul { margin-top:12px; }
-  h2 { margin-top:5px; font:550 clamp(1.15rem,1.8vw,1.65rem)/1.22 var(--display); letter-spacing:-.028em; }
-  .round-group ul { padding:0; margin:0; list-style:none; } .round-group li+li { border-top:1px solid var(--line); }
-  .round-row { display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; gap:12px; align-items:center; padding:8px 6px; min-height:52px; }
-  .round-row:hover { background:var(--wash); } .round-icon { display:grid; place-items:center; width:37px; height:37px; color:var(--olive); background:var(--olive-wash); }
-  .round-row strong { font-weight:550; line-height:1.38; } .round-row small { color:var(--muted); font-size:.76rem; }
-  .round-row[data-result=passed] .round-icon { background:#e3efdf; color:#386740; } .round-row[data-result=perfect] .round-icon { background:#fff0cf; color:#76531c; }
-  @media(max-width:700px){.arena-intro { grid-template-columns:1fr; } .round-group { grid-template-columns:1fr; gap:9px; }}
-  @media(max-width:520px){.round-row { grid-template-columns:auto minmax(0,1fr) auto; gap:1px 11px; } .round-icon { grid-row:1/3; } .round-row small { grid-column:2; } .round-row>:last-child { grid-column:3; grid-row:1/3; }}
-</style>

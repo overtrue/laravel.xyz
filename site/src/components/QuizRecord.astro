@@ -1,16 +1,26 @@
 ---
 import Icon from './Icon.astro';
 import { getLocale, localize } from '../lib/locale';
-import { quizStops, quizPath } from '../data/quizzes';
+import { quizStops } from '../data/quizzes';
+import { rustQuizStops } from '../data/rust-quizzes';
 const {locale,t,href} = localize(getLocale(Astro.url.pathname));
-const stops = quizStops(locale);
-const { hub = false } = Astro.props as {hub?:boolean};
+interface Props { hub?:boolean; series?:'php'|'rust' }
+const { hub = false, series = 'php' } = Astro.props;
+const rust = series === 'rust';
+const stops = rust ? rustQuizStops(locale) : quizStops(locale);
+const rounds = rust ? '/rust/challenges/' : '/challenges/';
 ---
-<section class="quiz-record" data-quiz-record data-stops={JSON.stringify(stops)} aria-label={t('Your challenge record','我的闯关战绩')}>
+<section class:list={['quiz-record',{scorecard:hub}]} data-quiz-record data-rounds={rounds} data-stops={JSON.stringify(stops)} aria-label={t('Your challenge record','我的闯关战绩')}>
+  {hub && <svg class="record-field" viewBox="0 0 600 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#819181" stroke-width=".85">{Array.from({length:12},(_,i)=><path transform={'translate('+i*7+' '+(-i*2)+')'} d="M-125 83Q13-52 122 34t115 130q67 102 218 19t243 50"/>)}</g></svg>}
+  <div class="record-main">
   <div class="record-head"><Icon name="flag" size={18}/><strong>{t('Your challenge record','我的闯关战绩')}</strong></div>
   <div class="record-values"><p><b data-clears>0</b><span> / {stops.length} {t('cleared','关已通过')}</span></p><p><b data-total-score>0</b><span> / {stops.length * 100} {t('pts','分')}</span></p></div>
-  <ol role="list" class="score-track">{stops.map(stop => <li><a href={href(quizPath(stop.id))} data-score-stop={stop.id} aria-label={stop.title} title={stop.title}><i></i></a></li>)}</ol>
-  <a class="record-cta" data-recommend={hub ? '' : undefined} href={href(hub ? quizPath(stops[0].id) : '/challenges/')}><span>{hub ? t('Play the first round','挑战第一关') : t('Open course challenges','进入课程闯关')}</span><Icon name="right" size={16}/></a>
+  <a class="record-cta" data-recommend={hub ? '' : undefined} href={href(hub ? rounds+stops[0].id+'/' : rounds)}><span>{hub ? t('Play the first round','挑战第一关') : t('Open course challenges','进入课程闯关')}</span><Icon name="right" size={16}/></a>
+  </div>
+  <div class="record-stub">
+    {hub && <span class="stub-label">{t('Rounds','关卡')}</span>}
+    <ol role="list" class="score-track">{stops.map((stop,i) => <li><a href={href(rounds+stop.id+'/')} data-score-stop={stop.id} data-up-next={hub && i===0 ? '' : undefined} aria-label={stop.title} title={stop.title}><i>{hub && <><span>{String(i+1).padStart(2,'0')}</span><Icon name="check" size={16}/></>}</i></a></li>)}</ol>
+  </div>
 </section>
 <script>
   import { bestScore, nextStop, type Stop } from '../scripts/quiz-progress';
@@ -19,7 +29,10 @@ const { hub = false } = Astro.props as {hub?:boolean};
   const {t,href} = localize(getLocale(location.pathname));
   for (const record of document.querySelectorAll<HTMLElement>('[data-quiz-record]')) {
     const stops:Stop[] = JSON.parse(record.dataset.stops!);
+    const rounds = record.dataset.rounds!;
+    const cta = record.querySelector<HTMLAnchorElement>('[data-recommend]');
     function render() {
+      const next = cta && (rounds === '/rust/challenges/' ? stops.find(stop => (bestScore(stop.id,stop.key) ?? -1) < passCount) : nextStop(stops));
       let cleared=0, total=0;
       for (const stop of stops) {
         const best = bestScore(stop.id,stop.key);
@@ -29,17 +42,18 @@ const { hub = false } = Astro.props as {hub?:boolean};
         const state = best === null ? 'new' : best === questionCount ? 'perfect' : passed ? 'passed' : 'tried';
         const status = best === null ? t('Try this round','开始挑战') : (passed ? t('Cleared','已过关') : t('Best','最高分')) + ' · ' + points(best) + '/100';
         const mark = record.querySelector<HTMLAnchorElement>('[data-score-stop="' + stop.id + '"]')!;
-        mark.dataset.result = state; mark.title = stop.title + ' · ' + status; mark.setAttribute('aria-label',mark.title);
+        mark.dataset.result = state;
+        mark.toggleAttribute('data-up-next',next?.id === stop.id);
+        mark.title = stop.title + ' · ' + status + (next?.id === stop.id ? t(' · Up next',' · 下一关') : '');
+        mark.setAttribute('aria-label',mark.title);
         const row = document.querySelector<HTMLElement>('[data-quiz-row="' + stop.id + '"]');
         if (row) { row.dataset.result = state; row.querySelector('[data-row-score]')!.textContent = status; }
       }
       record.querySelector('[data-clears]')!.textContent = String(cleared);
       record.querySelector('[data-total-score]')!.textContent = String(total);
-      const cta = record.querySelector<HTMLAnchorElement>('[data-recommend]');
       if (cta) {
-        const next = nextStop(stops);
         const allCleared = cleared === stops.length;
-        cta.href = next ? href('/challenges/' + next.id + '/') : allCleared ? '#rounds' : '#more-rounds';
+        cta.href = next ? href(rounds + next.id + '/') : allCleared ? '#rounds' : '#more-rounds';
         cta.querySelector('span')!.textContent = next ? t('Play · ','去挑战 · ') + next.title : allCleared ? t('All cleared · revisit a round','全部通关 · 自选复习') : t('Choose an optional challenge','选一关延伸练习');
       }
     }
@@ -61,4 +75,39 @@ const { hub = false } = Astro.props as {hub?:boolean};
   .score-track a:hover i,.score-track a:focus-visible i { outline:1px solid #fff; outline-offset:2px; }
   .record-cta { width:fit-content; min-height:36px; font-size:.88rem; font-weight:600; color:var(--night-ink); }
   .record-cta:hover { text-decoration:underline; } .record-cta:focus-visible,.score-track a:focus-visible { outline-color:white; }
+  .scorecard { --card-paper:#f7df9b; --card-ink:#2e3024; position:relative; isolation:isolate; overflow:hidden; display:grid; grid-template-columns:minmax(0,1fr) auto; align-content:center; border:0; background:#34493e; padding:clamp(17px,3vw,43px); color:var(--card-ink); }
+  .record-field { position:absolute; inset:0; width:100%; height:100%; z-index:-1; }
+  .scorecard .record-main,.scorecard .record-stub { background:var(--card-paper); }
+  .scorecard .record-main { padding:clamp(14px,2vw,26px); mask-image:radial-gradient(circle at 0 50%,transparent 6px,#000 6.8px); }
+  .scorecard .record-stub { display:flex; flex-direction:column; justify-content:center; align-items:center; padding:13px clamp(10px,1.5vw,22px); background:#ecd092; border-left:1px dashed #a68f58; mask-image:radial-gradient(circle at 100% 50%,transparent 6px,#000 6.8px); }
+  .scorecard .record-head { color:#514f37; font-size:.83rem; }
+  .scorecard .record-head strong { font-weight:520; }
+  .scorecard .record-values { margin:15px 0; gap:5px 21px; }
+  .scorecard .record-values p { color:#5a543c; }
+  .scorecard .record-values b { color:var(--card-ink); font-size:clamp(1.8rem,3.2vw,3.15rem); }
+  .scorecard .record-cta { width:100%; color:var(--card-ink); border-top:1px solid #bca76f; padding-top:7px; justify-content:space-between; }
+  .scorecard .record-cta span { min-width:0; }
+  .scorecard .record-cta :global(svg) { flex:none; }
+  .stub-label { margin-bottom:5px; font:.68rem/1.3 var(--mono); color:#675b3d; }
+  .scorecard .score-track { display:grid; grid-template-columns:repeat(3, 1fr); gap:0; margin:0; }
+  .scorecard .score-track a { width:clamp(33px,3vw,44px); height:clamp(33px,3vw,44px); place-items:center; }
+  .scorecard .score-track i { display:grid; place-items:center; width:72%; height:auto; aspect-ratio:1; border-radius:50%; border:1px dashed #927a48; color:#645433; background:transparent; font:normal .68rem/1 var(--mono); }
+  .scorecard .score-track [data-result=tried] i { border-style:solid; background:#e4be77; }
+  .scorecard .score-track [data-up-next] i { border-style:solid; outline:1px solid #7f7148; outline-offset:2px; }
+  .scorecard .score-track i :global(svg),.scorecard .score-track :is([data-result=passed],[data-result=perfect]) i span { display:none; }
+  .scorecard .score-track :is([data-result=passed],[data-result=perfect]) i :global(svg) { display:block; }
+  .scorecard .score-track [data-result=passed] i { color:#fff4cd; background:#536544; border-color:#536544; }
+  .scorecard .score-track [data-result=perfect] i { color:#f9e6b4; background:#27372d; border:2px double #f9e6b4; }
+  .scorecard .score-track a:hover i,.scorecard .score-track a:focus-visible i { outline:1px solid #564a30; outline-offset:2px; }
+  .scorecard :is(.record-cta,.score-track a):focus-visible { outline-color:var(--card-ink); }
+  @media (max-width:480px) {
+    .scorecard { margin-inline:calc(-1 * var(--page-gutter)); padding:15px var(--page-gutter); }
+    .scorecard .record-values { gap:3px 12px; }
+    .scorecard .record-stub { padding-inline:7px; }
+    .scorecard .score-track a { width:32px; height:32px; }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .scorecard .score-track i { transition:transform var(--transition); }
+    .scorecard .score-track a:is(:hover,:focus-visible) i { transform:rotate(-7deg); }
+  }
 </style>

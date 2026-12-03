@@ -1,6 +1,8 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import Icon from '../../../components/Icon.astro';
+import QuizRecord from '../../../components/QuizRecord.astro';
+import '../../../styles/challenges.css';
 import { rustCourses, rustStops, type RustCourseId } from '../../../data/rust';
 import { rustQuizPath } from '../../../data/rust';
 import { getLocale, localize } from '../../../lib/locale';
@@ -9,18 +11,18 @@ import { passCount, questionCount } from '../../../lib/quiz-score';
 const { locale, t, href } = localize(getLocale(Astro.url.pathname));
 const title = t('Laravel Rust challenges', 'Laravel Rust 闯关');
 const description = t(
-  'Four questions for each Field Notes course. Answer three correctly to clear the round. Scores stay on the original option positions.',
-  'Field Notes 的每门课四道题。答对三题过关。计分使用选项的原始位置。',
+  'Four questions for each Field Notes course. Answer three correctly to clear the round. Revisit a round to improve your best score.',
+  'Field Notes 的每门课四道题。答对三题过关。再次挑战可以刷新最高分。',
 );
 ---
 <Base {title} {description}>
   <div class="shell arena">
     <nav class="breadcrumbs" aria-label={t('Breadcrumb', '面包屑')}><a href={href('/rust/')}>Laravel Rust</a><Icon name="chevron" size={15}/><span>{title}</span></nav>
     <header class="arena-intro">
-      <h1>{title}<em>.</em></h1>
-      <p>{t(`Each round has ${questionCount} questions. Clear it with ${passCount} correct. These rounds are separate from the PHP course challenges.`, `每关 ${questionCount} 题，答对 ${passCount} 题过关。这些关卡和 PHP 课程闯关是分开的。`)}</p>
+      <div><h1>{title}</h1><p>{t(`Each Field Notes round has ${questionCount} questions. Get ${passCount} right to clear it and keep your best score.`, `Field Notes 每关 ${questionCount} 题，答对 ${passCount} 题过关。可以随时回来刷新最高分。`)}</p></div>
+      <QuizRecord hub series="rust"/>
     </header>
-    <ul class="rounds" role="list">
+    <ul class="rust-rounds" id="rounds" role="list">
       {rustCourses.map(course => (
         <li><a class="round-row" data-quiz-row={course.id} href={href(rustQuizPath(course.id as RustCourseId))}>
           <span class="round-icon"><Icon name={rustStops[course.id as RustCourseId].icon} size={20}/></span>
@@ -32,49 +34,3 @@ const description = t(
     </ul>
   </div>
 </Base>
-<script>
-  import { bestScore } from '../../../scripts/quiz-progress';
-  import { passCount, points } from '../../../lib/quiz-score';
-  import { rustQuizKey } from '../../../data/rust-quizzes';
-  import { getLocale, localize } from '../../../lib/locale';
-  import type { RustCourseId } from '../../../data/rust';
-  const { t } = localize(getLocale(location.pathname));
-  function render() {
-    for (const row of document.querySelectorAll<HTMLElement>('[data-quiz-row]')) {
-      const id = row.dataset.quizRow as RustCourseId;
-      const best = bestScore(id, rustQuizKey(id));
-      const mark = row.querySelector('[data-row-score]')!;
-      if (best === null) {
-        row.removeAttribute('data-result');
-        mark.textContent = t('Try this round', '开始挑战');
-      } else {
-        row.dataset.result = best >= passCount ? (best === 4 ? 'perfect' : 'passed') : 'tried';
-        mark.textContent = (best >= passCount ? t('Cleared', '已过关') : t('Best', '最高分')) + ' · ' + points(best) + '/100';
-      }
-    }
-  }
-  render();
-  window.addEventListener('pageshow', render);
-  window.addEventListener('storage', render);
-  window.addEventListener('orbit:activity', render);
-</script>
-<style>
-  .arena { padding-block: var(--intro-space) var(--section-space); }
-  .arena-intro h1 em { color: var(--accent); font-style: normal; }
-  .arena-intro p { max-width: 48ch; color: var(--muted); }
-  .rounds { list-style: none; margin: 28px 0 0; padding: 0; border-top: 1px solid var(--line-strong); }
-  .rounds li + li { border-top: 1px solid var(--line); }
-  .round-row { display: grid; grid-template-columns: auto minmax(0,1fr) auto auto; gap: 12px; align-items: center; padding: 12px 6px; min-height: 58px; }
-  .round-row:hover { background: var(--wash); }
-  .round-icon { display: grid; place-items: center; width: 37px; height: 37px; color: #655476; background: #efebf2; }
-  .round-row strong { font-weight: 550; }
-  .round-row small { color: var(--muted); font-size: .76rem; }
-  .round-row[data-result=passed] .round-icon { background: #e3efdf; color: #386740; }
-  .round-row[data-result=perfect] .round-icon { background: #fff0cf; color: #76531c; }
-  @media (max-width: 520px) {
-    .round-row { grid-template-columns: auto minmax(0,1fr) auto; }
-    .round-icon { grid-row: 1 / 3; }
-    .round-row small { grid-column: 2; }
-    .round-row > :last-child { grid-column: 3; grid-row: 1 / 3; }
-  }
-</style>

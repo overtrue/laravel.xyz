@@ -121,7 +121,7 @@ test('practice, navigation and completion follow the same learning path', {timeo
   } finally { await browser.close(); }
 });
 
-test('the request diagram can be explored and replayed on a phone', {timeout:90000}, async () => {
+test('the request diagram can be explored and replayed across screen sizes', {timeout:90000}, async () => {
   const browser = await chromium.launch({channel:process.env.ORBIT_CHROME_CHANNEL || 'chrome'});
   try {
     const page = await browser.newPage({viewport:{width:390,height:844},reducedMotion:'no-preference'});
@@ -157,7 +157,13 @@ test('the request diagram can be explored and replayed on a phone', {timeout:900
     await run.click();
     assert.equal(await stage.getAttribute('data-module'),'browser');
     await page.setViewportSize({width:1280,height:800});
-    assert.equal(await stage.count(),3);
+    assert.equal(await stage.getAttribute('data-module'),'browser');
+    const copy = await page.locator('#home-title').boundingBox();
+    assert.ok((await stage.boundingBox()).x >= copy.x + copy.width);
+    await page.locator('#inspect-browser').focus();
+    await page.keyboard.press('ArrowLeft');
+    assert.equal(await stage.getAttribute('data-module'),'blade');
+    assert.equal(await stage.evaluate(el=>el.getAnimations({subtree:true}).length),0);
     const plain = await browser.newPage({viewport:{width:320,height:568},javaScriptEnabled:false});
     await plain.goto(origin+'/zh/');
     await plain.locator('label.step[for=inspect-browser]').click();

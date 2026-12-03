@@ -3,76 +3,101 @@ import { getLocale, localize } from '../lib/locale';
 interface Props { stage:'route'|'blade'|'browser' }
 const { stage } = Astro.props;
 const { t } = localize(getLocale(Astro.url.pathname));
+const ticket = 'M105 83h351v18a10 10 0 0 0 0 20v73a10 10 0 0 0 0 20v17H105v-17a10 10 0 0 0 0-20v-73a10 10 0 0 0 0-20z';
+const receipt = 'M351 200h140v43' + 'l-5 5-5-5'.repeat(14) + 'z';
+const rail = 'M-18 252H23c55 0 68-87 125-87h221c50 0 54-76 102-76h141';
 ---
-<svg class={'request-plate '+stage} data-module={stage} viewBox="0 0 400 196" aria-hidden="true" focusable="false">
+<svg class={'request-plate '+stage} data-module={stage} viewBox="0 0 600 320" aria-hidden="true" focusable="false">
   {stage === 'route' && <>
-    <defs><pattern id="route-grid" width="15" height="15" patternUnits="userSpaceOnUse"><path d="M15 0H0v15" fill="none" stroke="#fed7bc" opacity=".38"/></pattern></defs>
-    <path d="M0 0h75v196H0z" fill="url(#route-grid)"/>
-    <g class="tracks" fill="none" stroke="#aa3018" stroke-width="3">
-      <path d="M-7 144h55q12 0 20-8l31-31q7-8 20-8h156q13 0 22 9l36 35q9 9 21 9h53"/>
-      <path d="M251 97h152M-7 97h116"/>
+    <defs>
+      <pattern id="ticket-screen" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.1" fill="#702d18"/></pattern>
+      <pattern id="ticket-margin" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 9 9 0" stroke="#ffa77a" stroke-width="1"/></pattern>
+    </defs>
+    <path fill="#ed5129" d="M0 0h600v320H0z"/>
+    <path fill="#f26c37" d="M0 0h155L61 94H0zm416 320 184-184v184z"/>
+    <path fill="url(#ticket-margin)" d="M0 0h90L0 90zm496 320 104-104v104z"/>
+    <g fill="none" stroke="#ba3a21" stroke-width="2">
+      {[-24,-12,0,12,24].map(d => <path d={rail} transform={'translate(0 '+d+')'}/>)}
+      <path d="M335 165h272m-272 0h38c55 0 53 75 102 75h132"/>
     </g>
-    <path d="M-7 144h55q12 0 20-8l31-31q7-8 20-8h158q12 0 21-9l33-33q8-9 21-9h55" fill="none" stroke="#ffdfc5" stroke-width="4"/>
-    <g fill="#fa5829" stroke="#a02f18" stroke-width="2"><circle cx="369" cy="97" r="6"/><circle cx="369" cy="150" r="6"/></g>
-    <path d="m359 46 10-10 10 10-10 10z" fill="#fff5df" stroke="#84290e" stroke-width="1.5"/>
-    <g class="route-ticket">
-      <path d="M78 60h204v26a11 11 0 0 0 0 22v26H78v-26a11 11 0 0 0 0-22z" fill="#ffedd7"/>
-      <path d="M144 60v74" stroke="#d58b68" stroke-dasharray="3 4"/>
-      <text x="92" y="104" class="method" fill="#93290d">GET</text>
-      <text x="155" y="106" class="path" fill="#40200f">/tasks</text>
-    </g>
+    <path d={rail} fill="none" stroke="#ffcc8d" stroke-width="3"/>
+    <path class="route-pulse" d={rail} pathLength="100" stroke="#fff7cd" stroke-width="6" fill="none"/>
+    <g fill="#ed5129" stroke="#a6311d" stroke-width="2"><circle cx="531" cy="165" r="7"/><circle cx="531" cy="240" r="7"/></g>
+    <g transform="rotate(-7 280 157)"><g class="route-ticket">
+      <path d={ticket} transform="translate(8 9)" fill="url(#ticket-screen)"/>
+      <path d={ticket} fill="#fff0c9" stroke="#722f20" stroke-width="1.3"/>
+      <path d="M341 84v146" stroke="#b97b53" stroke-width="1.4" stroke-dasharray="3 5"/>
+      <g transform="translate(122 102)" fill="#762c1c"><path d="M0 3h20v4H0zm0 9h27v2H0zm10-12h10v2H10z"/></g>
+      <text class="file" x="159" y="114" fill="#733a24">routes/web.php</text>
+      <path d="M123 128h198" stroke="#d3aa7e"/>
+      <text x="122" y="187" class="slug" fill="#32251d">/tasks</text>
+      <path d="M125 207h74m8 0h16" stroke="#bf9169" stroke-width="2"/>
+      <text class="verb" x="357" y="148" fill="#83331f">GET</text>
+      <g fill="#783c25">{[2,4,2,6,3,1,5,2,4,1,3].map((n,i)=><rect x={360+i*7} y="165" width={n} height="30"/>)}</g>
+    </g></g>
+    <g class="route-station"><path d="m531 77 12 12-12 12-12-12z" fill="#fff4bc" stroke="#82351f" stroke-width="2"/><circle cx="531" cy="89" r="2" fill="#82351f"/></g>
   </>}
   {stage === 'blade' && <>
-    <defs><pattern id="blade-lines" width="6" height="6" patternUnits="userSpaceOnUse"><path d="m-1 1 2-2m-1 7 6-6m-1 7 2-2" stroke="#737363" stroke-width="1.3"/></pattern></defs>
-    <path d="M-4 126h49l33-34h36m170-18h30l33 34h57" fill="none" stroke="#66675b" stroke-width="2"/>
-    <path d="M58 126h33v25H58zm246-98h33v45h-33z" fill="url(#blade-lines)"/>
-    <path d="M76 52h213v119H76z" fill="#606354"/>
-    <path d="M84 42h213v119H84z" fill="#a6ab91"/>
-    <path d="M93 31h190l26 26v94H93z" fill="#f0efd8"/>
-    <path d="M283 31v26h26" fill="#c6c7a8"/>
-    <path d="M106 65h153" stroke="#b8b99e"/>
-    <text x="106" y="54" class="filename" fill="#555742">tasks/index.blade.php</text>
-    <path d="M112 90v28h7" fill="none" stroke="#949678" stroke-width="1.4"/>
-    <rect class="blade-selection" x="120" y="93" width="172" height="24" fill="#d3dea5"/>
-    <g class="source" fill="#292b20">
-      <text x="106" y="87">@foreach ($tasks as $task)</text>
-      <text x="126" y="110">{'{{ $task->title }}'}</text>
-      <text x="106" y="137">@endforeach</text>
+    <defs><pattern id="blade-screen" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".95" fill="#97a276"/></pattern></defs>
+    <path fill="#262b22" d="M0 0h600v320H0z"/>
+    <g fill="none" stroke="#596447" stroke-width="1.5">
+      {[0,14,28,42].map(i=><Fragment><path d={'M-12 '+(62+i)+'h61l35 35v84l32 32h40'}/><path d={'M612 '+(65+i)+'h-56l-27 27v84l-32 32h-44'}/></Fragment>)}
     </g>
-    <path d="m312 106 8-7v14z" fill="#d0ef88"/>
+    <path d="M-10 239h79l31-31h49m326-85h46l44-44h46" fill="none" stroke="#a5b781" stroke-dasharray="3 6" stroke-width="2"/>
+    <g transform="rotate(-3 303 158)"><g class="blade-sheet">
+      <path d="M134 57h302l37 39v170H134z" fill="url(#blade-screen)"/>
+      <path d="M125 47h302l36 37v173H125z" fill="#dfe5b9" stroke="#1b231a" stroke-width="2"/>
+      <path d="M427 47v37h36" fill="#afbe87"/><path d="M427 47v37h36" fill="none" stroke="#869968"/>
+      <path d="M146 99h270" stroke="#abb891" stroke-width="1.2"/>
+      <g fill="#748656"><circle cx="149" cy="77" r="2.5"/><circle cx="159" cy="77" r="2.5"/></g>
+      <text x="176" y="82" class="file" fill="#475435">tasks/index.blade.php</text>
+      <g class="source" fill="#253420"><text x="146" y="135">@foreach ($tasks as $task)</text><text x="146" y="220">@endforeach</text></g>
+      <path d="M152 151v27h13" fill="none" stroke="#98a67e" stroke-width="1.7"/>
+      <path class="blade-ink" d="M171 151h255v41H171z" fill="#b1ce70"/>
+      <text x="182" y="178" class="binding" fill="#23301a">{'{{ $task->title }}'}</text>
+      <path class="blade-caret" d="m438 170 9-7v14z" fill="#405624"/>
+    </g></g>
   </>}
   {stage === 'browser' && <>
-    <g fill="none" stroke="#709ffd" stroke-width="1" opacity=".65">
-      <path d="M-8 77h30v95h101v30M-8 65h42v95h101v42M283-9v27h85v109h41M295-9v15h85v109h29"/>
+    <defs><pattern id="page-screen" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.15" fill="#83aaff"/></pattern></defs>
+    <path fill="#2055c9" d="M0 0h600v320H0z"/>
+    <path fill="#1a48b4" d="m0 0 142 0L0 142zm600 104v216H384z"/>
+    <g fill="none" stroke="#6390ea" stroke-width="1.3">{[0,12,24,36].map(i=><path d="M-3-5v47q0 22 22 22h53m327 200h44q22 0 22 22v36" transform={'translate('+i+' '+(-i/2)+')'}/>)}</g>
+    <path d="M93 69h348v191H93z" fill="url(#page-screen)"/><path d="M103 54h348v195H103z" fill="#91aff0"/>
+    <g class="browser-window">
+      <path d="M114 43h348v194H114z" fill="#fff9e8"/><path d="M114 43h348v32H114z" fill="#d2dff7"/>
+      <g fill="#597bb4">{[130,140,150].map(x=><circle cx={x} cy="59" r="2.6"/>)}</g>
+      <text x="181" y="64" class="file" fill="#375a93">localhost/tasks</text>
+      <text x="136" y="125" class="list-title" fill="#1c2b46">{t('Task list','任务清单')}</text>
+      <path d="M136 141h297" stroke="#cfd5d7"/>
+      <g class="browser-result"><rect x="137" y="159" width="18" height="18" fill="none" stroke="#577ba8" stroke-width="2"/><text x="169" y="175" class="task-name" fill="#253c59">{t('Read the first chapter','读完入门篇')}</text></g>
     </g>
-    <path d="M65 33h270v132H65z" fill="#fcfcf5"/>
-    <path d="M65 33h270v26H65z" fill="#dfe8ff"/>
-    <g fill="#667da5"><circle cx="78" cy="46" r="2.3"/><circle cx="86" cy="46" r="2.3"/><circle cx="94" cy="46" r="2.3"/></g>
-    <text x="114" y="50" class="filename" fill="#3b4f70">/tasks</text>
-    <g class="browser-result">
-      <text x="83" y="96" class="list-title" fill="#1b2635">{t('Task list','任务清单')}</text>
-      <path d="M83 105h234" stroke="#cbd7ea"/>
-      <rect x="84" y="120" width="13" height="13" fill="none" stroke="#3e64a0" stroke-width="1.5"/>
-      <text x="107" y="132" class="task-name" fill="#233451">{t('Read the first chapter','读完入门篇')}</text>
-    </g>
-    <g class="browser-receipt"><path d="M255 147h91v28h-91z" fill="#b9d8fe"/><text x="270" y="165" class="filename" fill="#173966">200 OK</text><path d="m323 160 3 3 5-6" fill="none" stroke="#173966" stroke-width="1.6"/></g>
+    <g transform="rotate(-5 409 226)"><g class="browser-receipt">
+      <path d={receipt} fill="#b8d5ff" stroke="#456bb4"/>
+      <path d="m364 223 4 4 8-10" fill="none" stroke="#274873" stroke-width="2.3"/><text x="385" y="230" class="status" fill="#173355">200 OK</text>
+    </g></g>
   </>}
 </svg>
 <style>
   .request-plate { display:block; width:100%; height:100%; }
-  .route { background:var(--signal); }.blade { background:#22231e; }.browser { background:var(--blue); }
-  .filename,.source,.method,.path { font-family:var(--mono); }
-  .filename { font-size:12px; }.source { font-size:12.5px; }.method { font-size:19px; }.path { font-size:25px; }
-  .list-title { font:580 25px var(--sans); letter-spacing:-.8px; }.task-name { font:530 15px var(--sans); }
+  .route { background:#ed5129; }.blade { background:#262b22; }.browser { background:#2055c9; }
+  text { font-family:var(--mono); }
+  .file { font-size:14px; }.slug { font:570 57px/1 var(--sans); letter-spacing:-3px; }
+  .verb { font-size:28px; }.source { font-size:18px; }.binding,.status { font-size:21px; }
+  .list-title { font:580 39px var(--sans); letter-spacing:-1.5px; }.task-name { font:520 21px var(--sans); }
+  .route-pulse { opacity:0; }
   @media (prefers-reduced-motion:no-preference) {
-    :global(.engine[data-running="route"]) .route-ticket { animation:route-match .55s ease-out both; }
-    :global(.engine[data-running="blade"]) .blade-selection { animation:expand .65s ease-out both; transform-box:fill-box; transform-origin:left; }
-    :global(.engine[data-running="route"]) :is(.browser-result,.browser-receipt),
-    :global(.engine[data-running="blade"]) :is(.browser-result,.browser-receipt) { opacity:0; }
-    :global(.engine[data-running="browser"]) .browser-result { animation:render .4s ease-out both; }
-    :global(.engine[data-running="browser"]) .browser-receipt { animation:render .35s .15s ease-out both; }
-    @keyframes route-match { from { opacity:.35; transform:translateX(-16px); } }
-    @keyframes expand { from { transform:scaleX(.05); } }
-    @keyframes render { from { opacity:0; transform:translateY(4px); } }
+    .route-ticket,.blade-sheet,.browser-window { animation:settle .55s cubic-bezier(.19,.76,.22,1) both; }
+    .route-pulse { stroke-dasharray:8 112; animation:match-rail 1.18s ease-in-out both; }
+    .route-station { transform-box:fill-box; transform-origin:center; animation:match-station .38s .87s ease-out both; }
+    .blade-ink { transform-box:fill-box; transform-origin:left; animation:fill-ink .57s .22s ease-out both; }
+    .blade-caret { animation:settle .38s .49s ease-out both; }
+    .browser-result { animation:settle .45s .15s ease-out both; }
+    .browser-receipt { transform-box:fill-box; transform-origin:center; animation:stamp .37s .49s ease-out both; }
+    @keyframes match-rail { 0% { stroke-dashoffset:8; opacity:0; } 18%,82% { opacity:1; } 100% { stroke-dashoffset:-100; opacity:0; } }
+    @keyframes match-station { from { transform:scale(.66); } 65% { transform:scale(1.2); } }
+    @keyframes settle { from { opacity:.25; transform:translateY(9px); } }
+    @keyframes fill-ink { from { transform:scaleX(.04); } }
+    @keyframes stamp { from { opacity:0; transform:translateY(-7px) scale(1.12); } 75% { transform:scale(.98); } }
   }
 </style>

@@ -1,6 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import Icon from '../../../components/Icon.astro';
+import RoundMeter from '../../../components/RoundMeter.astro';
 import { rustCourses, rustCoursePath, type RustCourseId } from '../../../data/rust';
 import { rustQuizzes, rustQuizKey, rustQuizStops } from '../../../data/rust-quizzes';
 import { getRustCourses } from '../../../lib/rust';
@@ -28,12 +29,7 @@ const review = [...new Set(questions.map(question => question.lesson))];
     <nav class="breadcrumbs" aria-label={t('Breadcrumb', '面包屑')}><a href={href('/rust/')}>Laravel Rust</a><Icon name="chevron" size={15}/><a href={href('/rust/challenges/')}>{t('Course challenges', '课程闯关')}</a></nav>
     <header class="quiz-heading"><h1>{stops.find(stop => stop.id === id)!.title}<em>.</em></h1><p>{t('Answer ' + passCount + ' of ' + questionCount + ' correctly to clear this round.', '共 ' + questionCount + ' 题，答对 ' + passCount + ' 题即可过关。')}</p></header>
     <div class="quiz-board">
-      <aside class="quiz-meter" aria-label={t('Round progress', '本轮进度')}>
-        <div class="meter-heading"><Icon name="flag" size={17}/>{t('Round score', '本轮得分')}</div>
-        <p class="meter-number"><b data-round-score>0</b><span>/ 100</span></p>
-        <p class="meter-best"><span>{t('Personal best', '个人最高')}</span><b data-personal-best>—</b></p>
-        <a class="meter-course" href={href(rustCoursePath(id))}>{t('Course lessons', '回到课程')} <Icon name="right" size={14}/></a>
-      </aside>
+      <RoundMeter courseUrl={href(rustCoursePath(id))}/>
       <div class="quiz-play" data-play hidden>
         {questions.map((question, index) => <section class="quiz-question" data-question={index} hidden aria-labelledby={'question-' + index}>
           <span class="quiz-counter">{t('Question', '第')} {index + 1} / {questions.length} {t('', '题')}</span>

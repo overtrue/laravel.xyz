@@ -36,6 +36,7 @@
   --page-width: 1280px;
   --page-gutter: clamp(16px, 4.5vw, 32px);
   --page-title: clamp(2rem, 1.55rem + 1.65vw, 3rem);
+  --feature-title: clamp(2.18rem,1.48rem + 2.85vw,3.9rem);
   --section-title: clamp(1.45rem, 1.18rem + 1vw, 2.05rem);
   --lead: clamp(1rem, .97rem + .14vw, 1.1rem);
   --caption: .8125rem;

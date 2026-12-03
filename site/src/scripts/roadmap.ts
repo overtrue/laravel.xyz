@@ -20,6 +20,7 @@ const allTasks = new Map(panels.map(panel => [panel.dataset.panel!, [...panel.qu
 let tasks = allTasks;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let lastPath = '';
+let lastStop: CourseId | undefined;
 let drawings: Animation[] = [];
 let track: Track;
 let skill: Skill;
@@ -43,7 +44,10 @@ function render() {
   const firstIncomplete = currentStops.findIndex(id => tasks.get(id)!.some(a => !isDone(a.dataset.task!)));
   const path = track + '/' + skill;
   const changed = path !== lastPath;
-  if (changed) { drawings.forEach(animation => animation.cancel()); drawings = []; }
+  const selectedIndex = currentStops.indexOf(selected);
+  const previousIndex = !changed && lastStop ? currentStops.indexOf(lastStop) : -1;
+  const moved = previousIndex >= 0 && selectedIndex !== previousIndex;
+  if (changed || moved) { drawings.forEach(animation => animation.cancel()); drawings = []; }
   for (const size of ['wide','narrow'] as const) {
     const coords = layouts[size];
     const wire = query<SVGGElement>('[data-wire="' + size + '"]');
@@ -51,11 +55,18 @@ function render() {
     line.setAttribute('points',trailPoints(coords));
     wire.querySelector('[data-traveled]')!.setAttribute('points',trailPoints(firstIncomplete === -1 ? coords : coords.slice(0,firstIncomplete + 1)));
     query('#route-map').style.setProperty('--rows-' + size,String(Math.ceil(coords.length / (size === 'wide' ? 3 : 2))));
-    if (lastPath && changed && coords.length > 1 && !reducedMotion.matches && line.animate) {
+    if (reducedMotion.matches || typeof line.animate !== 'function') continue;
+    if (lastPath && changed && coords.length > 1) {
       drawings.push(line.animate([{strokeDasharray:'100 100',strokeDashoffset:'100'}, {strokeDasharray:'100 100',strokeDashoffset:'0'}],{duration:530,easing:'ease-out'}));
+    } else if (moved) {
+      const leg = coords.slice(Math.min(previousIndex,selectedIndex),Math.max(previousIndex,selectedIndex)+1);
+      const hop = wire.querySelector<SVGPolylineElement>('[data-hop]')!;
+      hop.setAttribute('points',trailPoints(previousIndex < selectedIndex ? leg : leg.reverse()));
+      drawings.push(hop.animate([{strokeDashoffset:'0',opacity:1},{strokeDashoffset:'-100',opacity:1}],{duration:420,easing:'ease-in-out'}));
     }
   }
   lastPath = path;
+  lastStop = selected;
   dots.forEach(dot => {
     const id = dot.dataset.stop as CourseId;
     const index = currentStops.indexOf(id);
@@ -97,7 +108,6 @@ function render() {
   const link = query<HTMLAnchorElement>('[data-next-task]');
   const selectedTasks = tasks.get(selected)!;
   const nextHere = selectedTasks.find(task => !isDone(task.dataset.task!));
-  const selectedIndex = currentStops.indexOf(selected);
   const nextStop = currentStops.slice(selectedIndex + 1).flatMap(id => tasks.get(id)!).find(a => !isDone(a.dataset.task!));
   const next = nextHere ?? nextStop ?? remaining[0];
   const finishedPath = !next ? learningStart(track,skill) : undefined;

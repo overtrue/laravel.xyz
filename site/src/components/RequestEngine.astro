@@ -18,10 +18,10 @@ const steps = [
     <div class="sequence">{steps.map((step,i) => <Fragment>
       <input class="sr-only" id={'inspect-'+step.id} type="radio" name="request-step" value={step.id} checked={i===0} aria-describedby={'note-'+step.id}/>
       <label class="step" for={'inspect-'+step.id} style={'--col:'+(i+1)}>
-        <small aria-hidden="true">0{i+1}</small><strong>{step.name}</strong><code>{step.file}</code>
+        <small aria-hidden="true">0{i+1}</small><strong>{step.name}</strong>
       </label>
-      <label class={'plate '+step.id} for={'inspect-'+step.id} style={'--col:'+(i+1)} aria-hidden="true"><RequestPlate stage={step.id}/></label>
-      <p class="step-note" id={'note-'+step.id}>{step.note}</p>
+      <div class={'plate '+step.id} aria-hidden="true"><RequestPlate stage={step.id}/></div>
+      <p class="step-note" id={'note-'+step.id}><code>{step.file}</code><span>{step.note}</span></p>
     </Fragment>)}</div>
   </fieldset>
   <span class="sr-only" role="status" data-announcement></span>
@@ -45,10 +45,15 @@ const steps = [
     announcement.textContent = '';
     function select(index:number) {
       const step = steps[index];
+      const replay = !motion.matches && step.checked;
       step.checked = true;
       engine.dataset.running = step.value;
+      if (replay) {
+        const plate = engine.querySelector<HTMLElement>('.plate.' + step.value)!;
+        for (const animation of plate.getAnimations({subtree:true})) animation.currentTime = 0;
+      }
       if (index < steps.length-1) {
-        timer = window.setTimeout(() => select(index+1),1050);
+        timer = window.setTimeout(() => select(index+1),1450);
       } else {
         if (announce) announcement.textContent = engine.querySelector('#note-browser')!.textContent;
         timer = window.setTimeout(stop,motion.matches ? 0 : 550);
@@ -63,40 +68,46 @@ const steps = [
   engine.addEventListener('pointerdown',stop);
   window.addEventListener('pagehide',stop);
   motion.addEventListener('change',stop);
-  if (!motion.matches && matchMedia('(min-width: 761px) and (hover: hover)').matches && 'IntersectionObserver' in window) {
+  if (!motion.matches && matchMedia('(min-width: 801px) and (hover: hover)').matches && 'IntersectionObserver' in window) {
     observer = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) play(false);
-    },{threshold:.8});
+      if (entries.some(entry => entry.isIntersecting)) {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => play(false),1600);
+      } else window.clearTimeout(timer);
+    },{threshold:.65});
     observer.observe(engine);
   }
 </script>
 <style>
-  .engine { margin:0; border-block:1px solid var(--line); }
-  .engine-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:3px var(--page-gutter); min-height:44px; }
-  .engine-bar strong { font-size:.88rem; font-weight:550; }
-  .run { display:inline-flex; align-items:center; gap:6px; border:0; min-height:38px; padding:6px 0 6px 9px; color:var(--ink); background:transparent; font-size:.84rem; font-weight:560; }
-  .run:hover { color:var(--accent); }
+  .engine { margin:0; min-width:0; }
+  .engine-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:45px; }
+  .engine-bar strong { font:510 .9rem/1.4 var(--sans); }
+  .run { display:inline-flex; align-items:center; gap:7px; min-height:42px; border:0; padding:0 2px 0 10px; background:transparent; color:var(--ink); font-size:.84rem; font-weight:570; }
+  .run :global(svg) { border-radius:50%; padding:5px; width:23px; height:23px; background:var(--ink); color:var(--paper); transition:transform var(--transition); }
+  .run:hover :global(svg) { transform:scale(1.1); }
   fieldset { min-inline-size:0; margin:0; padding:0; border:0; }
   .sequence { position:relative; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
-  .plate,.step { min-width:0; cursor:pointer; }
-  .plate { grid-column:var(--col); grid-row:1; aspect-ratio:400/196; }
-  .step { grid-column:var(--col); grid-row:2; position:relative; display:flex; align-items:center; gap:9px; min-height:54px; padding:8px clamp(12px,2.3vw,32px); border-bottom:1px solid var(--line); }
-  .step:not([for="inspect-browser"]) { border-inline-end:1px solid var(--line); }
-  .step strong { font-size:1rem; font-weight:560; }.step small,.step code { font:.72rem/1.4 var(--mono); color:var(--muted); }
-  .step code { margin-inline-start:auto; }.step:hover strong { text-decoration:underline; text-underline-offset:4px; }
-  .step::after { content:''; position:absolute; bottom:-1px; height:2px; left:0; width:100%; background:var(--ink); transform:scaleX(0); transition:transform var(--transition); transform-origin:left; }
+  .plate { display:none; grid-column:1/-1; grid-row:1; aspect-ratio:600/320; overflow:hidden; }
+  input:checked + .step + .plate { display:block; }
+  .step { grid-column:var(--col); grid-row:2; position:relative; display:flex; align-items:center; gap:8px; min-height:47px; min-width:0; border-bottom:1px solid var(--line-strong); cursor:pointer; }
+  .step small { font:.69rem/1.4 var(--mono); color:var(--muted); }
+  .step strong { font-size:.94rem; font-weight:540; }
+  .step[for="inspect-route"] { --stage-ink:var(--accent); }
+  .step[for="inspect-blade"] { --stage-ink:var(--ink); }
+  .step[for="inspect-browser"] { --stage-ink:var(--blue); }
+  .step::after { content:''; position:absolute; inset:auto 0 -1px; height:2px; background:var(--stage-ink); transform:scaleX(0); transition:transform var(--transition); transform-origin:left; }
   input:checked + .step::after { transform:scaleX(1); }
-  input:focus-visible + .step { outline:2px solid var(--blue); outline-offset:-4px; }
-  .step-note { grid-column:1/-1; grid-row:3; margin:0; padding:12px var(--page-gutter); font-size:.9rem; color:var(--muted); line-height:1.5; display:none; }
-  input:checked + .step + .plate + .step-note { display:block; }
-  @media(max-width:900px) { .step { gap:6px; }.step code { font-size:.65rem; } }
-  @media(max-width:760px) {
-    .engine-bar { padding-block:0; }.run { min-height:44px; }
-    .step { grid-row:1; min-height:44px; justify-content:center; padding:6px 3px; border-top:1px solid var(--line); }
-    .step code { display:none; }.step strong { font-size:.9rem; }
-    .plate { grid-row:2; grid-column:1/-1; display:none; width:100%; max-height:240px; }
-    input:checked + .step + .plate { display:block; }
-    .plate.route { background:var(--signal); }.plate.blade { background:#22231e; }.plate.browser { background:var(--blue); }
-    .step-note { min-height:4.5em; padding-block:10px; }
+  input:checked + .step strong,.step:hover strong { color:var(--stage-ink); }
+  input:focus-visible + .step { outline:2px solid var(--blue); outline-offset:-3px; }
+  .step-note { display:none; grid-column:1/-1; grid-row:3; align-content:start; gap:3px; margin:0; padding-top:12px; min-height:5.65em; color:var(--muted); font-size:.87rem; line-height:1.45; }
+  .step-note code { color:var(--ink); font:.71rem/1.5 var(--mono); }
+  input:checked + .step + .plate + .step-note { display:grid; }
+  @media(max-width:800px) {
+    .engine { border-top:1px solid var(--line); }
+    .engine-bar,.step-note { padding-inline:var(--page-gutter); }
+    .step { padding-inline:var(--page-gutter); }
+    .step-note { padding-block:10px 13px; min-height:5em; }
+    .plate { max-height:345px; }
   }
+  @media(prefers-reduced-motion:reduce) { .run:hover :global(svg) { transform:none; } }
 </style>

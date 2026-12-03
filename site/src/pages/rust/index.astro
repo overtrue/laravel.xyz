@@ -22,28 +22,30 @@ const first = courses[0]?.lessons[0];
       <p class="rust-kicker"><i></i>{t('Beta · announced 1 December 2026', '测试版 · 2026 年 12 月 1 日发布')}</p>
       <h1>Laravel Rust<em>.</em></h1>
       <p>{t(
-        'Laravel, reimagined in Rust — not a line-by-line PHP port. This independent series builds one small notebook, Field Notes, from install to a production-minded beta deploy. APIs can still change before 1.0.',
-        '这是用 Rust 重新设计的 Laravel，不是 PHP 的逐行移植。这套独立课程用一个小笔记本 Field Notes，从安装做到面向生产的测试版发布。1.0 之前接口仍可能变化。',
+        'Build Field Notes, a small notebook app, with Laravel Rust. These free courses take you from your first build to a beta deployment. APIs may change before 1.0.',
+        '用 Laravel Rust 做一个笔记本应用 Field Notes。这套免费课程从第一次编译讲到测试版部署。1.0 之前接口仍可能变化。',
       )}</p>
       <div class="rust-actions">
         {first && <a class="button primary" href={href(`/rust/learn/${first.id}/`)}>{t('Start with the beta brief', '从测试版导读开始')} <Icon name="right" size={16}/></a>}
         <a class="text-link" href={href('/rust/challenges/')}><Icon name="flag" size={16}/>{t('Course challenges', '课程闯关')}</a>
       </div>
       <p class="rust-credit">{t(
-        'Lessons follow the official docs and launch posts. Artisan Orbit writes them; they are not an official Laravel course.',
-        '课时依据官方文档和发布文。由 Artisan Orbit 编写，不是 Laravel 官方课程。',
+        'An independent course by Artisan Orbit. Framework docs and release notes at',
+        'Laravel 小宇宙独立编写。框架文档和发布说明见',
       )} <a href="https://laravel.com/rust/">{t('laravel.com/rust', 'laravel.com/rust')}</a></p>
       </div>
       <svg class="notebook" viewBox="0 0 400 220" aria-hidden="true" focusable="false">
+        <defs><pattern id="binding-dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".9" fill="#34452e"/></pattern></defs>
         <g fill="none" stroke="#a0ab79"><path d="M0 50h61v127h71m-132-115h49v127h83m133-164h91v73h44m-135-61h79v73h56"/></g>
-        <path d="M115 36h167v154H115z" fill="#3e4b2a"/>
+        <g transform="rotate(-5 200 110)">
+        <path d="M115 36h167v154H115z" fill="url(#binding-dots)"/>
         <path d="M108 28h167v155H108z" fill="#e7ebce"/>
         <path d="M108 28h21v155h-21z" fill="#c1cc98"/>
         <g stroke="#343d24" stroke-width="3">{[47,68,89,110,131,152,170].map(y => <path d={'M99 '+y+'h18'}/>)}</g>
         <path d="M144 45h113v3H144z" fill="#aebc84"/>
         <g class="note-title"><text x="142" y="87">Field</text><text x="142" y="117">Notes</text></g>
         <path d="M143 140h94m-94 9h73" stroke="#b2bd93" stroke-width="2"/>
-        <path d="M236 141h58v28h-58z" fill="#252a1e"/><text x="246" y="159" class="note-file">.rs</text>
+        <g class="note-tab"><path d="M236 141h58v28h-58z" fill="#252a1e"/><text x="246" y="159" class="note-file">.rs</text></g></g>
       </svg>
     </header>
 
@@ -102,7 +104,12 @@ const first = courses[0]?.lessons[0];
   .note-title { font:540 34px var(--display); letter-spacing:-1.4px; fill:#323c21; }.note-file { font:14px var(--mono); fill:#f5f4df; }
   .rust-kicker { display:inline-flex; align-items:center; gap:8px; margin:0 0 14px; color:var(--accent); font:400 .74rem/1.4 var(--mono); letter-spacing:.03em; }
   .rust-kicker i { width:7px; height:7px; background:var(--olive); }
+  .rust-intro h1 { font-size:var(--feature-title); letter-spacing:-.05em; }
   .rust-intro h1 em { color:var(--olive); font-style:normal; }
+  @media(prefers-reduced-motion:no-preference) {
+    .note-tab { transition:transform var(--art-transition); }
+    .rust-intro:focus-within .note-tab,.notebook:hover .note-tab { transform:translateX(8px); }
+  }
   .rust-actions { display:flex; flex-wrap:wrap; gap:10px 22px; align-items:center; margin-top:22px; }
   .rust-credit { font-size:.92rem; }
   .rust-credit a, .rust-source a { color:var(--accent); }

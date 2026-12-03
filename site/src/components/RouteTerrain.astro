@@ -1,0 +1,40 @@
+---
+import type { Track } from '../data/roadmap';
+interface Props { track:Track }
+const { track } = Astro.props;
+---
+<svg class="terrain" data-vector={track} viewBox="0 0 820 330" preserveAspectRatio="xMaxYMin slice" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id={'land-'+track} width="5" height="5" patternUnits="userSpaceOnUse"><path d="m-1 1 2-2m-1 6 5-5m-1 6 2-2" stroke="currentColor" opacity=".45" stroke-width=".8"/></pattern>
+    {track === 'web' && <pattern id="city-blocks" patternUnits="userSpaceOnUse" width="75" height="53" patternTransform="rotate(-29)">
+      <g fill="#d79566"><rect x="4" y="4" width="30" height="18"/><rect x="39" y="4" width="32" height="18"/><rect x="4" y="27" width="17" height="21"/><rect x="26" y="27" width="45" height="21"/></g>
+    </pattern>}
+  </defs>
+  {track === 'web' && <>
+    <path d="M514-8h314v346H674c-31-70 20-101-40-145s-94-79-120-201z" fill="url(#city-blocks)"/>
+    <path d="M638-9c-80 112-74 158 6 195s89 86 63 154" fill="none" stroke="#e6b582" stroke-width="26"/>
+    <path d="M638-9c-80 112-74 158 6 195s89 86 63 154" fill="none" stroke="#fff1cc" stroke-width="19"/>
+    <path d="m537 114 112-42m-108 55 111-42" fill="none" stroke="#99623b" stroke-width="2"/>
+    <path d="M735-6 787 38l44-13v112l-58 26-56-89z" fill="url(#land-web)"/>
+  </>}
+  {track === 'api' && <>
+    <path d="M597-10c55 40 91 76 73 114-19 40-93 58-102 117-7 43 10 77 24 121h236V-10z" fill="#b2d2eb"/>
+    <g fill="none" stroke-linecap="round">
+      <path d="M670-15c-6 44 58 66 23 116s-108 77-112 139c-2 38 8 67 13 96m111-253c33 28 40 58 17 87s-18 76 18 102l94 51" stroke="#76a8d1" stroke-width="31"/>
+      <path d="M670-15c-6 44 58 66 23 116s-108 77-112 139c-2 38 8 67 13 96m111-253c33 28 40 58 17 87s-18 76 18 102l94 51" stroke="#eff5e9" stroke-width="23"/>
+      <path d="M625-12c30 40 59 71 31 108s-93 62-114 119m208-238c-10 51 42 77 34 115s-34 72-20 101" stroke="#8bb9d7" stroke-width="2"/>
+    </g>
+    <path d="M625 208q24-43 68-61l-13 62 19 47q-32 13-60-5z" fill="url(#land-api)"/>
+  </>}
+  {track === 'ship' && <>
+    <path d="M486-16c32 57 83 63 97 107s-57 77-48 124 97 62 90 129h206V-16z" fill="#c3cc97"/>
+    <g fill="none" stroke="#849762" stroke-width="1.7">{[0,1,2,3,4,5,6].map(i=><path transform={'translate('+(i*18)+' '+(-i*6)+')'} d="M472-19c40 64 91 71 104 115s-53 73-48 115 83 67 90 137"/>)}</g>
+    <path d="m687 105 36-52 45 62z" fill="url(#land-ship)" stroke="#6d8051"/><path d="m711 72 11-16 10 14-8-4-5 9z" fill="#f5f1cd"/>
+    <path d="M731 215q-55-28-32-57t24-44" fill="none" stroke="#708055" stroke-dasharray="4 4"/>
+  </>}
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity=".27">
+    <path d="M32 20h11m-5-5v10m732 277h11m-5-5v10"/>
+    <path d="M392-5v95m0 160v85" stroke-dasharray="2 5"/>
+  </g>
+</svg>
+<style>.terrain { display:block; width:100%; height:100%; }</style>

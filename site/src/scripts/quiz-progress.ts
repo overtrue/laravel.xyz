@@ -4,7 +4,7 @@ import { itinerary, learningStarts } from '../data/roadmap';
 import { correctCount, passCount } from '../lib/quiz-score';
 import type { CourseId } from '../data/courses';
 
-export type Stop = {id:CourseId; key:string; title:string};
+export type Stop = {id:string; key:string; title:string};
 export const bestScore = (id:string, key:string) => correctCount(readValue('quiz:' + id), key);
 
 export async function keepBest(id:string, key:string, sheet:string) {

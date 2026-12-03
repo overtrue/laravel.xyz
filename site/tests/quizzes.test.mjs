@@ -104,6 +104,7 @@ test('course challenges grade locked answers, resume bilingually and keep person
     assert.ok(await page.locator('[data-question="0"] [type=submit]').isDisabled());
     await answerQuestion(page,0,foundation.half[0]);
     assert.equal(await page.locator('[data-round-score]').innerText(),'25');
+    assert.ok(await page.locator('[data-signal="0"] .punch-right').isVisible());
     await page.locator('.language-link').click();
     await page.locator('[data-question="0"] [data-explanation]').waitFor();
     assert.equal(await page.locator('html').getAttribute('lang'),'zh-CN');
@@ -112,6 +113,8 @@ test('course challenges grade locked answers, resume bilingually and keep person
     await page.reload(); await page.locator('[data-question="1"]').waitFor();
     await finishRound(page,foundation.half,1);
     assert.equal(await page.locator('[data-round-score]').innerText(),'50');
+    assert.equal(await page.locator('.punch-right:visible').count(),2);
+    assert.equal(await page.locator('.punch-wrong:visible').count(),2);
     assert.equal(await page.locator('[data-review-for]:visible').count(),2);
     assert.ok(await page.locator('[data-next-round]').isHidden());
     assert.equal(await page.locator('#result-title').evaluate(el=>el===document.activeElement),true);
@@ -201,4 +204,20 @@ test('rust challenges stay off the PHP scoreboard', async () => {
   assert.equal((home.match(/data-path=/g) || []).length, 2);
   const phpChallenges = await (await fetch(origin + '/challenges/')).text();
   assert.equal((phpChallenges.match(/data-quiz-row=/g) || []).length, 9);
+  const browser = await chromium.launch({channel:process.env.ORBIT_CHROME_CHANNEL || 'chrome'});
+  try {
+    const page = await browser.newPage({reducedMotion:'reduce'});
+    await page.goto(origin+'/rust/challenges/');
+    assert.equal(await page.locator('[data-score-stop]').count(),7);
+    await page.locator('[data-score-stop][data-up-next]').click();
+    await page.waitForURL(origin+'/rust/challenges/rust-start/');
+    await finishRound(page,[...catalog.quizzes['rust-start']].map(Number));
+    await page.goto(origin+'/zh/rust/challenges/');
+    assert.equal(await page.locator('[data-clears]').innerText(),'1');
+    assert.equal(await page.locator('[data-score-stop="rust-start"]').getAttribute('data-result'),'perfect');
+    assert.equal(await page.locator('[data-up-next]').getAttribute('href'),await page.locator('[data-recommend]').getAttribute('href'));
+    await page.goto(origin+'/zh/challenges/');
+    assert.equal(await page.locator('[data-clears]').innerText(),'0');
+    assert.equal(await page.locator('[data-score-stop]').count(),9);
+  } finally { await browser.close(); }
 });

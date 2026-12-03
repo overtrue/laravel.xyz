@@ -98,6 +98,7 @@ test('course challenges grade locked answers, resume bilingually and keep person
     const errors = []; page.on('pageerror',e => errors.push(e.message));
     await open('/');
     await page.locator('.home-lab a[href="/challenges/"]').click();
+    await page.waitForURL(origin+'/challenges/');
     assert.equal(await page.locator('[data-quiz-row]').count(),9);
     await page.locator('[data-recommend]').click();
     assert.equal(new URL(page.url()).pathname,'/challenges/php-composer/');

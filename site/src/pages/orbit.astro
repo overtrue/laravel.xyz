@@ -8,9 +8,8 @@ import LearningResume from '../components/LearningResume.astro';
 import { challengeIds, getChallenge } from '../data/challenges';
 import { getLocale, localize, withoutLocale } from '../lib/locale';
 import { coursePath } from '../data/courses';
-import { rustCoursePath } from '../data/rust';
+import { getSeriesCourses, seriesNames } from '../lib/series';
 import { getCourses } from '../lib/site';
-import { getRustCourses } from '../lib/rust';
 import { searchEntries } from '../lib/search';
 const { locale, t, href } = localize(getLocale(Astro.url.pathname));
 const title = t('My Orbit','我的小宇宙');
@@ -18,7 +17,7 @@ const description = t('Pick up your last lesson and revisit the people, tools an
 const items = (await searchEntries(locale)).map(entry => ({key:'key' in entry ? entry.key : withoutLocale(entry.href),link:entry.href,title:entry.title,type:entry.type}));
 const finished = [
   ...(await getCourses(locale)).map(course => ({ title: course.title, href: coursePath(course.id), lessons: course.lessons.map(lesson => lesson.id).join(' ') })),
-  ...(await getRustCourses(locale)).map(course => ({ title: course.title, href: rustCoursePath(course.id), lessons: course.lessons.map(lesson => lesson.id).join(' ') })),
+  ...(await Promise.all(seriesNames.map(async series => (await getSeriesCourses(series, locale)).map(course => ({ title: course.title, href: `/${series}/${course.id}/`, lessons: course.lessons.map(lesson => lesson.id).join(' ') }))))).flat(),
 ];
 const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
 ---
@@ -36,7 +35,7 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
       </section>
     </div>
     <AccountPanel/>
-    <div class="orbit-quizzes" id="quiz-record"><QuizRecord/></div>
+    <div class="orbit-quizzes" id="quiz-record"><QuizRecord/><nav class="series-records" aria-label={t('Other challenge records','其他闯关战绩')}><span>{t('More challenge records','其他闯关战绩')}</span><a href={href('/rust/challenges/')}>Laravel Rust</a><a href={href('/go/challenges/')}>Laravel Go</a></nav></div>
     <section class="course-finishes" data-finishes hidden aria-labelledby="finishes-title"><h2 id="finishes-title"><Icon name="flag" size={18}/>{t('Courses completed','已完成的课程')}</h2>
       <ul role="list">{finished.map(course => <li data-finished-course={course.lessons} hidden><a href={href(course.href)}><Icon name="check" size={15}/>{course.title}</a></li>)}</ul>
     </section>
@@ -111,6 +110,8 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
   sync(); document.addEventListener('orbit:saved',sync); window.addEventListener('storage',sync); window.addEventListener('orbit:activity',sync); window.addEventListener('pageshow',sync);
 </script>
 <style>
+  .series-records { display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:12px; font-size:.85rem; color:var(--muted); }
+  .series-records a { color:var(--ink); text-decoration:underline; text-underline-offset:3px; }
   .orbit-quizzes { margin-top:24px; }
 .orbit-title { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:6px 24px; padding:var(--intro-space) 0 var(--space-6); }
 .orbit-title h1>span { color:var(--accent); }

@@ -1,0 +1,44 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/Icon.astro';
+import QuizRecord from '../../../components/QuizRecord.astro';
+import '../../../styles/challenges.css';
+import { getSeriesCourses, projects, seriesNames, seriesTitles, seriesStops, type Series } from '../../../lib/series';
+import { getLocale, localize } from '../../../lib/locale';
+import { passCount, questionCount } from '../../../lib/quiz-score';
+
+export function getStaticPaths() {
+  return seriesNames.map(series => ({ params: { series }, props: { series } }));
+}
+interface Props { series: Series }
+const { series } = Astro.props;
+const base = `/${series}/`;
+const project = projects[series];
+const { locale, t, href } = localize(getLocale(Astro.url.pathname));
+const courses = await getSeriesCourses(series, locale);
+const stops = seriesStops(series, locale);
+const title = seriesTitles[series] + t(' challenges', ' 闯关');
+const description = t(
+  `Four questions for each ${project} course. Answer three correctly to clear the round. Revisit a round to improve your best score.`,
+  `${project} 的每门课四道题。答对三题过关。再次挑战可以刷新最高分。`,
+);
+---
+<Base {title} {description}>
+  <div class="shell arena">
+    <nav class="breadcrumbs" aria-label={t('Breadcrumb', '面包屑')}><a href={href(base)}>{seriesTitles[series]}</a><Icon name="chevron" size={15}/><span>{title}</span></nav>
+    <header class="arena-intro">
+      <div><h1>{title}</h1><p>{t(`Each ${project} round has ${questionCount} questions. Get ${passCount} right to clear it and keep your best score.`, `${project} 每关 ${questionCount} 题，答对 ${passCount} 题过关。可以随时回来刷新最高分。`)}</p></div>
+      <QuizRecord hub {series}/>
+    </header>
+    <ul class="series-rounds" id="rounds" role="list">
+      {courses.map((course, i) => (
+        <li><a class="round-row" data-quiz-row={course.id} href={href(`${base}challenges/${course.id}/`)}>
+          <span class="round-icon"><Icon name={stops[i].icon} size={20}/></span>
+          <strong>{course.title}</strong>
+          <small data-row-score>{t('Try this round', '开始挑战')}</small>
+          <Icon name="right" size={16}/>
+        </a></li>
+      ))}
+    </ul>
+  </div>
+</Base>

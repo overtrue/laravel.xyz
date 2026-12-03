@@ -19,6 +19,6 @@ details.round-group[open] ul { margin-top:12px; }
 .round-row[data-result=passed] .round-icon { background:#e3efdf; color:#386740; } .round-row[data-result=perfect] .round-icon { background:#fff0cf; color:#76531c; }
 @media(max-width:800px){.arena-intro { grid-template-columns:1fr; } .round-group { grid-template-columns:1fr; gap:9px; }}
 @media(max-width:520px){.round-row { grid-template-columns:auto minmax(0,1fr) auto; gap:1px 11px; } .round-icon { grid-row:1/3; } .round-row small { grid-column:2; } .round-row>:last-child { grid-column:3; grid-row:1/3; }}
-.rust-rounds { margin:0; padding:0; list-style:none; border-block:1px solid var(--line-strong); }
-.rust-rounds li+li { border-top:1px solid var(--line); }
+.series-rounds { margin:0; padding:0; list-style:none; border-block:1px solid var(--line-strong); }
+.series-rounds li+li { border-top:1px solid var(--line); }
 @media(max-width:520px) { .arena { padding-top:22px; } .arena-intro { gap:19px; } }

@@ -2,13 +2,12 @@
 import Icon from './Icon.astro';
 import { getLocale, localize } from '../lib/locale';
 import { quizStops } from '../data/quizzes';
-import { rustQuizStops } from '../data/rust-quizzes';
+import { seriesStops, type Series } from '../lib/series';
 const {locale,t,href} = localize(getLocale(Astro.url.pathname));
-interface Props { hub?:boolean; series?:'php'|'rust' }
+interface Props { hub?:boolean; series?:'php'|Series }
 const { hub = false, series = 'php' } = Astro.props;
-const rust = series === 'rust';
-const stops = rust ? rustQuizStops(locale) : quizStops(locale);
-const rounds = rust ? '/rust/challenges/' : '/challenges/';
+const stops = series === 'php' ? quizStops(locale) : seriesStops(series, locale);
+const rounds = series === 'php' ? '/challenges/' : `/${series}/challenges/`;
 ---
 <section class:list={['quiz-record',{scorecard:hub}]} data-quiz-record data-rounds={rounds} data-stops={JSON.stringify(stops)} aria-label={t('Your challenge record','我的闯关战绩')}>
   {hub && <svg class="record-field" viewBox="0 0 600 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#819181" stroke-width=".85">{Array.from({length:12},(_,i)=><path transform={'translate('+i*7+' '+(-i*2)+')'} d="M-125 83Q13-52 122 34t115 130q67 102 218 19t243 50"/>)}</g></svg>}
@@ -32,7 +31,7 @@ const rounds = rust ? '/rust/challenges/' : '/challenges/';
     const rounds = record.dataset.rounds!;
     const cta = record.querySelector<HTMLAnchorElement>('[data-recommend]');
     function render() {
-      const next = cta && (rounds === '/rust/challenges/' ? stops.find(stop => (bestScore(stop.id,stop.key) ?? -1) < passCount) : nextStop(stops));
+      const next = cta && (rounds !== '/challenges/' ? stops.find(stop => (bestScore(stop.id,stop.key) ?? -1) < passCount) : nextStop(stops));
       let cleared=0, total=0;
       for (const stop of stops) {
         const best = bestScore(stop.id,stop.key);

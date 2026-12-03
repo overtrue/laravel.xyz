@@ -1,3 +1,7 @@
+type Copy = { en: string; zh: string };
+type Question = { lesson: string; prompt: Copy; code?: string; hint?: Copy; choices: [Copy, Copy, Copy]; correct: 0 | 1 | 2; why: Copy };
+export type Round = [Question, Question, Question, Question];
+
 export const questionCount = 4;
 export const passCount = 3;
 export const points = (correct:number) => correct * (100 / questionCount);

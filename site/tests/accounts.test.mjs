@@ -59,6 +59,10 @@ test('passkeys, guest import, two-device sync, recovery and sponsorship', {timeo
     await p.locator('[data-answer="1"]').click();
     await a.open('/tools/');
     await p.locator('[data-save="/tools/artisan/"]').click();
+    await a.open('/go/learn/go-create-app/');
+    await p.locator('[data-save="/go/learn/go-create-app/"]').click();
+    await p.locator('[data-complete]').click();
+    await a.open('/go/challenges/go-start/'); await finishRound(p,[1,2,0,1]);
     await a.open('/learn/first-project/');
     await p.locator('[data-complete]').click(); await p.locator('[data-read-button]').click();
     await a.open('/challenges/php-composer/'); await finishRound(p,foundation.half);
@@ -86,6 +90,9 @@ test('passkeys, guest import, two-device sync, recovery and sponsorship', {timeo
     await b.open('/orbit/#account');
     await pressAuth(q,'login',()=>q.locator('[data-auth=login]').click());
     assert.equal((await profile(q)).id,ownId);
+    const syncedGo = (await profile(q)).values;
+    assert.ok(syncedGo['task:go-create-app'] && syncedGo['saved:/go/learn/go-create-app/']);
+    assert.equal(syncedGo['quiz:go-start'],'v1:1201','second device received the Go round');
     assert.equal((await profile(q)).values['quiz:php-composer'],'v1:1212','second device received the account score');
     assert.equal((await profile(q)).values['saved:/tools/schedule/'],undefined,'guest data on another device is not imported on login');
     await a.open('/challenges/php-composer/'); await a.context.setOffline(true);

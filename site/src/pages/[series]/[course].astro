@@ -2,26 +2,29 @@
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import CourseChallengeLink from '../../components/CourseChallengeLink.astro';
-import { rustLevels, rustQuizPath } from '../../data/rust';
-import { rustQuizKey } from '../../data/rust-quizzes';
-import { getRustCourses } from '../../lib/rust';
+import { getSeriesCourses, seriesKey, seriesLevel, seriesNames, seriesTitles, type Series } from '../../lib/series';
 import { getLocale, localize } from '../../lib/locale';
 
 export async function getStaticPaths() {
-  return (await getRustCourses('en')).map(course => ({ params: { course: course.id }, props: { course } }));
+  const routes = await Promise.all(seriesNames.map(async series => {
+    const courses = await getSeriesCourses(series, 'en');
+    return courses.map(course => ({ params: { series, course: course.id }, props: { series, course } }));
+  }));
+  return routes.flat();
 }
 
-interface Props { course: Awaited<ReturnType<typeof getRustCourses>>[number] }
-const { course } = Astro.props;
+interface Props { series: Series; course: Awaited<ReturnType<typeof getSeriesCourses>>[number] }
+const { series, course } = Astro.props;
+const base = `/${series}/`;
 const { locale, t, href } = localize(getLocale(Astro.url.pathname));
-const level = rustLevels.find(item => item.id === course.level)![locale];
+const level = seriesLevel(series, course.level, locale);
 const readingMinutes = course.lessons.reduce((sum, guide) => sum + guide.data.minutes, 0);
 const { title, description, prerequisites, outcome, lessons } = course;
 ---
 <Base {title} {description}>
   <div class="shell">
     <header class="page-intro">
-      <nav class="breadcrumbs" aria-label={t('Breadcrumb', '面包屑')}><a href={href('/rust/')}>Laravel Rust</a><Icon name="chevron" size={15}/><span>{level.title}</span></nav>
+      <nav class="breadcrumbs" aria-label={t('Breadcrumb', '面包屑')}><a href={href(base)}>{seriesTitles[series]}</a><Icon name="chevron" size={15}/><span>{level}</span></nav>
       <h1>{title}</h1>
       <p>{description}</p>
       <div class="course-meta"><span class="tag free-tag">{t('Beta series', '测试版系列')}</span><span>{t(`${lessons.length} lessons · About ${readingMinutes} min of reading`, `${lessons.length} 节课 · 约 ${readingMinutes} 分钟阅读`)}</span></div>
@@ -30,7 +33,7 @@ const { title, description, prerequisites, outcome, lessons } = course;
       <aside class="project-overview">
         <h2><Icon name="flag" size={18}/>{t('What you’ll build', '学习成果')}</h2><p>{outcome}</p>
         <h2><Icon name="compass" size={18}/>{t('Before you start', '开课前准备')}</h2><p>{prerequisites}</p>
-        {lessons[0] && <a class="button primary course-start" data-course-start href={href(`/rust/learn/${lessons[0].id}/`)}><span>{t('Start free course', '开始免费学习')}</span> <Icon name="right" size={16}/></a>}
+        {lessons[0] && <a class="button primary course-start" data-course-start href={href(`${base}learn/${lessons[0].id}/`)}><span>{t('Start free course', '开始免费学习')}</span> <Icon name="right" size={16}/></a>}
         <div class="progress" data-guide-progress hidden>
           <label for="guide-progress">{t('Tasks completed', '任务完成度')} <span data-progress-count>0</span> / {lessons.length}</label>
           <progress id="guide-progress" value="0" max={lessons.length}></progress>
@@ -41,7 +44,7 @@ const { title, description, prerequisites, outcome, lessons } = course;
         <ol class="curriculum-guide-list">
           {lessons.map(({ id, data }) => (
             <li>
-              <a href={href(`/rust/learn/${id}/`)} data-lesson={id}>
+              <a href={href(`${base}learn/${id}/`)} data-lesson={id}>
                 <span class="lesson-number"><span>{String(data.order).padStart(2, '0')}</span><Icon name="check" size={16}/></span>
                 <span class="guide-detail"><strong>{data.title}</strong><small><Icon name="clock" size={13}/> {data.minutes} {t('min', '分钟')}</small></span>
                 <Icon name="chevron" size={20}/>
@@ -49,7 +52,7 @@ const { title, description, prerequisites, outcome, lessons } = course;
             </li>
           ))}
         </ol>
-        <CourseChallengeLink id={course.id} to={rustQuizPath(course.id)} answerKey={rustQuizKey(course.id)}/>
+        <CourseChallengeLink id={course.id} to={`${base}challenges/${course.id}/`} answerKey={seriesKey(course.id)}/>
       </div>
     </div>
   </div>

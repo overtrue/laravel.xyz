@@ -3,44 +3,44 @@ import { render } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
 import Icon from '../../../components/Icon.astro';
 import LessonCheckpoint from '../../../components/LessonCheckpoint.astro';
-import { rustCoursePath, rustQuizPath, type RustCourseId } from '../../../data/rust';
-import { getRustGuidePages, type RustGuide } from '../../../lib/rust';
+import SaveButton from '../../../components/SaveButton.astro';
+import { getSeriesChapters, seriesNames, seriesTitles, type Series } from '../../../lib/series';
 import { getLocale, localize } from '../../../lib/locale';
 
-type Step = { id: string; title: string };
-interface Props {
-  guide: RustGuide;
-  course: { id: RustCourseId; level: string; title: string };
-  steps: Step[];
-}
+type Props = Awaited<ReturnType<typeof getSeriesChapters>>[number] & { series: Series };
 
 export async function getStaticPaths() {
-  return (await getRustGuidePages('en')).map(props => ({ params: { slug: props.guide.id }, props }));
+  const routes = await Promise.all(seriesNames.map(async series => {
+    const chapters = await getSeriesChapters(series, 'en');
+    return chapters.map(chapter => ({ params: { series, slug: chapter.guide.id }, props: { series, ...chapter } }));
+  }));
+  return routes.flat();
 }
 
 const { t, href } = localize(getLocale(Astro.url.pathname));
-const { guide, course, steps } = Astro.props;
+const { guide, course, steps, series } = Astro.props;
+const base = `/${series}/`;
 const { Content, headings } = await render(guide);
 const { title, description, minutes, sources, checkpoint } = guide.data;
 const at = steps.findIndex(step => step.id === guide.id);
 const before = steps[at - 1];
 const next = steps[at + 1];
-const endUrl = href(rustQuizPath(course.id));
+const endUrl = href(`${base}challenges/${course.id}/`);
 const endTitle = t('Take the course challenge', '进入课程闯关');
 ---
 <Base {title} {description} article>
   <div class="shell">
     <header class="page-intro article-intro">
-      <nav class="breadcrumbs" aria-label={t('Breadcrumb', '面包屑')}><a href={href('/rust/')}>Laravel Rust</a><Icon name="chevron" size={15}/><a href={href(rustCoursePath(course.id))}>{course.title}</a></nav>
+      <nav class="breadcrumbs" aria-label={t('Breadcrumb', '面包屑')}><a href={href(base)}>{seriesTitles[series]}</a><Icon name="chevron" size={15}/><a href={href(`${base}${course.id}/`)}>{course.title}</a></nav>
       <h1>{title}</h1>
       <p>{description}</p>
       <div class="lesson-tools">
-        <div class="article-meta"><span class="tag free-tag"><Icon name="flag" size={14}/>{t('Free task', '免费任务')}</span><span class="tag">{t('Beta', '测试版')}</span><span><Icon name="clock" size={15}/> {minutes}{t(' min', ' 分钟')}</span></div>
-        <nav class="step-rail" data-steps data-end={next ? '' : endUrl} data-end-title={endTitle} aria-label={t('Course', '本课程')}>
+        <div class="article-meta"><span class="tag free-tag"><Icon name="flag" size={14}/>{t('Free task', '免费任务')}</span><span class="tag">{t('Beta', '测试版')}</span><span><Icon name="clock" size={15}/> {minutes}{t(' min', ' 分钟')}</span><SaveButton compact item={base + 'learn/' + guide.id + '/'} name={title}/></div>
+        <nav class="step-rail" data-steps data-end={endUrl} data-end-title={endTitle} aria-label={t('Course', '本课程')}>
           <small>{t('Course', '本课程')} · {at + 1}/{steps.length}</small>
           {steps.map((step, index) => {
             const number = String(index + 1).padStart(2, '0');
-            return <a data-rail={step.id} href={href(`/rust/learn/${step.id}/`)} aria-current={step.id === guide.id ? 'step' : undefined} title={step.title}><span>{number}</span><Icon name="check" size={14}/></a>;
+            return <a data-rail={step.id} href={href(`${base}learn/${step.id}/`)} aria-current={step.id === guide.id ? 'step' : undefined} title={step.title}><span>{number}</span><Icon name="check" size={14}/></a>;
           })}
         </nav>
       </div>
@@ -54,7 +54,7 @@ const endTitle = t('Take the course challenge', '进入课程闯关');
       </aside>
       <div class="guide-body">
         <div class="guide-content"><div class="prose" data-guide-text><Content /></div></div>
-        <LessonCheckpoint lesson={guide.id} course={course.id} prompt={checkpoint} backHref="/rust/"/>
+        <LessonCheckpoint lesson={guide.id} course={course.id} prompt={checkpoint} backHref={base}/>
         <aside class="article-sources" aria-labelledby="source-heading">
           <h2 id="source-heading">{t('References', '参考文档')}</h2>
           <ul>{sources.map(({ label, url }) => <li><a href={url}>{label} <Icon name="external" size={14}/></a></li>)}</ul>
@@ -64,8 +64,8 @@ const endTitle = t('Take the course challenge', '进入课程闯关');
           <small aria-live="polite" data-read-status></small>
         </div>
         <nav class="article-paging" aria-label={t('Lesson navigation', '课时导航')}>
-          {before && <a href={href(`/rust/learn/${before.id}/`)}><small><Icon name="left" size={15}/>{t('Previous lesson', '上一课')}</small><strong>{before.title}</strong></a>}
-          <a data-paging-next href={next ? href(`/rust/learn/${next.id}/`) : endUrl}><small data-paging-label>{next ? t('Next lesson', '下一课') : t('Up next', '接下来')} <Icon name="right" size={15}/></small><strong>{next?.title ?? endTitle}</strong></a>
+          {before && <a href={href(`${base}learn/${before.id}/`)}><small><Icon name="left" size={15}/>{t('Previous lesson', '上一课')}</small><strong>{before.title}</strong></a>}
+          <a data-paging-next href={next ? href(`${base}learn/${next.id}/`) : endUrl}><small data-paging-label>{next ? t('Next lesson', '下一课') : t('Up next', '接下来')} <Icon name="right" size={15}/></small><strong>{next?.title ?? endTitle}</strong></a>
         </nav>
       </div>
     </article>

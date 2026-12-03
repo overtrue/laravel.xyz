@@ -24,10 +24,11 @@ const englishPath = withoutLocale(Astro.url.pathname);
 const chinesePath = localize('zh').href(englishPath);
 const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
 const pageTitle = home ? `${siteName} · ${t('Free Laravel courses and ecosystem guide', '免费 Laravel 课程与生态选型')}` : `${title} · ${siteName}`;
-const sharedAnchors = ['/courses/', '/challenges/', '/ecosystem/', '/stars/', '/orbit/'].includes(englishPath);
+const sharedAnchors = ['/go/', '/courses/', '/challenges/', '/ecosystem/', '/stars/', '/orbit/'].includes(englishPath);
 const navigation = [
   { title: t('Free courses', '免费课程'), path: '/courses/' },
   { title: 'Rust', path: '/rust/' },
+  { title: 'Go', path: '/go/' },
   { title: t('Ecosystem', '生态'), path: '/ecosystem/' },
   { title: t('Docs', '文档'), path: '/docs/' },
   { title: t('Packages', '扩展包'), path: '/packages/' },
@@ -117,6 +118,7 @@ const currentMore = mobileMore.find(item => englishPath.startsWith(item.path));
           <div><h2>{t('Learn','学习')}</h2>
             <a href={href('/courses/')}>{t('Free learning paths','免费学习路线')}</a>
             <a href={href('/rust/')}>Laravel Rust</a>
+            <a href={href('/go/')}>Laravel Go</a>
             <a href={href('/challenges/')}>{t('Course challenges','课程闯关')}</a>
             <a href={href('/orbit/')}>{t('My Orbit','我的小宇宙')}</a>
           </div>

@@ -1,11 +1,9 @@
+import type { Round } from '../lib/quiz-score';
 import { courses, type CourseId } from './courses';
 import { stops } from './roadmap';
 import type { Locale } from '../lib/locale';
 
 const l = (en:string, zh:string) => ({en, zh});
-type Copy = ReturnType<typeof l>;
-type Question = { lesson:string; prompt:Copy; code?:string; hint?:Copy; choices:[Copy, Copy, Copy]; correct:0|1|2; why:Copy };
-type Round = [Question, Question, Question, Question];
 
 export const quizzes:Record<CourseId, Round> = {
   'php-composer': [

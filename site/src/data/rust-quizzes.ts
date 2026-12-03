@@ -1,10 +1,8 @@
+import type { Round } from '../lib/quiz-score';
 import type { Locale } from '../lib/locale';
 import { rustCourses, rustStops, type RustCourseId } from './rust';
 
 const l = (en: string, zh: string) => ({ en, zh });
-type Copy = ReturnType<typeof l>;
-type Question = { lesson: string; prompt: Copy; code?: string; hint?: Copy; choices: [Copy, Copy, Copy]; correct: 0 | 1 | 2; why: Copy };
-type Round = [Question, Question, Question, Question];
 
 export const rustQuizzes: Record<RustCourseId, Round> = {
   'rust-start': [

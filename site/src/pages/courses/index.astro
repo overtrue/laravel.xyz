@@ -89,10 +89,13 @@ const initialTasks = initial.flatMap(id => courses.find(c => c.id === id)!.lesso
       {levels.map(level => <details id={level.id} name="library"><summary><Icon name={stops[courses.find(c => c.level === level.id)!.id].icon}/><span>{level[locale].title}</span><small>{String(courses.filter(c=>c.level === level.id).length).padStart(2,'0')}</small><Icon name="down" size={17}/></summary>
         <ul>{courses.filter(c => c.level === level.id).map(course => <li><a href={href(coursePath(course.id))}>{course.title}<Icon name="right" size={16}/></a><SaveButton compact item={coursePath(course.id)} name={course.title}/></li>)}</ul>
       </details>)}
+      <div class="language-series"><Icon name="code" size={17}/><span>{t('Explore other languages','探索其他语言')}</span><a href={href('/rust/')}>Laravel Rust</a><a href={href('/go/')}>Laravel Go</a></div>
     </section>
   </div>
 </Base>
 <style>
+  .language-series { display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; margin-top:20px; font-size:.9rem; color:var(--muted); }
+  .language-series a { color:var(--ink); text-decoration:underline; text-underline-offset:3px; }
 .course-library li { display:flex; align-items:center; gap:8px; } .course-library li a { flex:1; min-width:0; } .route-progress .text-link { font-size:.78rem; margin-top:4px; }
 </style>
 <script>

@@ -1,0 +1,34 @@
+[
+  {
+    "path": "/api/books/quiet-code",
+    "status": 200,
+    "body": {
+      "slug": "quiet-code",
+      "title": "Quiet Code",
+      "topic": "go"
+    }
+  },
+  {
+    "path": "/api/books?topic=go",
+    "status": 200,
+    "body": [
+      {
+        "slug": "quiet-code",
+        "title": "Quiet Code",
+        "topic": "go"
+      },
+      {
+        "slug": "field-guide",
+        "title": "Field Guide",
+        "topic": "go"
+      }
+    ]
+  },
+  {
+    "path": "/api/books/missing",
+    "status": 404,
+    "body": {
+      "message": "Not Found"
+    }
+  }
+]

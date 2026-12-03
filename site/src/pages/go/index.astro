@@ -1,0 +1,82 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import ReadingDesk from '../../components/ReadingDesk.astro';
+import { goCourses, goDocs, goLevels } from '../../data/go';
+import { getSeriesCourses } from '../../lib/series';
+import { getLocale, localize } from '../../lib/locale';
+
+const { locale, t, href } = localize(getLocale(Astro.url.pathname));
+const courses = await getSeriesCourses('go', locale);
+const lessons = courses.reduce((sum, course) => sum + course.lessons.length, 0);
+const description = t('Build Reading Room with Laravel Go. Publish a book catalogue, validate reader nominations and test a real Inertia page in seven free courses.', '用 Laravel Go 做一个共读书架。七门免费课程带你发布书目、验证荐书输入，并测试自己的 Inertia 页面。');
+const files = [
+  ['shelf.go', 'handlers/shelf/', t('Catalogue and handlers', '书目与处理器')],
+  ['Shelf.tsx', 'resources/js/pages/', t('React shelf page', 'React 书架页面')],
+  ['shelf_test.go', 'handlers/shelf/', t('Catalogue tests', '书目单元测试')],
+  ['reading_room_test.go', 'tests/feature/', t('HTTP feature tests', 'HTTP 功能测试')],
+];
+---
+<Base title="Laravel Go" {description}>
+  <div class="shell go-series">
+    <header class="go-hero">
+      <div class="go-copy">
+        <p class="kicker"><i></i>{t('Free learning path · Go beta', '免费学习路线 · Go 测试版')}</p>
+        <h1>Laravel Go<span>.</span></h1>
+        <p class="lead">{t('Build a reading room, one request at a time. Give each book a URL, take reader nominations and open the shelf in a browser.', '用 Go 搭一个共读书架。从给每本书一个网址开始，接住读者的荐书，再把书架搬进浏览器。')}</p>
+        <div class="actions"><a class="button primary" href={href(`/go/learn/${courses[0].lessons[0].id}/`)}>{t('Start the first lesson', '开始第一课')} <Icon name="right" size={17}/></a><a class="text-link" href={href('/go/challenges/')}><Icon name="flag" size={16}/>{t('Try a challenge', '试试闯关')}</a></div>
+        <p class="beta">{t('An independent course for the 0.x beta.', '社区独立编写，适用于 0.x 测试版。')} <a href={goDocs}>{t('Official Go docs', 'Go 官方文档')} ↗</a></p>
+      </div>
+      <ReadingDesk/>
+    </header>
+    <section class="course-shelf" aria-labelledby="path-heading">
+      <div class="section-heading"><h2 id="path-heading">{t('The learning path', '书架搭建路线')}</h2><span>{t(`${courses.length} free courses · ${lessons} lessons`, `${courses.length} 门免费课 · ${lessons} 个任务`)}</span></div>
+      {goLevels.map(level => <div class="stage">
+        <h3>{level[locale].title}</h3>
+        <ol start={goCourses.findIndex(course => course.level === level.id) + 1}>
+          {courses.filter(course => course.level === level.id).map(course => {
+            const index = goCourses.findIndex(item => item.id === course.id);
+            return <li><a href={href(`/go/${course.id}/`)}><span class="index">{String(index + 1).padStart(2, '0')}</span><span class="course-text"><strong>{course.title}</strong><small>{course.description}</small></span><Icon name="right" size={18}/></a></li>;
+          })}
+        </ol>
+      </div>)}
+    </section>
+    <section class="source-shelf" aria-labelledby="source-heading">
+      <div><h2 id="source-heading">{t('The working files', '完整示例文件')}</h2><p>{t('Use these alongside your starter. Each file goes in the directory shown. The lessons walk through registering the routes.', '可与官方初始项目一起使用。把文件放进下方对应目录，跟着课程注册路由即可。')}</p></div>
+      <ul role="list">{files.map(([file, dir, label]) => <li><a download={file} href={'/examples/reading-room/' + file}><span><strong>{label}</strong><code>{dir}{file}</code></span><Icon name="down" size={16}/></a></li>)}</ul>
+    </section>
+  </div>
+</Base>
+<style>
+  .go-series { --shelf-ink:#164f50; }
+  .go-hero { display:grid; grid-template-columns:1fr minmax(0, .86fr); align-items:center; gap:clamp(32px,6vw,90px); padding-block:var(--intro-space); border-bottom:1px solid var(--line-strong); }
+  .kicker,.beta,.section-heading span,.index,.source-shelf code { font:var(--caption)/1.5 var(--mono); color:var(--muted); }
+  .kicker { display:flex; align-items:center; gap:8px; margin:0; }
+  .kicker i { width:9px; height:9px; background:var(--shelf-ink); }
+  h1 { margin:16px 0; font-size:clamp(3.4rem,7vw,6.6rem); letter-spacing:-.06em; word-spacing:.075em; line-height:1; }
+  h1 span { color:var(--signal); }
+  .lead { max-width:42ch; margin:0; color:var(--muted); font-size:clamp(1.03rem,1.6vw,1.26rem); line-height:1.5; text-wrap:pretty; }
+  .actions { display:flex; align-items:center; flex-wrap:wrap; gap:12px 24px; margin-top:24px; }
+  .beta { margin:16px 0 0; font-family:inherit; } .beta a { color:var(--shelf-ink); text-decoration:underline; text-underline-offset:3px; }
+  .course-shelf,.source-shelf { padding-block:var(--section-space); }
+  .section-heading { display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:24px; }
+  h2 { margin:0; font-size:var(--section-title); letter-spacing:var(--section-tracking); }
+  .stage,.source-shelf { display:grid; grid-template-columns:minmax(135px, .62fr) 2fr; gap:clamp(24px,5vw,70px); border-top:1px solid var(--line-strong); }
+  .stage h3 { margin:19px 0; color:var(--shelf-ink); font-size:1rem; }
+  .stage ol,.source-shelf ul { margin:0; padding:0; list-style:none; }
+  .stage li+li,.source-shelf li+li { border-top:1px solid var(--line); }
+  .stage a,.source-shelf a { display:flex; align-items:center; gap:18px; padding:16px 6px; }
+  .course-text,.source-shelf a span { flex:1; min-width:0; display:grid; gap:4px; }
+  .course-text strong { font-size:1.12rem; letter-spacing:-.02em; }
+  .course-text small,.source-shelf p { color:var(--muted); line-height:1.5; }
+  .stage a:hover,.source-shelf a:hover { background:#edf3ee; color:var(--shelf-ink); }
+  .source-shelf p { max-width:33ch; margin:8px 0 0; }
+  .source-shelf code { overflow-wrap:anywhere; }
+  @media (max-width:760px) {
+    .go-hero { grid-template-columns:1fr; gap:24px; }
+    .go-copy { max-width:34rem; }
+    .stage,.source-shelf { grid-template-columns:1fr; gap:0; }
+    .stage h3 { margin:17px 0 0; }
+    .source-shelf ul { margin-top:12px; }
+  }
+</style>

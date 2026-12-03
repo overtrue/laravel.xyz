@@ -16,6 +16,7 @@
     "dev:accounts": "npm run build && wrangler d1 migrations apply DB --local --env=\"\" && wrangler dev --env=\"\" --port 4379 --var ORIGIN:http://localhost:4379",
     "test:accounts": "node --test tests/accounts.test.mjs",
     "test:quizzes": "node --test tests/quizzes.test.mjs",
+    "test:go": "node --test tests/go.test.mjs",
     "test:learning": "node --test tests/learning.test.mjs"
   },
   "dependencies": {

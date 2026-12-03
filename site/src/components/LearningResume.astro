@@ -2,11 +2,16 @@
 import Icon from './Icon.astro';
 import { getLocale, localize } from '../lib/locale';
 import { getCourses } from '../lib/site';
+import { getSeriesCourses, seriesNames } from '../lib/series';
 interface Props { home?: boolean }
 const { home = false } = Astro.props;
 const { locale, t, href } = localize(getLocale(Astro.url.pathname));
-const courses = (await getCourses(locale)).map(({ id, title, lessons }) => ({ id, title,
-  lessons: lessons.map(({id,data}) => ({ id, title:data.title, minutes:data.minutes })) }));
+const groups = [
+  { series:'php', courses:await getCourses(locale) },
+  ...await Promise.all(seriesNames.map(async series => ({ series, courses:await getSeriesCourses(series, locale) }))),
+];
+const courses = groups.flatMap(({ series, courses }) => courses.map(({id, title, lessons}) => ({ id, title, series,
+  lessons: lessons.map(({id,data}) => ({ id, title:data.title, minutes:data.minutes })) })));
 const first = courses.find(course => course.id === 'php-composer')!.lessons[0];
 ---
 <div class:list={['resume', { 'resume-home':home }]} data-learning-resume={home ? 'home' : 'orbit'}>
@@ -22,7 +27,7 @@ const first = courses.find(course => course.id === 'php-composer')!.lessons[0];
   import { itinerary, primaryPathFor, belongsToRoute, learningStart } from '../data/roadmap';
   import type { CourseId } from '../data/courses';
   import { getLocale, localize } from '../lib/locale';
-  type Course = { id:CourseId; title:string; lessons:{id:string;title:string;minutes:number}[] };
+  type Course = { id:string; series:'php'|'rust'|'go'; title:string; lessons:{id:string;title:string;minutes:number}[] };
   const { locale,t,href } = localize(getLocale(location.pathname));
   for (const block of document.querySelectorAll<HTMLElement>('[data-learning-resume]')) {
     const courses:Course[] = JSON.parse(block.querySelector('[data-learning-index]')!.textContent!);
@@ -35,31 +40,35 @@ const first = courses.find(course => course.id === 'php-composer')!.lessons[0];
       const started = courses.find(course => course.lessons.some(lesson => isDone(lesson.id)) && course.lessons.some(lesson => !isDone(lesson.id)));
       const choice = getSavedChoice();
       const active = Boolean(visited || started || choice || courses.some(course => course.lessons.some(lesson => isDone(lesson.id))));
-      const path = choice ?? (last && visited ? primaryPathFor(visited.id,last) : undefined);
+      const series = visited?.series ?? (!choice && started ? started.series : 'php');
+      const native = series !== 'php';
+      const base = native ? '/' + series : '';
+      const path = native ? undefined : choice ?? (last && visited ? primaryPathFor(visited.id as CourseId,last) : undefined);
       const track = path?.track ?? 'web', skill = path?.skill ?? 'beginner';
       const followPath = Boolean(path);
-      const route = itinerary(track,skill).map(id => courses.find(course => course.id === id)!);
+      const route = native ? courses.filter(course => course.series === series) : itinerary(track,skill).map(id => courses.find(course => course.id === id)!);
       const lessonsFor = (course:Course) => followPath ? course.lessons.filter(lesson => belongsToRoute(track,skill,lesson.id)) : course.lessons;
       const currentIndex = visited ? route.indexOf(visited) : -1;
-      const targetCourse = [visited, started, ...route.slice(currentIndex + 1), ...route].find(course => course && (!followPath || route.includes(course)) && lessonsFor(course).some(lesson => !isDone(lesson.id)));
+      const targetCourse = [visited, started, ...route.slice(currentIndex + 1), ...route].find(course => course?.series === series && (!followPath || route.includes(course)) && lessonsFor(course).some(lesson => !isDone(lesson.id)));
       const firstCourse = courses.find(course => course.id === 'php-composer')!;
       const course = active ? targetCourse : firstCourse;
       const lessons = course ? lessonsFor(course) : [];
       const at = Math.max(0,lessons.findIndex(lesson => lesson.id === last));
       const lesson = [...lessons.slice(at), ...lessons.slice(0,at)].find(lesson => !isDone(lesson.id));
       const finishedPath = !lesson && followPath ? learningStart(track,skill) : undefined;
-      link.href = !active && isHome ? initialHref : lesson ? href('/learn/' + lesson.id + '/') : href(finishedPath?.next.url ?? '/courses/#course-library');
+      const destination = lesson ? base + '/learn/' + lesson.id + '/' : native ? base + '/challenges/' : finishedPath?.next.url ?? '/courses/#course-library';
+      link.href = !active && isHome ? initialHref : href(destination);
       let action = initialLabel;
       if (active) {
-        action = lesson ? t('Continue learning','继续学习') : finishedPath?.next[locale] ?? t('Explore other courses','探索其他课程');
+        action = lesson ? t('Continue learning','继续学习') : native ? t('Try the course challenges','去试试课程闯关') : finishedPath?.next[locale] ?? t('Explore other courses','探索其他课程');
         if (lesson && !visited && !started && choice) action = t('Start this route','开始这条路线');
       }
       link.querySelector('span')!.textContent = action;
       if (isHome) {
         const other = document.querySelector<HTMLAnchorElement>('[data-home-secondary]')!;
         const browse = (track === 'api' && skill === 'builder') || Boolean(finishedPath);
-        other.href = href(browse ? '/courses/#course-library' : learningStart('web','beginner')!.next.url);
-        other.querySelector('span')!.textContent = browse ? t('All free courses','全部免费课程') : t('Build on the basics','从基础进阶');
+        other.href = href(native ? base + '/' : browse ? '/courses/#course-library' : learningStart('web','beginner')!.next.url);
+        other.querySelector('span')!.textContent = native ? t('See the learning path','查看学习路线') : browse ? t('All free courses','全部免费课程') : t('Build on the basics','从基础进阶');
         if (active && lesson) link.title = lesson.title; else link.removeAttribute('title');
         const context = document.querySelector<HTMLElement>('[data-home-resume-context]');
         if (context) {
@@ -78,7 +87,7 @@ const first = courses.find(course => course.id === 'php-composer')!.lessons[0];
         }
         block.querySelector('[data-resume-kicker]')!.textContent = active ? t('Continue your route','继续你的路线') : t('Your next lesson','下一课');
         block.querySelector('[data-resume-title]')!.textContent = lesson?.title ?? t('Route complete','这条路线已完成');
-        block.querySelector('[data-resume-meta]')!.textContent = course && lesson ? course.title + ' · ' + lesson.minutes + t(' min',' 分钟') : finishedPath ? t('You’ve finished every task on this path.','这条路线上的每个任务你都完成了。') : t('Choose your next project from the course library.','去课程库挑选下一个项目。');
+        block.querySelector('[data-resume-meta]')!.textContent = course && lesson ? course.title + ' · ' + lesson.minutes + t(' min',' 分钟') : native ? t('Test what you learned in the course challenges.','到课程闯关中检验所学。') : finishedPath ? t('You’ve finished every task on this path.','这条路线上的每个任务你都完成了。') : t('Choose your next project from the course library.','去课程库挑选下一个项目。');
       }
     }
     update(); window.addEventListener('pageshow',update); window.addEventListener('storage',update); window.addEventListener('orbit:activity',update);

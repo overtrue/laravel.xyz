@@ -1,0 +1,62 @@
+---
+import { getLocale, localize } from '../lib/locale';
+import samples from '../data/go-responses.json';
+const { t } = localize(getLocale(Astro.url.pathname));
+const labels = [t('Find a book', '查一本书'), t('Filter by Go', '按主题筛选'), t('Missing book', '查无此书')];
+const format = (body: unknown) => Array.isArray(body) ? '[\n' + body.map(book => '  ' + JSON.stringify(book)).join(',\n') + '\n]' : JSON.stringify(body, null, 2);
+---
+<figure class="desk" id="reading-desk">
+  <figcaption><span><i></i>{t('Reading Room', '共读书架')}</span><small>{t('Request simulator', '请求演示台')}</small></figcaption>
+  <div class="illustration" aria-hidden="true">
+    <svg viewBox="0 0 460 150" focusable="false">
+      <defs><pattern id="paper-dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#276965"/></pattern></defs>
+      <path d="M17 127h426m-402 7h378" fill="none" stroke="#56827b"/>
+      <g class="volume hours"><path fill="#80a59b" d="M111 41h42v85h-42z"/><path fill="#38685e" d="M111 41h5v85h-5z"/><path fill="#f9ead5" d="M121 48h25v18h-25z"/><g fill="none" stroke="#1c4a40"><path d="M124 54h18m-18 5h11m-16 53h25m-25 4h25"/><circle cx="132" cy="89" r="7"/></g></g>
+      <g class="volume quiet"><path fill="#235b61" d="M156 23h55v103h-55z"/><path fill="#123e45" d="M156 23h6v103h-6z"/><path fill="#f5d1a8" d="M166 29h37v6h-37z"/><g fill="none" stroke="#e3efda"><path d="M174 48l-6 7 6 7m20-14 6 7-6 7m-9-16-5 18"/><path d="M169 73h29m-29 5h19m-19 31h29m-29 4h29"/></g><text x="185" y="99" fill="#e3efda" text-anchor="middle">.go</text></g>
+      <g class="volume field"><path fill="#e6aa69" d="M213 37h48v89h-48z"/><path fill="#b47f48" d="M213 37h5v89h-5z"/><path fill="#f6ce90" d="M220 46h34v6h-34z"/><g stroke="#694524" fill="none"><circle cx="237" cy="76" r="11"/><path d="m230 81 4-8 9-4-4 9zM224 99h26m-26 5h20"/></g></g>
+      <g fill="none" stroke="#759491" stroke-dasharray="3 4"><path d="M268 43h29v83h-29z"/></g>
+      <g class="empty-mark" stroke="#8d4329" fill="none" stroke-width="2"><circle cx="284" cy="76" r="10"/><path d="m279 76 10 0"/></g>
+      <g fill="#b1bfb4"><path d="m299 48 19-6 24 78-19 6z"/><path d="m298 48 4-1 24 78-3 1z" fill="#66887d"/></g>
+      <path d="m304 57 13-4m-8 18 12-4m-2 41 13-4" stroke="#486d62"/>
+      <path d="M58 126h346v5H58z" fill="#264e4b"/>
+    </svg>
+  </div>
+  <fieldset><legend class="sr-only">{t('Choose a sample request', '选择一个请求样例')}</legend>
+    {samples.map((_, i) => <label><input type="radio" name="shelf-sample" id={'shelf-sample-' + i} checked={i === 0}/><span>{labels[i]}</span></label>)}
+  </fieldset>
+  <div class="responses" aria-live="polite" aria-atomic="true">
+    {samples.map(sample => <div class="response">
+      <div class="request"><code>GET {sample.path}</code><b class:list={{ miss: sample.status === 404 }}>{sample.status}</b></div>
+      <pre tabindex="0" aria-label={t('JSON response','JSON 响应')}><code>{format(sample.body)}</code></pre>
+    </div>)}
+  </div>
+</figure>
+<style>
+  .desk { --teal:#164f50; min-width:0; margin:0; background:#e8f0e9; border:1px solid #b4c9bf; }
+  figcaption,.request { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  figcaption { padding:12px 16px 0; color:var(--teal); }
+  figcaption span { display:inline-flex; align-items:center; gap:7px; font-weight:650; }
+  figcaption i { width:7px; height:7px; border-radius:50%; background:#518378; }
+  figcaption small { font: .72rem var(--mono); }
+  .illustration { display:grid; place-items:center; padding:2px 18px 0; }
+  svg { width:100%; max-width:480px; height:auto; }
+  svg text { font:600 14px var(--mono); }
+  .volume,.empty-mark { transition:transform .35s ease,opacity .35s ease; }
+  .empty-mark { opacity:0; }
+  .desk:has(#shelf-sample-0:checked) .quiet,.desk:has(#shelf-sample-1:checked) :is(.quiet,.field) { transform:translateY(-9px); }
+  .desk:has(#shelf-sample-2:checked) .empty-mark { opacity:1; }
+  fieldset { min-width:0; display:flex; gap:4px; flex-wrap:wrap; border:0; padding:0 12px 10px; margin:0; }
+  label { position:relative; cursor:pointer; flex:1; }
+  label input { position:absolute; opacity:0; width:1px; height:1px; }
+  label span { display:grid; place-items:center; min-height:44px; padding:4px 6px; font-size:.82rem; font-weight:600; color:#365e55; border:1px solid #acbfb4; }
+  input:checked + span { background:var(--teal); border-color:var(--teal); color:white; }
+  input:focus-visible + span { outline:2px solid var(--ink); outline-offset:2px; }
+  .responses { padding:12px 16px; background:#173536; color:#edf7eb; }
+  .response { display:none; }
+  .desk:has(#shelf-sample-0:checked) .response:nth-child(1),.desk:has(#shelf-sample-1:checked) .response:nth-child(2),.desk:has(#shelf-sample-2:checked) .response:nth-child(3) { display:block; }
+  .request code,.request b,pre { font:.75rem/1.45 var(--mono); }
+  .request b { color:#cbefb1; }
+  .request b.miss { color:#ffc3a4; }
+  pre { min-height:6lh; margin:7px 0 0; padding:0; color:#c3d9cd; tab-size:2; white-space:pre-wrap; overflow-wrap:anywhere; }
+  @media (prefers-reduced-motion:reduce) { .volume,.empty-mark { transition:none; } }
+</style>

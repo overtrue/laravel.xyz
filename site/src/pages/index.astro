@@ -44,6 +44,7 @@ const description = communityMission(locale) + ' ' + t('Free lessons for your fi
       <span class="path-goal">{path.track==='web' ? t('Routes, Blade and a task list','路由、Blade 和任务清单') : t('A JSON API with access tests','JSON API 和权限测试')}</span><Icon name="chevron" size={16}/>
     </a></li>)}
       <li><a class="path-row rust" href={href('/rust/')}><span class="path-icon"><Icon name="terminal" size={20}/></span><strong id="rust-entry-title">Laravel Rust <small>{t('Beta','测试版')}</small></strong><span class="path-goal">{t('Build a notebook in Rust','用 Rust 写一个笔记本')}</span><Icon name="chevron" size={16}/></a></li>
+      <li><a class="path-row go" href={href('/go/')}><span class="path-icon"><Icon name="books" size={20}/></span><strong>Laravel Go <small>{t('Beta','测试版')}</small></strong><span class="path-goal">{t('Build a reading room in Go','用 Go 搭一个共读书架')}</span><Icon name="chevron" size={16}/></a></li>
     </ul>
   </section>
 
@@ -104,6 +105,7 @@ const description = communityMission(locale) + ' ' + t('Free lessons for your fi
   .path-row:hover { background:var(--wash); }
   .path-icon { display:grid; place-content:center; width:35px; aspect-ratio:1; background:var(--accent-wash); color:var(--accent); }
   [data-path="api"] .path-icon { background:var(--blue-wash); color:var(--blue); }
+  .go .path-icon { background:#e8f0e9; color:#164f50; }
   .rust .path-icon { background:var(--olive-wash); color:var(--olive); }
   .path-row strong { font-weight:550; font-size:1.04rem; letter-spacing:-.02em; }
   .path-row strong small { font:400 .69rem var(--mono); color:var(--muted); }

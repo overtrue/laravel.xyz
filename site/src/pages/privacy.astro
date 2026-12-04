@@ -22,6 +22,8 @@ const description = t('How this site handles searches, tool input, reading progr
       <p>{t('Sign out to return to guest mode. Delete your cloud account in My Orbit to remove its live records and invalidate its sessions. Cloudflare’s managed database recovery has its own retention period.', '退出登录即可返回游客模式。在「我的小宇宙」删除账号会清除在线账号记录，并使会话失效。Cloudflare 的数据库恢复备份按其保留周期到期。')}</p>
       <h2>{t('Hosting', '页面托管')}</h2>
       <p>{t('Cloudflare hosts these pages. It handles connection information, including IP addresses and request paths, to serve the site and protect its network. External sites have their own policies.', '站点由 Cloudflare 托管。其提供页面和保护网络时会处理 IP 地址、请求路径等连接信息。外部站点按各自的政策处理访问。')} <a href="https://www.cloudflare.com/privacypolicy/">{t('Cloudflare privacy policy', 'Cloudflare 隐私政策')}</a></p>
+      <h2>{t('Page analytics', '访问统计')}</h2>
+      <p>{t('We use Google Analytics on laravel.xyz to see which pages and lessons people visit. Google receives the page URL and may use cookies to distinguish visits.', 'laravel.xyz 使用 Google Analytics 了解哪些页面和课程有人访问。Google 会收到页面网址，也可能使用 Cookie 区分访问。')} <a href={`https://policies.google.com/technologies/partner-sites?hl=${t('en', 'zh-CN')}`}>{t('How Google uses this data', 'Google 如何使用这些数据')}</a></p>
       {adsEnabled && (
         <>
           <h2>{t('Google advertising', 'Google 广告')}</h2>

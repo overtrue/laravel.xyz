@@ -1,0 +1,78 @@
+{
+  "dateRanges": [{"startDate": "27daysAgo", "endDate": "today"}],
+  "funnel": {
+    "isOpenFunnel": false,
+    "steps": [
+      {
+        "name": "路由实验 · 开始",
+        "filterExpression": {"funnelEventFilter": {
+          "eventName": "lesson_start",
+          "funnelParameterFilterExpression": {"andGroup": {"expressions": [
+            {"funnelParameterFilter": {"eventParameterName": "learning_path", "stringFilter": {"matchType": "EXACT", "value": "web/beginner"}}},
+            {"funnelParameterFilter": {"eventParameterName": "lesson_id", "stringFilter": {"matchType": "EXACT", "value": "laravel-request-lab"}}}
+          ]}}
+        }}
+      },
+      {
+        "name": "路由实验 · 完成",
+        "filterExpression": {"funnelEventFilter": {
+          "eventName": "lesson_complete",
+          "funnelParameterFilterExpression": {"andGroup": {"expressions": [
+            {"funnelParameterFilter": {"eventParameterName": "learning_path", "stringFilter": {"matchType": "EXACT", "value": "web/beginner"}}},
+            {"funnelParameterFilter": {"eventParameterName": "lesson_id", "stringFilter": {"matchType": "EXACT", "value": "laravel-request-lab"}}}
+          ]}}
+        }}
+      },
+      {
+        "name": "Blade 任务清单 · 开始",
+        "filterExpression": {"funnelEventFilter": {
+          "eventName": "lesson_start",
+          "funnelParameterFilterExpression": {"andGroup": {"expressions": [
+            {"funnelParameterFilter": {"eventParameterName": "learning_path", "stringFilter": {"matchType": "EXACT", "value": "web/beginner"}}},
+            {"funnelParameterFilter": {"eventParameterName": "lesson_id", "stringFilter": {"matchType": "EXACT", "value": "first-project"}}}
+          ]}}
+        }}
+      },
+      {
+        "name": "Blade 任务清单 · 完成",
+        "filterExpression": {"funnelEventFilter": {
+          "eventName": "lesson_complete",
+          "funnelParameterFilterExpression": {"andGroup": {"expressions": [
+            {"funnelParameterFilter": {"eventParameterName": "learning_path", "stringFilter": {"matchType": "EXACT", "value": "web/beginner"}}},
+            {"funnelParameterFilter": {"eventParameterName": "lesson_id", "stringFilter": {"matchType": "EXACT", "value": "first-project"}}}
+          ]}}
+        }}
+      },
+      {
+        "name": "表单保存 · 开始",
+        "filterExpression": {"funnelEventFilter": {
+          "eventName": "lesson_start",
+          "funnelParameterFilterExpression": {"andGroup": {"expressions": [
+            {"funnelParameterFilter": {"eventParameterName": "learning_path", "stringFilter": {"matchType": "EXACT", "value": "web/beginner"}}},
+            {"funnelParameterFilter": {"eventParameterName": "lesson_id", "stringFilter": {"matchType": "EXACT", "value": "form-validation"}}}
+          ]}}
+        }}
+      },
+      {
+        "name": "表单保存 · 完成",
+        "filterExpression": {"funnelEventFilter": {
+          "eventName": "lesson_complete",
+          "funnelParameterFilterExpression": {"andGroup": {"expressions": [
+            {"funnelParameterFilter": {"eventParameterName": "learning_path", "stringFilter": {"matchType": "EXACT", "value": "web/beginner"}}},
+            {"funnelParameterFilter": {"eventParameterName": "lesson_id", "stringFilter": {"matchType": "EXACT", "value": "form-validation"}}}
+          ]}}
+        }}
+      },
+      {
+        "name": "开始 API 进阶",
+        "filterExpression": {"funnelEventFilter": {
+          "eventName": "lesson_start",
+          "funnelParameterFilterExpression": {"andGroup": {"expressions": [
+            {"funnelParameterFilter": {"eventParameterName": "learning_path", "stringFilter": {"matchType": "EXACT", "value": "api/builder"}}},
+            {"funnelParameterFilter": {"eventParameterName": "lesson_id", "stringFilter": {"matchType": "EXACT", "value": "api-resource-pagination"}}}
+          ]}}
+        }}
+      }
+    ]
+  }
+}

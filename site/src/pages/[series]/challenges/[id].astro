@@ -4,6 +4,7 @@ import Icon from '../../../components/Icon.astro';
 import RoundMeter from '../../../components/RoundMeter.astro';
 import { getSeriesCourses, seriesNames, seriesTitles, seriesKey, seriesQuestions, seriesStops, type Series, type SeriesCourseId } from '../../../lib/series';
 import { getLocale, localize } from '../../../lib/locale';
+import { learningContext } from '../../../lib/learning-context';
 import { passCount, points, questionCount } from '../../../lib/quiz-score';
 import '../../../styles/quiz.css';
 
@@ -15,7 +16,8 @@ interface Props { series: Series; id: SeriesCourseId }
 const { series, id } = Astro.props;
 const base = `/${series}/`;
 const { locale, t, href } = localize(getLocale(Astro.url.pathname));
-const course = (await getSeriesCourses(series, locale)).find(item => item.id === id)!;
+const curriculum = await getSeriesCourses(series, locale);
+const course = curriculum.find(item => item.id === id)!;
 const questions = seriesQuestions(id);
 const stops = seriesStops(series, locale);
 const title = t('Challenge · ', '闯关 · ') + stops.find(stop => stop.id === id)!.title;
@@ -24,7 +26,7 @@ const lessonTitle = (slug: string) => course.lessons.find(lesson => lesson.id ==
 const review = [...new Set(questions.map(question => question.lesson))];
 ---
 <Base {title} {description}>
-  <div class="shell quiz-page" data-quiz={id} data-key={seriesKey(id)} data-quiz-base={base + "challenges/"} data-stops={JSON.stringify(stops)}>
+  <div class="shell quiz-page" data-quiz={id} data-key={seriesKey(id)} data-quiz-base={base + "challenges/"} data-stops={JSON.stringify(stops)} data-learning-context={JSON.stringify(learningContext(series, curriculum, id))}>
     <nav class="breadcrumbs" aria-label={t('Breadcrumb', '面包屑')}><a href={href(base)}>{seriesTitles[series]}</a><Icon name="chevron" size={15}/><a href={href(base + 'challenges/')}>{t('Course challenges', '课程闯关')}</a></nav>
     <header class="quiz-heading"><h1>{stops.find(stop => stop.id === id)!.title}<em>.</em></h1><p>{t('Answer ' + passCount + ' of ' + questionCount + ' correctly to clear this round.', '共 ' + questionCount + ' 题，答对 ' + passCount + ' 题即可过关。')}</p></header>
     <div class="quiz-board">

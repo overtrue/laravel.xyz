@@ -4,7 +4,8 @@ import Base from '../../../layouts/Base.astro';
 import Icon from '../../../components/Icon.astro';
 import LessonCheckpoint from '../../../components/LessonCheckpoint.astro';
 import SaveButton from '../../../components/SaveButton.astro';
-import { getSeriesChapters, seriesNames, seriesTitles, type Series } from '../../../lib/series';
+import { getSeriesChapters, getSeriesCourses, seriesNames, seriesTitles, type Series } from '../../../lib/series';
+import { learningContext } from '../../../lib/learning-context';
 import { getLocale, localize } from '../../../lib/locale';
 
 type Props = Awaited<ReturnType<typeof getSeriesChapters>>[number] & { series: Series };
@@ -17,8 +18,9 @@ export async function getStaticPaths() {
   return routes.flat();
 }
 
-const { t, href } = localize(getLocale(Astro.url.pathname));
+const { locale, t, href } = localize(getLocale(Astro.url.pathname));
 const { guide, course, steps, series } = Astro.props;
+const courses = await getSeriesCourses(series, locale);
 const base = `/${series}/`;
 const { Content, headings } = await render(guide);
 const { title, description, minutes, sources, checkpoint } = guide.data;
@@ -29,7 +31,7 @@ const endUrl = href(`${base}challenges/${course.id}/`);
 const endTitle = t('Take the course challenge', '进入课程闯关');
 ---
 <Base {title} {description} article>
-  <div class="shell">
+  <div class="shell" data-learning-context={JSON.stringify(learningContext(series, courses, course.id, guide.id))}>
     <header class="page-intro article-intro">
       <nav class="breadcrumbs" aria-label={t('Breadcrumb', '面包屑')}><a href={href(base)}>{seriesTitles[series]}</a><Icon name="chevron" size={15}/><a href={href(`${base}${course.id}/`)}>{course.title}</a></nav>
       <h1>{title}</h1>
@@ -74,6 +76,7 @@ const endTitle = t('Take the course challenge', '进入课程闯关');
 <script>
   import { rememberLesson } from '../../../scripts/orbit';
   import { isDone, markDone } from '../../../scripts/learning';
+  import { trackLesson } from '../../../scripts/learning-analytics';
   import { getReadGuides, markRead } from '../../../scripts/reading';
   import { getLocale, localize } from '../../../lib/locale';
   const { t } = localize(getLocale(location.pathname));
@@ -113,10 +116,12 @@ const endTitle = t('Take the course challenge', '进入课程闯关');
   }
   complete.hidden = false;
   renderCompletion();
+  if (!isDone(slug)) trackLesson('lesson_start');
   complete.addEventListener('click', () => {
     const done = !isDone(slug);
     if (markDone(slug, done)) {
       renderCompletion();
+      if (done) trackLesson('lesson_complete');
       status.textContent = done ? t('Task saved on this device.', '已在这台设备上标记完成。') : t('Task reopened.', '任务已重新开放。');
     } else status.textContent = t('This browser could not save your progress.', '当前浏览器无法保存进度。');
   });

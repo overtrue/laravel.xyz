@@ -34,6 +34,21 @@ npm run build
 
 在 `site/` 运行 `npm run dev:accounts`，用 `http://localhost:4379` 测试完整站点。另开终端运行 `npm run test:accounts`，测试会用本机 Chrome 的虚拟认证器验证跨设备同步，并删除测试账号。使用 Chromium 时可设置 `ORBIT_CHROME_CHANNEL=chromium`。部署脚本会先应用所属环境的 D1 迁移。
 
+## 新手学习漏斗
+
+正式站在打开未完成课时时发送 `lesson_start`，主动标记完成时发送 `lesson_complete`。中英文共用课程和课时 ID，同一标签页刷新或切换语言只计一次。课程闯关交完最后一题时发送 `challenge_result`，每次完整重试都记录当次的 `score`（0–100）和 `result`（`passed` 或 `failed`）。
+
+报表统计最近 28 天。在 Google API Explorer 中填入本站的数字资源 ID（`properties/数字`），将模板粘入请求正文并执行。`activeUsers` 是到达该步的人数，`funnelStepAbandonmentRate` 是其中未到下一步的比例。选做的课程闯关单独统计。 [报表模板](reports/beginner-funnel.json) · [打开 Google API Explorer](https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1alpha/properties/runFunnelReport?apix=true#try-it)
+
+也可以在 GA4 的「探索 → 漏斗探索」保存同一视图。先将 `learning_path` 和 `lesson_id` 注册为事件范围的自定义维度，再按下表添加步骤，使用封闭漏斗，允许步骤间有其他事件。 [GA4 漏斗说明](https://support.google.com/analytics/answer/9327974?hl=zh-Hans)
+
+| 步骤 | 学习路线 | 课时 | 事件顺序 |
+| --- | --- | --- | --- |
+| 1–2 · 第一条路由 | `web/beginner` | `laravel-request-lab` | `lesson_start` → `lesson_complete` |
+| 3–4 · Blade 任务清单 | `web/beginner` | `first-project` | `lesson_start` → `lesson_complete` |
+| 5–6 · 用表单保存任务 | `web/beginner` | `form-validation` | `lesson_start` → `lesson_complete` |
+| 7 · 进入 API 进阶 | `api/builder` | `api-resource-pagination` | `lesson_start` |
+
 ## AdSense
 
 正式站提供 `ads.txt` 和首页验证标签。每篇教程最多展示一个广告。常规教程的 `ADSENSE_GUIDE_SLOT` 位于参考文档后。请求实验课用 `ADSENSE_REQUEST_LAB_SLOT`，在 1024px 及以上的屏幕上放在右侧目录下方，窄屏放回文末。两个单元的 ID 在 `site/.env.production` 中。站点通过审核并配置适用地区的认证 CMP 后，在 `site/` 下运行 `ADSENSE_ENABLED=true npm run deploy:production` 开启投放。 [站点验证](https://support.google.com/adsense/answer/7584263) · [展示广告单元](https://support.google.com/adsense/answer/9274025) · [认证 CMP](https://support.google.com/adsense/answer/13554116)

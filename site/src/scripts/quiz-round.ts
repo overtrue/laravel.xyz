@@ -2,6 +2,7 @@ import { activeAccount } from './activity';
 import { bestScore, keepBest, nextStop, type Stop } from './quiz-progress';
 import { getLocale, localize } from '../lib/locale';
 import { passCount, points, questionCount } from '../lib/quiz-score';
+import { trackChallengeResult } from './learning-analytics';
 
 const {t,href} = localize(getLocale(location.pathname));
 type Draft = { index:number; answers:number[] };
@@ -114,7 +115,10 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-quiz]')) {
       const choice = form.querySelector<HTMLInputElement>('input:checked');
       if (!choice || draft.index !== index || draft.answers.length !== index) return;
       draft.answers.push(Number(choice.value)); remember(); render(true);
-      if (draft.answers.length === questionCount) void saveRound();
+      if (draft.answers.length === questionCount) {
+        void saveRound();
+        trackChallengeResult(score());
+      }
     });
     stage.querySelector('[data-advance]')!.addEventListener('click',() => {
       if (draft.index !== index || draft.answers.length !== index+1) return;

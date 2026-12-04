@@ -11,6 +11,7 @@ import type { ChallengeId } from '../../data/challenges';
 import GuideAd from '../../components/GuideAd.astro';
 import { adsEnabled, getGuidePages, getCourses, type CourseSummary, type Guide } from '../../lib/site';
 import { primaryPathFor, belongsToRoute } from '../../data/roadmap';
+import { learningContext } from '../../lib/learning-context';
 import { coursePath } from '../../data/courses';
 import { quizPath } from '../../data/quizzes';
 import { getLocale, localize } from '../../lib/locale';
@@ -42,7 +43,7 @@ const practice = requestPractice ?? taskPractice;
 const Contents = practice ? 'details' : 'div';
 const { title, description, minutes, sources, checkpoint } = guide.data;
 const path = primaryPathFor(course.id,guide.id);
-const courses = path ? await getCourses(locale) : [];
+const courses = await getCourses(locale);
 const beginner = path?.skill === 'beginner';
 const courseEnd = { url:href(quizPath(course.id)), title:t('Take the course challenge','进入课程闯关') };
 const trails = [{id:'course', name:t('Course','本课程'), steps, end:courseEnd}];
@@ -57,7 +58,7 @@ const checkpointProps = { lesson:guide.id, course:course.id, prompt:checkpoint }
 ---
 
 <Base {title} {description} article>
-  <div class="shell">
+  <div class="shell" data-learning-context={JSON.stringify(learningContext('php', courses, course.id, guide.id))}>
     <header class="page-intro article-intro">
       <nav class="breadcrumbs" aria-label={t('Breadcrumb', '面包屑')}><a href={href('/courses/')}>{t('Free courses', '免费课程')}</a><Icon name="chevron" size={15} /><a href={href(coursePath(course.id))}>{course.title}</a></nav>
       <h1>{title}</h1>
@@ -142,6 +143,7 @@ const checkpointProps = { lesson:guide.id, course:course.id, prompt:checkpoint }
   import { itinerary, isTrack, isSkill } from '../../data/roadmap';
   import { rememberLesson } from '../../scripts/orbit';
   import { getSavedChoice, isDone, markDone } from '../../scripts/learning';
+  import { trackLesson } from '../../scripts/learning-analytics';
   import { getReadGuides, markRead } from '../../scripts/reading';
   import { getLocale, localize } from '../../lib/locale';
 
@@ -192,10 +194,12 @@ const checkpointProps = { lesson:guide.id, course:course.id, prompt:checkpoint }
   }
   complete.hidden = false;
   renderCompletion();
+  if (!isDone(slug)) trackLesson('lesson_start');
   complete.addEventListener('click', () => {
     const done = !isDone(slug);
     if (markDone(slug, done)) {
       renderCompletion();
+      if (done) trackLesson('lesson_complete');
       completionStatus.textContent = done ? t('Task saved to your roadmap.', '已在路线图上标记完成。') : t('Task reopened.', '任务已重新开放。');
     } else completionStatus.textContent = t('This browser could not save your progress.', '当前浏览器无法保存进度。');
   });

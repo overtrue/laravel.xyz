@@ -5,6 +5,7 @@ import RoundMeter from '../../components/RoundMeter.astro';
 import { courses, coursePath, type CourseId } from '../../data/courses';
 import { quizzes, quizKey, quizStops } from '../../data/quizzes';
 import { getCourses } from '../../lib/site';
+import { learningContext } from '../../lib/learning-context';
 import { getLocale, localize } from '../../lib/locale';
 import { passCount, points, questionCount } from '../../lib/quiz-score';
 import '../../styles/quiz.css';
@@ -13,7 +14,8 @@ export function getStaticPaths() { return courses.map(({id}) => ({params:{id},pr
 interface Props { id:CourseId }
 const {id} = Astro.props;
 const {locale,t,href} = localize(getLocale(Astro.url.pathname));
-const course = (await getCourses(locale)).find(course => course.id === id)!;
+const curriculum = await getCourses(locale);
+const course = curriculum.find(course => course.id === id)!;
 const questions = quizzes[id];
 const stops = quizStops(locale);
 const title = t('Challenge · ','闯关 · ') + stops.find(stop => stop.id === id)!.title;
@@ -22,7 +24,7 @@ const lessonTitle = (slug:string) => course.lessons.find(lesson => lesson.id ===
 const review = [...new Set(questions.map(q => q.lesson))];
 ---
 <Base {title} {description}>
-  <div class="shell quiz-page" data-quiz={id} data-key={quizKey(id)} data-stops={JSON.stringify(stops)}>
+  <div class="shell quiz-page" data-quiz={id} data-key={quizKey(id)} data-stops={JSON.stringify(stops)} data-learning-context={JSON.stringify(learningContext('php', curriculum, id))}>
     <nav class="breadcrumbs" aria-label={t('Breadcrumb','面包屑')}><a href={href('/courses/')}>{t('Free courses','免费课程')}</a><Icon name="chevron" size={15}/><a href={href('/challenges/')}>{t('Course challenges','课程闯关')}</a></nav>
     <header class="quiz-heading"><h1>{stops.find(stop => stop.id === id)!.title}<em>.</em></h1><p>{t('Answer '+passCount+' of '+questionCount+' correctly to clear this round.','共 '+questionCount+' 题，答对 '+passCount+' 题即可过关。')}</p></header>
     <div class="quiz-board">

@@ -22,7 +22,7 @@ const finished = [
 ];
 const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
 ---
-<Base {title} {description}>
+<Base {title} {description} noIndex>
   <div class="shell">
     <header class="orbit-title"><h1>{title}<span>.</span></h1><p><a class="account-hint" href="#account"><Icon name="key" size={15}/><span data-device-hint>{t('Local progress · Sign in','本机进度 · 登录同步')}</span><Icon name="down" size={13}/></a></p></header>
     <div class="flight">

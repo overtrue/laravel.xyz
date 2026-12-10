@@ -15,9 +15,7 @@ export const adsEnabled = Boolean(
 
 export function communityMission(locale: Locale) {
   const { t } = localize(locale);
-  return adsEnabled
-    ? t('An independent community project that promotes Laravel.', '一个旨在推广 Laravel 框架的独立社区项目。')
-    : t('An independent community project that promotes Laravel and currently operates on a nonprofit basis.', '这是一个独立社区项目，目前以非营利方式运营，旨在推广 Laravel 框架。');
+  return t('An independent community project offering free Laravel learning resources, supported by sponsorship and potentially advertising.', '一个提供免费 Laravel 学习资源的独立社区项目，通过赞助及未来可能的广告收入支持维护。');
 }
 
 export type Guide = CollectionEntry<'guides'> | CollectionEntry<'guidesZh'>;

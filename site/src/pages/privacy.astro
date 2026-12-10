@@ -1,7 +1,7 @@
 ---
 import Icon from '../components/Icon.astro';
 import Base from '../layouts/Base.astro';
-import { adsEnabled, repository } from '../lib/site';
+import { repository } from '../lib/site';
 import { getLocale, localize } from '../lib/locale';
 
 const { t } = localize(getLocale(Astro.url.pathname));
@@ -22,10 +22,10 @@ const description = t('How this site handles searches, tool input, reading progr
       <p>{t('Sign out to return to guest mode. Delete your cloud account in My Orbit to remove its live records and invalidate its sessions. Cloudflare’s managed database recovery has its own retention period.', '退出登录即可返回游客模式。在「我的小宇宙」删除账号会清除在线账号记录，并使会话失效。Cloudflare 的数据库恢复备份按其保留周期到期。')}</p>
       <h2>{t('Hosting', '页面托管')}</h2>
       <p>{t('Cloudflare hosts these pages. It handles connection information, including IP addresses and request paths, to serve the site and protect its network. External sites have their own policies.', '站点由 Cloudflare 托管。其提供页面和保护网络时会处理 IP 地址、请求路径等连接信息。外部站点按各自的政策处理访问。')} <a href="https://www.cloudflare.com/privacypolicy/">{t('Cloudflare privacy policy', 'Cloudflare 隐私政策')}</a></p>
-      {adsEnabled && (
+      {(
         <>
           <h2>{t('Google advertising', 'Google 广告')}</h2>
-          <p>{t('Some guides use Google AdSense. Google and its advertising partners may use IP addresses, cookies, and similar identifiers to serve ads, measure performance, and prevent fraud. Manage consent using the advertising privacy message where available.', '部分教程使用 Google AdSense。Google 及其广告合作伙伴可能处理 IP 地址、Cookie 和类似标识符，用于提供广告、衡量效果及防止欺诈。适用地区可在广告隐私提示中管理同意。')} <a href={`https://policies.google.com/technologies/partner-sites?hl=${t('en', 'zh-CN')}`}>{t('How Google uses partner site data', 'Google 如何使用合作网站的数据')}</a></p>
+          <p>{t('This site plans to use Google AdSense on selected guides. When enabled, Google and its advertising partners may use IP addresses, cookies, and similar identifiers to serve ads, measure performance, and prevent fraud. Manage consent using the advertising privacy message where available.', '本站计划在部分教程中使用 Google AdSense。启用后，Google 及其广告合作伙伴可能处理 IP 地址、Cookie 和类似标识符，用于提供广告、衡量效果及防止欺诈。适用地区可在广告隐私提示中管理同意。')} <a href={`https://policies.google.com/technologies/partner-sites?hl=${t('en', 'zh-CN')}`}>{t('How Google uses partner site data', 'Google 如何使用合作网站的数据')}</a></p>
           <p>{t('Manage ad personalization in', '可在')} <a href="https://myadcenter.google.com/">{t('Google My Ad Center', 'Google 我的广告中心')}</a>{t('.', '管理广告个性化偏好。')}</p>
         </>
       )}

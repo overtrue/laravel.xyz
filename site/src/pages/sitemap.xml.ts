@@ -9,7 +9,7 @@ import { localize } from '../lib/locale';
 
 export const GET: APIRoute = async ({ site }) => {
   const paths = site ? [
-    '/', '/orbit/', '/about/', '/privacy/', '/courses/', '/challenges/', '/tools/', '/ecosystem/',
+    '/', '/about/', '/privacy/', '/courses/', '/challenges/', '/tools/', '/ecosystem/',
     '/rust/', '/rust/challenges/',
     ...courses.map(({ id }) => coursePath(id)),
     ...courses.map(({ id }) => quizPath(id)),
@@ -20,7 +20,7 @@ export const GET: APIRoute = async ({ site }) => {
     ...(await getRustGuides('en')).map(({ id }) => `/rust/learn/${id}/`),
     ...tools.map(({ id }) => `/tools/${id}/`),
   ] : [];
-  const urls = paths.flatMap((path) => [path, localize('zh').href(path)])
+  const urls = [...new Set(paths.flatMap((path) => [path, localize('zh').href(path)]))]
     .map((path) => `<url><loc>${new URL(path, site).href}</loc></url>`).join('');
 
   return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`, {

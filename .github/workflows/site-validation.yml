@@ -1,0 +1,41 @@
+name: Site validation
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master, fix/adsense-privacy-readiness]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+        env:
+          SITE_URL: https://laravel.xyz
+          ADSENSE_ENABLED: 'false'
+      - run: npm run test:seo
+      - run: |
+          npm run dev:accounts > /tmp/orbit.log 2>&1 &
+          for i in $(seq 1 120); do
+            if curl -fsS http://localhost:4379/ > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/orbit.log
+          exit 1
+      - run: npm run test:learning
+      - run: npm run test:quizzes
+      - run: npm run test:accounts
+      - if: failure()
+        run: cat /tmp/orbit.log || true

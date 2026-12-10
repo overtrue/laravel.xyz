@@ -44,6 +44,12 @@ const practice: Partial<Record<typeof topics[number]['id'], { path: string; titl
       </aside>
 
       <div class="ecosystem-body">
+        <section class="topic" aria-labelledby="selection-title">
+          <h2 id="selection-title">{t('How to choose a package', '如何选择扩展包')}</h2>
+          <p>{t('Start with Laravel’s built-in features. Add a dependency only when it solves a concrete requirement that the framework does not already meet. Compare supported PHP and Laravel versions, license, release history, upgrade instructions and the cost of replacing the package later.', '先检查 Laravel 自带功能，只有框架无法满足明确需求时才引入依赖。比较 PHP 和 Laravel 版本支持、许可证、发布历史、升级说明以及未来替换扩展包的成本。')}</p>
+          <p>{t('For example, use a database-backed queue for a small application before introducing Redis and Horizon. Move to Redis when measured queue throughput or monitoring requirements justify the extra service. Test retries, duplicate delivery and failed jobs before changing the production driver.', '例如，小型应用可以先使用数据库队列，再根据实际吞吐量和监控需求决定是否引入 Redis 与 Horizon。切换生产队列驱动前，应测试重试、重复投递和失败任务。')}</p>
+          <p>{t('For API authentication, distinguish first-party session or token access from delegated OAuth authorization. Sanctum and Passport address different requirements; do not add an OAuth server merely to authenticate your own mobile client.', 'API 认证应区分第一方会话或令牌访问与委托式 OAuth 授权。Sanctum 和 Passport 解决不同需求，不必仅为自己的移动客户端认证就引入 OAuth 服务端。')}</p>
+        </section>
         {topics.map(({ id, title, summary, resources }, index) => {
           const exercise = practice[id];
           return (

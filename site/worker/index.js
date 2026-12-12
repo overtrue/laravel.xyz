@@ -2,6 +2,7 @@ import {
   generateRegistrationOptions, generateAuthenticationOptions,
   verifyAuthenticationResponse, verifyRegistrationResponse,
 } from '@simplewebauthn/server';
+import { parseProfile } from '../src/lib/profile.ts';
 import { correctCount } from '../src/lib/quiz-score.ts';
 
 const sessionCookie = '__Host-orbit-session';
@@ -68,6 +69,13 @@ async function validateChanges(env, changes, previous = {}) {
     const kind = colon < 0 ? key : key.slice(0,colon);
     const id = colon < 0 ? '' : key.slice(colon+1);
     let valid = false;
+    if (key === 'profile' && value !== null) {
+      const profile = parseProfile(value);
+      if (!profile) fail(400,'invalid_progress');
+      clean.profile = JSON.stringify(profile);
+      continue;
+    }
+    if (key === 'profile') valid = value === null;
     if (key === 'route') valid = value === null || catalog.routes.has(value);
     if (key === 'last-lesson') valid = value === null || catalog.lessons.has(value);
     if (kind === 'task' || kind === 'read') valid = catalog.lessons.has(id) && (value === '1' || value === null);

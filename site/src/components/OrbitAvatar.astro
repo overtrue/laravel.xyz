@@ -1,0 +1,20 @@
+---
+import type { Profile } from '../lib/profile';
+interface Props { avatar:Profile['avatar'] }
+const { avatar } = Astro.props;
+const colors = { sun:'#ff6546', moon:'#c7befd', planet:'#8ed9bc', comet:'#ffc860' };
+---
+<svg viewBox="0 0 80 80" width="80" height="80" aria-hidden="true" class="orbit-avatar">
+  <circle cx="40" cy="40" r="40" fill={colors[avatar]}/>
+  <g stroke="#212136" stroke-width="2" stroke-linejoin="round" fill="#fff3d7">
+    {avatar==='sun' && <>{Array.from({length:12},(_,i)=><path d="M40 10v8" transform={'rotate('+i*30+' 40 40)'}/>)}<circle cx="40" cy="40" r="19"/></>}
+    {avatar==='planet' && <g transform="rotate(-24 40 40)"><circle cx="40" cy="40" r="21"/><path d="M20 34C-9 44 18 51 40 51s49-7 20-17c19 9-54 9-40 0Z" fill="#ff8054"/></g>}
+    {avatar==='moon' && <path d="M48 13C9 31 49 70 67 40A26 26 0 1 1 48 13Z"/>}
+    {avatar==='comet' && <><path d="m18 39 34-22-7 12 20-8-8 20-11 15" fill="#ff6b4d"/><circle cx="32" cy="49" r="16"/></>}
+    <path transform="translate(59 19) scale(.7)" d="M0-9Q1-1 9 0 1 1 0 9-1 1-9 0-1-1 0-9Z" fill="white" stroke="none"/>
+    <g transform={avatar==='moon'?'translate(-9 8)':avatar==='comet'?'translate(-8 10)':avatar==='planet'?'translate(-3 -6)':'translate(0 0)'} stroke-linecap="round">
+      <path d="M35 35v3m10-3v3m-9 5q4 5 8 0" fill="none"/>
+    </g>
+  </g>
+</svg>
+<style>.orbit-avatar { display:block; width:100%; height:auto; }</style>

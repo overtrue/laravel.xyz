@@ -1,0 +1,82 @@
+---
+import Icon from './Icon.astro';
+import { getLocale, localize } from '../lib/locale';
+interface Props { lesson:string }
+const { lesson } = Astro.props;
+const { t } = localize(getLocale(Astro.url.pathname));
+const slots = lesson === 'blade-slot';
+const styles = lesson === 'blade-attributes';
+const initial = t('Task added.','已添加任务。');
+---
+<section id="try-it" class="studio" data-studio aria-labelledby="studio-title" hidden>
+  <header><Icon name="code" size={18}/><h2 id="studio-title">{t('Blade preview','Blade 组件预览')}</h2>
+    <button type="reset" form="notice-controls">{t('Reset','重置')}</button></header>
+  <form id="notice-controls">
+    <label>{t('Message','正文')}<input name="body" value={initial} maxlength="96"/></label>
+    {!slots && <label>{t('Heading','标题')}<input name="heading" placeholder={t('Update','更新')} maxlength="40"/></label>}
+    {!slots && <label>{t('Tone','类型')}<select name="tone"><option value="success">success</option><option value="warning" selected={styles}>warning</option></select></label>}
+    {styles && <label class="compact"><input type="checkbox" name="compact" checked/>{t('Compact','紧凑布局')}</label>}
+  </form>
+  <pre><code data-markup></code></pre>
+  <div class="output">
+    <aside data-notice>
+      {!slots && <><strong data-heading></strong><small data-tone></small></>}
+      <p data-body></p>
+    </aside>
+    {slots && <aside>{t('No tasks yet.','暂时没有任务。')}</aside>}
+    {styles && <code data-classes></code>}
+  </div>
+  <p class="brief">{slots ? t('Type a new message. Only the first notice changes.', '换一条正文，观察哪个提示框发生了变化。') : styles ? t('Switch off compact spacing. Which class disappears?', '关闭紧凑布局，看看少了哪个类。') : t('Clear the heading to see its fallback, then change the tone.', '清空标题看看默认值，再切换消息类型。')}</p>
+</section>
+<script>
+  import { getLocale,localize } from '../lib/locale';
+  const {t} = localize(getLocale(location.pathname));
+  const studio = document.querySelector<HTMLElement>('[data-studio]');
+  if (studio) {
+    const form = studio.querySelector('form')!;
+    const output = studio.querySelector<HTMLElement>('[data-notice]')!;
+    function render() {
+      const values = new FormData(form);
+      const tone = values.get('tone');
+      const compact = values.has('compact');
+      const title = values.get('heading');
+      const classes = studio!.querySelector('[data-classes]');
+      const props = tone ? ' tone="'+tone+'"' : '';
+      const extra = classes ? ' id="title-error"' + (compact ? ' class="compact"' : '') : '';
+      const heading = title ? '  <x-slot:heading>{{ $heading }}</x-slot:heading>\n' : '';
+      studio!.querySelector('[data-markup]')!.textContent = '<x-notice'+props+extra+'>\n'+heading+'  {{ $message }}\n</x-notice>';
+      output.querySelector('[data-body]')!.textContent = String(values.get('body'));
+      if (tone) {
+        output.querySelector('[data-heading]')!.textContent = String(title || t('Update','更新'));
+        output.querySelector('[data-tone]')!.textContent = tone === 'warning' ? t('Check','请检查') : t('Saved','已保存');
+      }
+      output.classList.toggle('warning',tone === 'warning');
+      output.classList.toggle('compact',compact);
+      if (classes) classes.textContent = 'class="notice' + (tone === 'warning' ? ' warning' : '') + (compact ? ' compact' : '') + '"';
+    }
+    form.addEventListener('submit',e=>e.preventDefault());
+    form.addEventListener('input',render);
+    form.addEventListener('reset',()=>setTimeout(render,0));
+    studio.hidden = false;
+    render();
+  }
+</script>
+<style>
+  .studio { border:1px solid var(--line); border-top:3px solid var(--signal); padding:clamp(15px,3vw,28px); background:white; }
+  header,form,label.compact { display:flex; align-items:center; gap:10px; }
+  header { color:var(--accent); }
+  h2 { font-size:1.3rem; color:var(--ink); letter-spacing:-.03em; }
+  button { margin-left:auto; padding:8px; color:var(--accent); background:none; border:0; font-size:.87rem; }
+  form { margin:16px 0; flex-wrap:wrap; align-items:end; }
+  label { display:grid; gap:6px; font-size:.86rem; flex:1 1 130px; min-width:0; }
+  label.compact { flex:0 0 auto; min-height:42px; }
+  input:not([type=checkbox]),select { min-height:42px; width:100%; min-width:0; padding:6px 9px; background:white; color:inherit; border:1px solid var(--line-strong); }
+  input { accent-color:var(--accent); }
+  pre { background:var(--night); color:#ffddac; margin:0; padding:16px; white-space:pre-wrap; overflow-wrap:anywhere; font:.84rem/1.7 var(--mono); }
+  .output { background:#f6f6fb; padding:18px; display:grid; gap:9px; overflow-wrap:anywhere; }
+  aside { background:#def5e9; padding:24px; color:#235243; }
+  aside.warning { background:#ffe6be; color:#753c21; }
+  aside.compact { padding:8px; }
+  aside p { margin:0; } small { margin-left:10px; }
+  .brief,.output code { font-size:.85rem; color:var(--muted); margin:10px 0 0; }
+</style>

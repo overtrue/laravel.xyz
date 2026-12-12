@@ -55,7 +55,7 @@ test('beginner and builder paths take readers from a browser exercise to the nex
       assert.equal(await page.locator('[data-quiz-row]:visible').count(),4);
       assert.equal(await page.locator('[data-recommend]').getAttribute('href'),prefix+'/challenges/rest-api/');
       await page.locator('#more-rounds summary').click();
-      assert.equal(await page.locator('[data-quiz-row]:visible').count(),9);
+      assert.equal(await page.locator('[data-quiz-row]:visible').count(),10);
       await page.locator('[data-recommend]').click();
       const hint = page.locator('[data-question="0"] .quiz-hint');
       await hint.locator('summary').click();
@@ -74,7 +74,7 @@ test('beginner and builder paths take readers from a browser exercise to the nex
         assert.equal(await page.locator('[data-clears]').innerText(),'4');
         assert.equal(await page.locator('[data-recommend]').getAttribute('href'),'#more-rounds');
         await page.locator('[data-recommend]').click();
-        assert.equal(await page.locator('[data-quiz-row]:visible').count(),9);
+        assert.equal(await page.locator('[data-quiz-row]:visible').count(),10);
       }
       await open('/courses/?route=web&level=beginner&station=eloquent');
       await page.waitForURL(origin+prefix+'/courses/eloquent/');
@@ -99,7 +99,7 @@ test('course challenges grade locked answers, resume bilingually and keep person
     await open('/');
     await page.locator('.home-lab a[href="/challenges/"]').click();
     await page.waitForURL(origin+'/challenges/');
-    assert.equal(await page.locator('[data-quiz-row]').count(),9);
+    assert.equal(await page.locator('[data-quiz-row]').count(),10);
     await page.locator('[data-recommend]').click();
     assert.equal(new URL(page.url()).pathname,'/challenges/php-composer/');
     assert.ok(await page.locator('[data-question="0"] [type=submit]').isDisabled());
@@ -119,6 +119,10 @@ test('course challenges grade locked answers, resume bilingually and keep person
     assert.equal(await page.locator('[data-review-for]:visible').count(),2);
     assert.ok(await page.locator('[data-next-round]').isHidden());
     assert.equal(await page.locator('#result-title').evaluate(el=>el===document.activeElement),true);
+    await page.locator('[data-round-review] summary').click();
+    assert.equal(await page.locator('[data-round-review] li:visible').count(),4);
+    assert.equal(await page.locator('[data-round-review] li[data-correct=false]:visible').count(),2);
+    assert.ok(await page.locator('[data-round-review] li[data-correct=false]').first().innerText().then(text=>text.includes('你的选择')));
     const reviewLinks = await page.locator('[data-review-for]:visible a').evaluateAll(links=>links.map(a=>a.getAttribute('href')));
     assert.deepEqual(new Set(reviewLinks),new Set(['/zh/learn/laravel-request-lab/','/zh/learn/php-stock-values/']));
     await page.locator('[data-review-for]:visible a').first().click();
@@ -135,7 +139,7 @@ test('course challenges grade locked answers, resume bilingually and keep person
     await page.locator('[data-result-screen] a[href*="/orbit/"]').click();
     await page.waitForFunction(()=>document.querySelector('[data-total-score]')?.textContent==='100');
     assert.equal(await page.locator('[data-clears]').innerText(),'1');
-    await page.locator('#quiz-record .record-cta').click();
+    await page.locator('#quiz-record a[href="/zh/challenges/"]').click();
     await page.locator('[data-quiz-row="php-composer"][data-result="perfect"]').waitFor();
     assert.equal(await page.locator('[data-quiz-row="php-composer"]').getAttribute('data-result'),'perfect');
     assert.equal(await page.locator('[data-recommend]').getAttribute('href'),'/zh/challenges/taskboard/');
@@ -166,8 +170,8 @@ test('course challenges grade locked answers, resume bilingually and keep person
       await finishRound(page,[...catalog.quizzes[id]].map(Number));
     }
     await open('/zh/challenges/');
-    assert.equal(await page.locator('[data-clears]').innerText(),'9');
-    assert.equal(await page.locator('[data-total-score]').innerText(),'900');
+    assert.equal(await page.locator('[data-clears]').innerText(),'10');
+    assert.equal(await page.locator('[data-total-score]').innerText(),'1000');
     assert.equal(await page.locator('[data-recommend]').getAttribute('href'),'#rounds');
 
     const privateTab = await browser.newContext();
@@ -204,7 +208,7 @@ test('rust challenges stay off the PHP scoreboard', async () => {
   const home = await (await fetch(origin + '/')).text();
   assert.equal((home.match(/data-path=/g) || []).length, 2);
   const phpChallenges = await (await fetch(origin + '/challenges/')).text();
-  assert.equal((phpChallenges.match(/data-quiz-row=/g) || []).length, 9);
+  assert.equal((phpChallenges.match(/data-quiz-row=/g) || []).length, 10);
   const browser = await chromium.launch({channel:process.env.ORBIT_CHROME_CHANNEL || 'chrome'});
   try {
     const page = await browser.newPage({reducedMotion:'reduce'});
@@ -219,6 +223,6 @@ test('rust challenges stay off the PHP scoreboard', async () => {
     assert.equal(await page.locator('[data-up-next]').getAttribute('href'),await page.locator('[data-recommend]').getAttribute('href'));
     await page.goto(origin+'/zh/challenges/');
     assert.equal(await page.locator('[data-clears]').innerText(),'0');
-    assert.equal(await page.locator('[data-score-stop]').count(),9);
+    assert.equal(await page.locator('[data-score-stop]').count(),10);
   } finally { await browser.close(); }
 });

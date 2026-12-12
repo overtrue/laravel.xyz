@@ -2,7 +2,9 @@
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import AccountPanel from '../components/AccountPanel.astro';
-import QuizRecord from '../components/QuizRecord.astro';
+import LearnerProfile from '../components/LearnerProfile.astro';
+import { quizStops } from '../data/quizzes';
+import { seriesStops } from '../lib/series';
 import OrbitStamp from '../components/OrbitStamp.astro';
 import LearningResume from '../components/LearningResume.astro';
 import { challengeIds, getChallenge } from '../data/challenges';
@@ -19,13 +21,41 @@ const finished = [
   ...(await getCourses(locale)).map(course => ({ title: course.title, href: coursePath(course.id), lessons: course.lessons.map(lesson => lesson.id).join(' ') })),
   ...(await Promise.all(seriesNames.map(async series => (await getSeriesCourses(series, locale)).map(course => ({ title: course.title, href: `/${series}/${course.id}/`, lessons: course.lessons.map(lesson => lesson.id).join(' ') }))))).flat(),
 ];
+const records = [
+  {name:'Laravel PHP', link:'/challenges/', stops:quizStops(locale)},
+  ...seriesNames.map(series => ({name:'Laravel ' + (series === 'rust' ? 'Rust' : 'Go'), link:'/'+series+'/challenges/', stops:seriesStops(series,locale)})),
+];
 const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
 ---
 <Base {title} {description}>
   <div class="shell">
-    <header class="orbit-title"><h1>{title}<span>.</span></h1><p><a class="account-hint" href="#account"><Icon name="key" size={15}/><span data-device-hint>{t('Local progress · Sign in','本机进度 · 登录同步')}</span><Icon name="down" size={13}/></a></p></header>
-    <div class="flight">
-      <div class="next-lesson"><LearningResume/></div>
+    <LearnerProfile/>
+    <div class="flight" id="study">
+      <div class="next-lesson">
+        <svg class="sky" viewBox="0 0 300 300" aria-hidden="true">
+          <g transform="rotate(-28 175 138)" fill="none" stroke="#8e90ca">
+            {[62,82,102,122].map(r=><ellipse cx="175" cy="138" rx={r*1.48} ry={r*.64}/>)}
+            <circle cx="295" cy="94" r="7" fill="#ffc068" stroke="none"/>
+          </g>
+          <circle cx="210" cy="117" r="58" fill="#ff6944"/>
+          <path d="M140 176Q198 159 273 95" fill="none" stroke="#ffd9af" stroke-width="2"/>
+          <path d="m90 70 3 10 10 3-10 3-3 10-3-10-10-3 10-3Z" fill="#fff"/>
+        </svg>
+        <LearningResume/>
+      </div>
+      <AccountPanel/>
+    </div>
+    <div class="achievements">
+      <section id="quiz-record" class="orbit-quizzes" aria-labelledby="score-title">
+        <h2 id="score-title">{t('Challenge record','闯关战绩')}</h2>
+        {records.map((record,index)=><a class="record-cta" href={href(record.link)} data-record={JSON.stringify(record.stops)}>
+          <strong>{record.name}</strong>
+          <span class="record-track" aria-hidden="true">{record.stops.map(()=><i/>)}</span>
+          <span><b data-clears={index===0 ? '' : undefined}>0</b> / {record.stops.length}</span>
+          <span><b data-total-score={index===0 ? '' : undefined}>0</b> {t('pts','分')}</span>
+          <Icon name="chevron" size={16}/>
+        </a>)}
+      </section>
       <section id="stamps" class="stamps" aria-labelledby="stamps-title">
         <header><h2 id="stamps-title">{t('Challenge stamps','挑战印章')}</h2><span data-stamp-count hidden></span></header>
         <ul role="list">{challengeIds.map(id => {const lab = getChallenge(id,locale); return <li><a class="stamp-link" data-stamp={id} href={href(lab.home) + '#quick-lab'}>
@@ -34,8 +64,6 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
         <p data-stamp-caption>{t('Solve a code challenge to ink its stamp.','答对一道代码题，就能点亮对应的印章。')}</p>
       </section>
     </div>
-    <AccountPanel/>
-    <div class="orbit-quizzes" id="quiz-record"><QuizRecord/><nav class="series-records" aria-label={t('Other challenge records','其他闯关战绩')}><span>{t('More challenge records','其他闯关战绩')}</span><a href={href('/rust/challenges/')}>Laravel Rust</a><a href={href('/go/challenges/')}>Laravel Go</a></nav></div>
     <section class="course-finishes" data-finishes hidden aria-labelledby="finishes-title"><h2 id="finishes-title"><Icon name="flag" size={18}/>{t('Courses completed','已完成的课程')}</h2>
       <ul role="list">{finished.map(course => <li data-finished-course={course.lessons} hidden><a href={href(course.href)}><Icon name="check" size={15}/>{course.title}</a></li>)}</ul>
     </section>
@@ -54,6 +82,8 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
   </div>
 </Base>
 <script>
+  import { bestScore, type Stop } from '../scripts/quiz-progress';
+  import { passCount, points } from '../lib/quiz-score';
   import { isDone } from '../scripts/learning';
   import { savedAt, hasStamp } from '../scripts/orbit';
   import { renderSave } from '../scripts/bookmarks';
@@ -68,9 +98,33 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
   const prompt = caption.textContent!;
   function sync(event?: Event) {
     const finishes = document.querySelector<HTMLElement>('[data-finishes]')!;
-    for (const row of finishes.querySelectorAll<HTMLElement>('[data-finished-course]')) {
-      row.hidden = !row.dataset.finishedCourse!.split(' ').every(isDone);
+    let lessons = 0;
+    let wins = 0;
+    for (const row of document.querySelectorAll<HTMLElement>('[data-record]')) {
+      const stops:Stop[] = JSON.parse(row.dataset.record!);
+      const marks = row.querySelectorAll('i');
+      let cleared = 0;
+      let score = 0;
+      stops.forEach((stop,i) => {
+        const best = bestScore(stop.id,stop.key);
+        const passed = best !== null && best >= passCount;
+        marks[i].dataset.state = passed ? 'passed' : best === null ? 'new' : 'tried';
+        if (passed) cleared++;
+        score += points(best ?? 0);
+      });
+      const [count, total] = row.querySelectorAll('b');
+      count.textContent = String(cleared);
+      total.textContent = String(score);
+      wins += cleared;
     }
+    document.querySelector('[data-total-wins]')!.textContent = String(wins);
+    for (const row of finishes.querySelectorAll<HTMLElement>('[data-finished-course]')) {
+      const course = row.dataset.finishedCourse!.split(' ');
+      const done = course.filter(isDone).length;
+      lessons += done;
+      row.hidden = done !== course.length;
+    }
+    document.querySelector('[data-total-tasks]')!.textContent = String(lessons);
     finishes.hidden = !finishes.querySelector('li:not([hidden])');
     let count = 0;
     for (const stamp of stamps) {
@@ -100,6 +154,7 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
     }
     list.replaceChildren(next);
     document.querySelector<HTMLElement>('[data-empty]')!.hidden = Boolean(saved.length);
+    document.querySelector('[data-total-saved]')!.textContent = String(saved.length);
     collectionCount.textContent = String(saved.length); collectionCount.hidden = !saved.length;
     if (focusIndex >= 0) {
       const current = [...list.children].find(row => (row as HTMLElement).dataset.key === focusKey) ?? list.children[Math.min(focusIndex, saved.length - 1)];
@@ -110,17 +165,27 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
   sync(); document.addEventListener('orbit:saved',sync); window.addEventListener('storage',sync); window.addEventListener('orbit:activity',sync); window.addEventListener('pageshow',sync);
 </script>
 <style>
-  .series-records { display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:12px; font-size:.85rem; color:var(--muted); }
-  .series-records a { color:var(--ink); text-decoration:underline; text-underline-offset:3px; }
-  .orbit-quizzes { margin-top:24px; }
-.orbit-title { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:6px 24px; padding:var(--intro-space) 0 var(--space-6); }
-.orbit-title h1>span { color:var(--accent); }
-.orbit-title p,.stamps header span,.stamps p,.collection-title>span { font:400 var(--caption)/1.5 var(--mono); }
-.account-hint { display:inline-flex; align-items:center; gap:6px; min-height:38px; } .account-hint:hover { color:var(--accent); }
-.orbit-title p { display:flex; align-items:center; gap:8px; margin:0; color:var(--muted); }
-.flight { display:grid; grid-template-columns:minmax(0,1.04fr) minmax(0,1fr); background:var(--night); color:var(--night-ink); }
-.next-lesson,.stamps { padding:clamp(22px,3.2vw,48px); }
-.stamps { position:relative; isolation:isolate; align-content:center; background:var(--olive-wash); color:var(--ink); scroll-margin:16px; }
+.flight,.achievements { display:grid; grid-template-columns:minmax(0,1.16fr) minmax(0,1fr); }
+.flight { border:1px solid var(--line); }
+.next-lesson,.stamps,.orbit-quizzes { padding:clamp(22px,2.8vw,40px); }
+.next-lesson { position:relative; isolation:isolate; overflow:hidden; display:grid; align-items:center; min-height:280px; background:var(--night); color:var(--night-ink); }
+.next-lesson :global(.resume) { max-width:83%; }
+.sky { position:absolute; width:50%; right:-8%; top:-12%; z-index:-1; mask-image:linear-gradient(110deg,transparent 16%,black 67%); }
+.achievements { margin-top:24px; border:1px solid var(--line); }
+.orbit-quizzes { border-right:1px solid var(--line); }
+.orbit-quizzes h2 { font:560 clamp(1.24rem,2.05vw,1.7rem)/1.15 var(--display); letter-spacing:-.035em; margin-bottom:18px; }
+.record-cta { display:grid; grid-template-columns:1fr 1.3fr auto 70px auto; align-items:center; gap:12px; padding-block:16px; border-top:1px solid var(--line); }
+.record-cta strong { font-weight:560; font-size:.97rem; }
+.record-cta:hover { color:var(--accent); }
+.record-cta>span { font:.77rem/1.4 var(--mono); color:var(--muted); text-align:right; }
+.record-track { display:flex; gap:3px; }
+.record-track i { flex:1; background:#e6e5ed; height:13px; }
+.record-track [data-state=passed] { background:#388265; }
+.record-track [data-state=tried] { background:#f39754; }
+.stamps header span,.stamps p,.collection-title>span { font:400 var(--caption)/1.5 var(--mono); }
+.stamps { position:relative; isolation:isolate; align-content:center; background:#f7f6fb; color:var(--ink); scroll-margin:16px; }
+@media(max-width:950px) { .record-cta { grid-template-columns:1fr auto 65px auto; gap:7px; } .record-track { grid-row:2; grid-column:1/-1; } .record-track i { height:5px; } }
+@media(max-width:760px) { .achievements { grid-template-columns:1fr; } .orbit-quizzes { border:0; } .next-lesson { min-height:225px; } .next-lesson :global(.resume) { max-width:100%; } .sky { opacity:.53; } }
 .stamps header,.collection-title { display:flex; align-items:center; gap:12px; }
 .stamps header { justify-content:space-between; }
 .stamps header h2 { font:560 clamp(1.24rem,2.05vw,1.7rem)/1.15 var(--display); letter-spacing:-.035em; }

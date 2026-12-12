@@ -28,21 +28,22 @@ const description = communityMission(locale) + ' ' + t('Free lessons for your fi
   <section class="frontispiece" aria-labelledby="home-title">
     <div class="shell hero-inner"><div class="hero-copy">
       <a class="mission" href={href('/about/')}><i aria-hidden="true"></i>{adsEnabled ? t('Independent Laravel community','独立 Laravel 社区') : t('Independent, nonprofit community','独立非营利社区')}</a>
-      <h1 id="home-title"><span>{t('Build your first','用 Laravel')}</span>{' '}<span>{t('Laravel app.','做第一个应用。')}</span></h1>
-      <p>{t('Start with a route. Build a task list, then give it an API. Every lesson is free, and you can start in your browser.', '从一条路由做出任务清单，再给它加上 API。所有课程免费，打开浏览器就能练。')}</p>
+      <h1 id="home-title"><span>{t('Learn Laravel','从零开始')}</span>{' '}<span>{t('by building.','动手学 Laravel。')}</span></h1>
+      <p>{t('Build a task list from your first route to a working API. Start in your browser, for free.', '从一条路由做出任务清单，再给它加上 API。所有课程免费，打开浏览器就能练。')}</p>
       <div class="hero-actions"><LearningResume home/><a class="inline-link" data-home-secondary href={paths[1].url}><span>{t('Build on the basics','从基础进阶')}</span> <Icon name="right" size={16}/></a></div>
       <small class="return-hint" data-home-resume-context hidden></small>
     </div><RequestEngine/></div>
   </section>
 
   <section class="shell path-section" aria-labelledby="shelf-title" data-path-picker>
-    <div class="path-intro"><h2 id="shelf-title">{t('Find your','找到适合你的')} <em>{t('learning path.','学习路线。')}</em></h2>
+    <div class="path-intro"><h2 id="shelf-title">{t('Choose your','选择你的')} <em>{t('learning path.','学习路线。')}</em></h2>
       <a class="inline-link" href={href('/courses/')+'#course-library'}>{t('All '+courses.length+' PHP courses','全部 '+courses.length+' 门 PHP 课程')} <Icon name="right" size={15}/></a>
     </div>
     <ul id="featured-courses" role="list">{paths.map(path => <li><a class="path-row" data-path={path.track} href={path.url}>
       <span class="path-icon"><Icon name={tracks[path.track].icon} size={20}/></span><strong>{path.label[locale]}</strong>
       <span class="path-goal">{path.track==='web' ? t('Routes, Blade and a task list','路由、Blade 和任务清单') : t('A JSON API with access tests','JSON API 和权限测试')}</span><Icon name="chevron" size={16}/>
     </a></li>)}
+      <li><a class="path-row blade" href={href('/courses/blade-components/')}><span class="path-icon"><Icon name="boxes" size={20}/></span><strong>{t('Blade components','Blade 组件实战')}</strong><span class="path-goal">{t('Build a notice with live previews','动手做一个提示框，实时预览')}</span><Icon name="chevron" size={16}/></a></li>
       <li><a class="path-row rust" href={href('/rust/')}><span class="path-icon"><Icon name="terminal" size={20}/></span><strong id="rust-entry-title">Laravel Rust <small>{t('Beta','测试版')}</small></strong><span class="path-goal">{t('Build a notebook in Rust','用 Rust 写一个笔记本')}</span><Icon name="chevron" size={16}/></a></li>
       <li><a class="path-row go" href={href('/go/')}><span class="path-icon"><Icon name="books" size={20}/></span><strong>Laravel Go <small>{t('Beta','测试版')}</small></strong><span class="path-goal">{t('Build a reading room in Go','用 Go 搭一个共读书架')}</span><Icon name="chevron" size={16}/></a></li>
     </ul>
@@ -78,16 +79,25 @@ const description = communityMission(locale) + ' ' + t('Free lessons for your fi
 
 <style>
   .frontispiece { border-bottom:1px solid var(--line); }
-  .hero-inner { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); align-items:center; gap:clamp(32px,4.5vw,68px); padding-block:clamp(64px,8vw,122px); }
+  .hero-inner { display:grid; grid-template-columns:minmax(0,.87fr) minmax(0,1.13fr); align-items:center; gap:clamp(22px,3.6vw,58px); padding-block:clamp(38px,4.7vw,74px); }
   .hero-copy { min-width:0; }
   .mission,.spread-label { display:inline-flex; align-items:center; gap:9px; color:var(--muted); font-size:.83rem; }
   .mission { min-height:26px; }.mission i { width:7px; height:7px; background:var(--signal); border-radius:50%; }
   .mission:hover { color:var(--ink); text-decoration:underline; text-underline-offset:3px; }
-  .hero-inner h1 { margin:20px 0; font:540 clamp(2.6rem,4.8vw,4.45rem)/1.015 var(--display); letter-spacing:-.062em; }
-  .hero-inner h1:lang(zh-CN) { font-size:clamp(2.35rem,4.3vw,3.8rem); line-height:1.12; letter-spacing:-.045em; }
+  .hero-inner h1 { margin:20px 0; font:570 clamp(2.5rem,5.55vw,4.95rem)/1.015 var(--display); letter-spacing:-.061em; }
+  .hero-inner h1:lang(zh-CN) { font-size:clamp(2.35rem,4.1vw,3.7rem); line-height:1.12; letter-spacing:-.045em; }
   .hero-inner h1 span { display:block; }
+  .hero-inner h1 span:last-child { color:#df3c25; }
+  .hero-inner h1:lang(en) span:last-child { font-family:Georgia,serif; font-style:italic; font-weight:400; letter-spacing:-.065em; line-height:1.06; }
+  .hero-copy .mission { font:500 .76rem/1.5 var(--mono); }
+  .hero-actions :global(.primary) { min-height:48px; padding-inline:20px; }
+  .path-section { position:relative; }
+  .path-section .path-intro h2 { font-size:clamp(1.9rem,3.5vw,3.2rem); line-height:1.06; letter-spacing:-.05em; }
+  .path-section .path-intro h2:lang(zh-CN) { letter-spacing:-.025em; line-height:1.22; }
+  .path-row { transition:background var(--transition),padding var(--transition); }
+  @media(hover:hover) { .path-row:hover { padding-inline:10px; } }
   .hero-inner p,.workshop-copy p { max-width:48ch; margin:0; color:var(--muted); font-size:var(--lead); line-height:1.56; text-wrap:pretty; }
-  .hero-inner p { max-width:35ch; }
+  .hero-inner p { max-width:39ch; }
   .hero-inner p:lang(zh-CN) { max-width:23em; }
   .hero-actions { display:flex; flex-wrap:wrap; gap:4px 23px; align-items:center; margin-top:23px; }
   .return-hint { display:block; margin-top:8px; color:var(--muted); font-size:.83rem; }
@@ -105,6 +115,7 @@ const description = communityMission(locale) + ' ' + t('Free lessons for your fi
   .path-row:hover { background:var(--wash); }
   .path-icon { display:grid; place-content:center; width:35px; aspect-ratio:1; background:var(--accent-wash); color:var(--accent); }
   [data-path="api"] .path-icon { background:var(--blue-wash); color:var(--blue); }
+  .blade .path-icon { background:#efebff; color:#6540a7; }
   .go .path-icon { background:#e8f0e9; color:#164f50; }
   .rust .path-icon { background:var(--olive-wash); color:var(--olive); }
   .path-row strong { font-weight:550; font-size:1.04rem; letter-spacing:-.02em; }

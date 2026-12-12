@@ -1,4 +1,5 @@
 ---
+import SeriesProgress from '../../components/SeriesProgress.astro';
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import ReadingDesk from '../../components/ReadingDesk.astro';
@@ -24,7 +25,8 @@ const files = [
         <p class="kicker"><i></i>{t('Free learning path · Go beta', '免费学习路线 · Go 测试版')}</p>
         <h1>Laravel Go<span>.</span></h1>
         <p class="lead">{t('Build a reading room, one request at a time. Give each book a URL, take reader nominations and open the shelf in a browser.', '用 Go 搭一个共读书架。从给每本书一个网址开始，接住读者的荐书，再把书架搬进浏览器。')}</p>
-        <div class="actions"><a class="button primary" href={href(`/go/learn/${courses[0].lessons[0].id}/`)}>{t('Start the first lesson', '开始第一课')} <Icon name="right" size={17}/></a><a class="text-link" href={href('/go/challenges/')}><Icon name="flag" size={16}/>{t('Try a challenge', '试试闯关')}</a></div>
+        <div class="actions"><a class="button primary" data-series-start href={href(`/go/learn/${courses[0].lessons[0].id}/`)}><span>{t('Start the first lesson', '开始第一课')}</span> <Icon name="right" size={17}/></a><a class="text-link" href={href('/go/challenges/')}><Icon name="flag" size={16}/>{t('Try a challenge', '试试闯关')}</a></div>
+        <SeriesProgress series="go" {courses}/>
         <p class="beta">{t('An independent course for the 0.x beta.', '社区独立编写，适用于 0.x 测试版。')} <a href={goDocs}>{t('Official Go docs', 'Go 官方文档')} ↗</a></p>
       </div>
       <ReadingDesk/>

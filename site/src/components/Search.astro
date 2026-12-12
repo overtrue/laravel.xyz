@@ -20,9 +20,20 @@ const { t, href } = localize(getLocale(Astro.url.pathname));
     <input id="search-query" type="search" placeholder={t('Search guides, tools, and resources…', '搜索教程、工具和资源…')} autocomplete="off" />
     <button type="button" class="icon-button" data-search-close aria-label={t('Close search', '关闭搜索')}><Icon name="close" size={20} /></button>
   </form>
+  <div class="search-filters" role="group" aria-label={t('Filter by type','按类型筛选')}>
+    {[
+      [t('All','全部'), ''],
+      [t('Learn','课程'), t('Free course|Free lesson|Laravel Rust course|Laravel Rust lesson|Laravel Go course|Laravel Go lesson|Learning path|Course', '免费课程|免费课时|Laravel Rust 课程|Laravel Rust 课时|Laravel Go 课程|Laravel Go 课时|学习路线|课程')],
+      [t('Quizzes','闯关'), t('Quiz','测验')],
+      [t('Tools','工具'), t('Tool','工具')],
+      [t('Packages','扩展包'), t('Package','扩展包')],
+      [t('People','人物'), t('Person|Developer','人物|开发者')],
+    ].map(([label,types])=><button type="button" data-types={types} aria-pressed={!types}>{label}</button>)}
+  </div>
   <div class="search-panel">
     <p class="search-status" aria-live="polite">{t('Popular pages', '常用入口')}</p>
     <ul class="search-results" id="search-results"></ul>
+    <button type="button" class="text-link" data-more-results hidden>{t('Show more results','显示更多结果')}</button>
   </div>
 </dialog>
 
@@ -37,6 +48,10 @@ const { t, href } = localize(getLocale(Astro.url.pathname));
   const status = dialog.querySelector<HTMLElement>('.search-status')!;
   const { t, href } = localize(getLocale(location.pathname));
   let entries: Entry[] | undefined;
+  const more = dialog.querySelector<HTMLButtonElement>('[data-more-results]')!;
+  const filters = dialog.querySelectorAll<HTMLButtonElement>('[data-types]');
+  let types:string[] = [];
+  let limit = 10;
   let loading = false;
   let failed = false;
 
@@ -57,15 +72,18 @@ const { t, href } = localize(getLocale(Astro.url.pathname));
 
     const query = input.value.normalize('NFKC').toLowerCase().trim();
     const words = query.split(/\s+/);
-    const matches = query ? entries.filter(({ title, description, keywords, type }) => {
+    const popular = !query && !types.length;
+    const pool = types.length ? entries.filter(entry=>types.includes(entry.type)) : entries;
+    const matches = query ? pool.filter(({ title, description, keywords, type }) => {
       const text = `${title} ${description} ${keywords} ${type}`.normalize('NFKC').toLowerCase();
       return words.every((word) => text.includes(word));
-    }).sort((a, b) => Number(b.title.toLowerCase().includes(query)) - Number(a.title.toLowerCase().includes(query))) : entries.slice(0, 5);
+    }).sort((a, b) => Number(b.title.toLowerCase().includes(query)) - Number(a.title.toLowerCase().includes(query))) : popular ? entries.slice(0, 5) : pool;
 
-    status.textContent = !query ? t('Popular pages', '常用入口') : matches.length
+    more.hidden = matches.length <= limit;
+    status.textContent = popular ? t('Popular pages', '常用入口') : matches.length
       ? t(`${matches.length} ${matches.length === 1 ? 'result' : 'results'}`, `找到 ${matches.length} 项`)
       : t('No matches. Try “queues” or “validation”.', '没有匹配项，试试「队列」或「验证」。');
-    for (const entry of matches.slice(0, 10)) {
+    for (const entry of matches.slice(0, limit)) {
       const item = document.createElement('li');
       const link = document.createElement('a');
       const title = document.createElement('strong');
@@ -114,7 +132,23 @@ const { t, href } = localize(getLocale(Astro.url.pathname));
   const shortcut = document.querySelector('[data-shortcut]');
   if (shortcut && !/Mac|iPhone|iPad/.test(navigator.userAgent)) shortcut.textContent = 'Ctrl K';
 
-  input.addEventListener('input', render);
+  function refreshResults() {
+    limit = 10;
+    render();
+    dialog.scrollTop = 0;
+  }
+  for (const filter of filters) filter.addEventListener('click',()=>{
+    for (const button of filters) button.setAttribute('aria-pressed',String(button === filter));
+    types = filter.dataset.types ? filter.dataset.types.split('|') : [];
+    refreshResults();
+  });
+  more.addEventListener('click',()=>{
+    const start = limit;
+    limit += 10;
+    render();
+    list.querySelectorAll('a')[start]?.focus();
+  });
+  input.addEventListener('input', refreshResults);
   input.addEventListener('keydown', (event) => {
     if (event.isComposing) return;
     if (event.key === 'Escape') {
@@ -142,6 +176,7 @@ const { t, href } = localize(getLocale(Astro.url.pathname));
     const index = links.findIndex((link) => link === document.activeElement);
     event.preventDefault();
     if (event.key === 'ArrowUp' && index <= 0) input.focus();
+    else if (event.key === 'ArrowDown' && index === links.length-1 && !more.hidden) more.focus();
     else links[index + (event.key === 'ArrowDown' ? 1 : -1)]?.focus();
   });
 </script>
@@ -160,12 +195,18 @@ const { t, href } = localize(getLocale(Astro.url.pathname));
   .search-form input { flex: 1; width: 0; border: 0; background: transparent; color: var(--ink); padding: 8px 0; }
   .search-form input:focus { outline: none; }
   .search-form:focus-within { box-shadow: inset 0 -2px var(--accent); }
+  .search-filters { display:flex; flex-wrap:wrap; gap:4px; padding:12px 15px; border-bottom:1px solid var(--line); }
+  .search-filters button { cursor:pointer; padding:7px 10px; border:0; color:var(--muted); background:transparent; font:550 .82rem var(--sans); }
+  .search-filters button:hover { background:var(--wash); }
+  .search-filters button[aria-pressed=true] { color:white; background:var(--night); }
+  [data-more-results] { margin:10px; }
+  .search-results :global(strong) { font-size:.93rem; font-weight:550; overflow-wrap:anywhere; }
   .search-panel { padding: 10px 13px 14px; }
   .search-status { font-size: .82rem; color: var(--muted); margin: 6px 7px 8px; }
   .search-results { list-style: none; padding: 0; margin: 0; }
   .search-results :global(a) { display:flex; align-items:baseline; justify-content:space-between; gap:10px; padding:11px 9px; }
   .search-results :global(a:hover), .search-results :global(a:focus-visible) { background: var(--wash); }
-  .search-results :global(small) { color: var(--muted); white-space: nowrap; }
+  .search-results :global(small) { color: var(--muted); text-align:right; flex:none; max-width:34%; }
   @media (max-width: 600px) { kbd { display: none; } }
   @media (max-width: 520px) { .search-trigger > span { display: none; } }
 </style>

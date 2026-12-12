@@ -1,3 +1,4 @@
+import { parseProfile } from '../lib/profile';
 import { correctCount } from '../lib/quiz-score';
 
 // Guest keys retain the site's original format. Each account has a separate cache and pending edits.
@@ -107,6 +108,8 @@ export async function guestProgress(merge = false):Promise<Values> {
   if (!response.ok) throw new Error('catalog');
   const catalog: {lessons:string[];bookmarks:string[];stamps:string[];routes:string[];quizzes?:Record<string,string>} = await response.json();
   const values:Values = {};
+  const profile = parseProfile(localStorage.getItem(guest + 'profile'));
+  if (profile && !merge) values.profile = JSON.stringify(profile);
   let read:unknown = [];
   try { read = JSON.parse(localStorage.getItem('fieldbook-read-guides') ?? '[]'); } catch { /* Other guest progress is still usable. */ }
   for (const id of catalog.lessons) {

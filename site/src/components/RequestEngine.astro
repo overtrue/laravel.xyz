@@ -81,9 +81,9 @@ const steps = [
 <style>
   .engine { margin:0; min-width:0; }
   .engine-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:45px; }
-  .engine-bar strong { font:510 .9rem/1.4 var(--sans); }
+  .engine-bar strong { font:600 .94rem/1.4 var(--sans); }
   .run { display:inline-flex; align-items:center; gap:7px; min-height:42px; border:0; padding:0 2px 0 10px; background:transparent; color:var(--ink); font-size:.84rem; font-weight:570; }
-  .run :global(svg) { border-radius:50%; padding:5px; width:23px; height:23px; background:var(--ink); color:var(--paper); transition:transform var(--transition); }
+  .run :global(svg) { border-radius:50%; padding:5px; width:23px; height:23px; background:var(--signal); color:white; transition:transform var(--transition); }
   .run:hover :global(svg) { transform:scale(1.1); }
   fieldset { min-inline-size:0; margin:0; padding:0; border:0; }
   .sequence { position:relative; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
@@ -91,7 +91,7 @@ const steps = [
   input:checked + .step + .plate { display:block; }
   .step { grid-column:var(--col); grid-row:2; position:relative; display:flex; align-items:center; gap:8px; min-height:47px; min-width:0; border-bottom:1px solid var(--line-strong); cursor:pointer; }
   .step small { font:.69rem/1.4 var(--mono); color:var(--muted); }
-  .step strong { font-size:.94rem; font-weight:540; }
+  .step strong { font-size:.94rem; font-weight:600; }
   .step[for="inspect-route"] { --stage-ink:var(--accent); }
   .step[for="inspect-blade"] { --stage-ink:var(--ink); }
   .step[for="inspect-browser"] { --stage-ink:var(--blue); }
@@ -99,7 +99,7 @@ const steps = [
   input:checked + .step::after { transform:scaleX(1); }
   input:checked + .step strong,.step:hover strong { color:var(--stage-ink); }
   input:focus-visible + .step { outline:2px solid var(--blue); outline-offset:-3px; }
-  .step-note { display:none; grid-column:1/-1; grid-row:3; align-content:start; gap:3px; margin:0; padding-top:12px; min-height:5.65em; color:var(--muted); font-size:.87rem; line-height:1.45; }
+  .step-note { display:none; grid-column:1/-1; grid-row:3; align-content:start; gap:3px; margin:0; padding-top:12px; min-height:4.9em; color:var(--muted); font-size:.87rem; line-height:1.45; }
   .step-note code { color:var(--ink); font:.71rem/1.5 var(--mono); }
   input:checked + .step + .plate + .step-note { display:grid; }
   @media(max-width:800px) {

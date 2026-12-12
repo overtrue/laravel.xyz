@@ -1,26 +1,26 @@
 :root {
-  --paper: #fdfdfc;
+  --paper: #fffefa;
   --surface: #ffffff;
-  --ink: #21201c;
-  --muted: #63635e;
-  --accent: #a83315;
-  --accent-hover: #812710;
-  --signal: #f34a21;
-  --accent-wash: #fff0e9;
-  --wash: #f4f3f0;
-  --line: #e6e5e1;
-  --line-strong: #c9c8c1;
+  --ink: #191a26;
+  --muted: #61616c;
+  --accent: #bd351f;
+  --accent-hover: #992919;
+  --signal: #ff4c30;
+  --accent-wash: #ffede6;
+  --wash: #f5f4f0;
+  --line: #e5e3df;
+  --line-strong: #d0cec9;
   --control-border: #807e75;
-  --night: #242420;
-  --night-raised: #393a34;
+  --night: #1b1b2e;
+  --night-raised: #33344d;
   --night-ink: #faf9f3;
-  --night-muted: #d0cfc5;
+  --night-muted: #ced0e1;
   --flare: #ffb192;
   --blue: #1956ca;
   --blue-wash: #eaf1ff;
   --olive: #536133;
   --olive-field: #7c8751;
-  --olive-wash: #edf0e1;
+  --olive-wash: #edf3ea;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -33,19 +33,19 @@
   --transition: 180ms cubic-bezier(.2,.72,.24,1);
   --art-transition: 520ms cubic-bezier(.18,.76,.24,1);
   --mono: 'IBM Plex Mono', ui-monospace, monospace;
-  --page-width: 1280px;
-  --page-gutter: clamp(16px, 4.5vw, 32px);
-  --page-title: clamp(2rem, 1.55rem + 1.65vw, 3rem);
+  --page-width: 1360px;
+  --page-gutter: clamp(16px, 4vw, 48px);
+  --page-title: clamp(2.15rem, 1.55rem + 2vw, 3.45rem);
   --feature-title: clamp(2.18rem,1.48rem + 2.85vw,3.9rem);
-  --section-title: clamp(1.45rem, 1.18rem + 1vw, 2.05rem);
+  --section-title: clamp(1.55rem, 1.18rem + 1.45vw, 2.4rem);
   --lead: clamp(1rem, .97rem + .14vw, 1.1rem);
   --caption: .8125rem;
   --title-leading: 1.11;
-  --title-tracking: -.041em;
+  --title-tracking: -.045em;
   --section-tracking: -.025em;
   --reading-leading: 1.7;
-  --intro-space: clamp(28px, 5vw, 72px);
-  --section-space: clamp(40px, 6vw, 80px);
+  --intro-space: clamp(26px, 4vw, 56px);
+  --section-space: clamp(38px, 5vw, 68px);
   --sans: 'Instrument Sans Variable', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif;
   --display: var(--sans);
   --night-paper: var(--night-ink);
@@ -92,7 +92,7 @@ code { font-family: var(--mono); }
 .narrow > .prose { max-width: 72ch; }
 .site-header { position:relative; z-index:4; border-bottom:1px solid var(--line); background:var(--paper); }
 .nav-more { display:none; }
-.header-inner { min-height:64px; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:clamp(14px,2.4vw,36px); }
+.header-inner { min-height:72px; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:clamp(14px,2.4vw,36px); }
 .header-inner > .brand { justify-self: start; }
 .main-nav, .header-actions { display: flex; align-items: center; gap: 5px; }
 .main-nav { align-self: stretch; align-items: stretch; }
@@ -101,7 +101,7 @@ code { font-family: var(--mono); }
 .main-nav a:is(:hover, :focus-visible, .active) { color: var(--ink); }
 .main-nav a:is(:hover, :focus-visible, .active)::after { transform: scaleX(1); }
 .main-nav a.active { color:var(--ink); font-weight:620; }
-.main-nav a.active::after { background:var(--ink); }
+.main-nav a.active::after { background:var(--signal); }
 .header-actions { justify-self: end; gap: var(--space-2); }
 .icon-button, .language-link { display:inline-flex; justify-content:center; align-items:center; gap:6px; min-height:38px; padding:6px 9px; border:1px solid transparent; background:transparent; color:var(--ink); font-size:.85rem; white-space:nowrap; }
 .icon-button:hover, .language-link:hover { background: var(--wash); border-color: var(--line-strong); }
@@ -152,11 +152,11 @@ code { font-family: var(--mono); }
 .prose blockquote { margin: 1em 0; padding: .6em 1em; border-left: 3px solid var(--accent); background: var(--wash); }
 .prose blockquote p { margin: 0; }
 
-@media (min-width:1080px) {
+@media (min-width:1160px) {
   :root { --sticky-offset:64px; }
   .site-header { position:sticky; top:0; z-index:4; }
 }
-@media (max-width:1079px) {
+@media (max-width:1159px) {
   .header-inner { grid-template-columns:minmax(0,1fr) auto; gap:0 8px; padding-top:5px; }
   .main-nav { grid-column:1 / -1; grid-row:2; display:flex; gap:clamp(12px,2.2vw,25px); overflow-x:auto; scrollbar-width:thin; overscroll-behavior-x:contain; }
   .main-nav a { flex:none; min-height:40px; padding:8px 2px; }
@@ -172,7 +172,7 @@ code { font-family: var(--mono); }
   .nav-more summary::-webkit-details-marker { display:none; }
   .nav-more summary.active,.nav-more[open] summary { color:var(--ink); }
   .nav-more[open] summary svg { rotate:180deg; }
-  .nav-more div { position:absolute; top:100%; right:0; min-width:150px; padding:4px 8px; border:1px solid var(--line-strong); background:var(--paper); box-shadow:0 5px 14px #21201c0d; }
+  .nav-more div { position:absolute; top:100%; right:0; min-width:150px; padding:4px 8px; border:1px solid var(--line-strong); background:var(--paper); box-shadow:0 5px 14px #191a260d; }
   .nav-more div a { padding-inline:8px; min-height:44px; }
   .nav-more a[aria-current],.nav-more div a:hover { color:var(--ink); background:var(--wash); }
   .footer-main { grid-template-columns:minmax(0,1fr); gap:24px; }
@@ -199,6 +199,9 @@ code { font-family: var(--mono); }
 
 .orbit-link { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:36px; padding:7px 12px; color:var(--night-ink); background:var(--ink); white-space:nowrap; font-size:.83rem; font-weight:540; }
 .orbit-link:hover,.orbit-link[aria-current] { background:var(--night-raised); }
+.orbit-link [data-header-avatar] { width:21px; position:relative; }
+.orbit-link:has([data-header-avatar]:not([hidden])) > svg { display:none; }
+.orbit-link[data-member] i::after { content:""; position:absolute; right:-1px; bottom:0; width:7px; height:7px; border:1px solid var(--ink); border-radius:50%; background:#68e9ad; }
 .save-item { display:inline-flex; align-items:center; justify-content:center; flex:none; gap:6px; min-height:38px; padding:6px 10px; color:var(--muted); border:1px solid var(--line-strong); border-radius:var(--radius); background:var(--surface); font-size:.8rem; font-weight:550; line-height:1.2; transition:background var(--transition),color var(--transition); }
 .save-item.compact { width:40px; height:40px; padding:0; background:transparent; border-color:transparent; }
 .save-item:is(:hover,:focus-visible),.save-item[aria-pressed=true] { color:var(--blue); background:var(--blue-wash); }

@@ -4,6 +4,7 @@ import type { IconName } from '../components/Icon.astro';
 export const stops = {
   'php-composer': { en: 'First steps', zh: '入门第一站', icon: 'terminal' },
   taskboard: { en: 'Taskboard', zh: '任务看板', icon: 'layers' },
+  'blade-components': { en:'Blade UI', zh:'Blade 组件', icon:'boxes' },
   'rest-api': { en: 'JSON API', zh: 'JSON 接口', icon: 'api' },
   eloquent: { en: 'Eloquent', zh: '数据库性能', icon: 'db' },
   'api-access': { en: 'API access', zh: '认证与权限', icon: 'shield' },
@@ -24,7 +25,7 @@ export const tracks = {
   web: {
     en: 'Build a web app', zh: '开发 Web 应用', icon: 'layers',
     goal: { en: 'A working task board, from a PHP script to a tuned database query.', zh: '从 PHP 脚本做起，完成任务看板并调优数据库查询。' },
-    stops: ['php-composer', 'taskboard', 'eloquent'], start: { beginner: 0, builder: 1, advanced: 2 },
+    stops: ['php-composer', 'taskboard', 'blade-components', 'eloquent'], start: { beginner: 0, builder: 1, advanced: 3 },
   },
   api: {
     en: 'Design an API', zh: '设计 API', icon: 'api',

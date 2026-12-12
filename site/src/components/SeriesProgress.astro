@@ -1,0 +1,45 @@
+---
+import { getLocale, localize } from '../lib/locale';
+interface Props { series:'go'|'rust'; courses:{ lessons:{id:string}[] }[] }
+const { series, courses } = Astro.props;
+const { t, href } = localize(getLocale(Astro.url.pathname));
+---
+<div class="series-progress" data-series-progress data-path={href('/'+series+'/learn/')} hidden>
+  <div class="series-label"><span>{t('Your progress','学习进度')}</span><b></b></div>
+  <div class="series-track" aria-hidden="true">
+    {courses.map(course=><div>{course.lessons.map(lesson=><i data-series-lesson={lesson.id}/>)}</div>)}
+  </div>
+</div>
+<script>
+  import { getLocale, localize } from '../lib/locale';
+  import { isDone } from '../scripts/learning';
+  const { t } = localize(getLocale(location.pathname));
+  const progress = document.querySelector<HTMLElement>('[data-series-progress]')!;
+  const lessons = [...progress.querySelectorAll<HTMLElement>('[data-series-lesson]')];
+  const start = document.querySelector<HTMLAnchorElement>('[data-series-start]')!;
+  const label = start.querySelector('span')!;
+  const original = label.textContent;
+  function update() {
+    const remaining = lessons.filter(lesson=>{
+      const done = isDone(lesson.dataset.seriesLesson!);
+      lesson.toggleAttribute('data-done',done);
+      return !done;
+    });
+    const count = lessons.length-remaining.length;
+    progress.hidden = !count;
+    progress.querySelector('b')!.textContent = count+' / '+lessons.length;
+    start.href = progress.dataset.path! + (remaining[0] ?? lessons[0]).dataset.seriesLesson! + '/';
+    label.textContent = !count ? original : remaining.length ? t('Continue learning','继续学习') : t('Review lessons','回顾课程');
+  }
+  update();
+  for (const event of ['storage','pageshow','orbit:activity']) window.addEventListener(event,update);
+</script>
+<style>
+  .series-progress { margin-top:20px; max-width:420px; }
+  .series-label,.series-track,.series-track div { display:flex; gap:6px; }
+  .series-label { justify-content:space-between; font:.78rem var(--mono); color:var(--muted); }
+  .series-track { margin-top:9px; }
+  .series-track div { flex:1; gap:2px; }
+  .series-track i { flex:1; height:5px; background:var(--line); }
+  .series-track [data-done] { background:var(--accent); }
+</style>

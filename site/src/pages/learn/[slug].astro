@@ -8,6 +8,7 @@ import RequestPractice from '../../components/RequestPractice.astro';
 import TaskPractice from '../../components/TaskPractice.astro';
 import LessonCheckpoint from '../../components/LessonCheckpoint.astro';
 import type { ChallengeId } from '../../data/challenges';
+import BladeStudio from '../../components/BladeStudio.astro';
 import GuideAd from '../../components/GuideAd.astro';
 import { adsEnabled, getGuidePages, getCourses, type CourseSummary, type Guide } from '../../lib/site';
 import { primaryPathFor, belongsToRoute } from '../../data/roadmap';
@@ -39,7 +40,8 @@ const lessonChallenges: Partial<Record<string,ChallengeId>> = { 'first-project':
 const challenge = lessonChallenges[guide.id];
 const requestPractice = guide.id === 'laravel-request-lab' || guide.id === 'api-resource-pagination' ? guide.id : undefined;
 const taskPractice = guide.id === 'first-project' || guide.id === 'form-validation' || guide.id === 'api-validated-writes' ? guide.id : undefined;
-const practice = requestPractice ?? taskPractice;
+const bladePractice = course.id === 'blade-components';
+const practice = requestPractice ?? taskPractice ?? bladePractice;
 const Contents = practice ? 'details' : 'div';
 const { title, description, minutes, sources, checkpoint } = guide.data;
 const path = primaryPathFor(course.id,guide.id);
@@ -77,6 +79,7 @@ const checkpointProps = { lesson:guide.id, course:course.id, prompt:checkpoint }
     </header>
     <article class:list={['article-layout',{'has-practice':practice,'with-rail-ad':requestLabSlot}]}>
       {practice && <div class="lesson-activity" data-example-lesson={guide.id}>
+        {bladePractice && <BladeStudio lesson={guide.id}/>}
         {requestPractice && <RequestPractice lesson={requestPractice}/>}
         {taskPractice && <TaskPractice lesson={taskPractice}/>}
         {(requestPractice || taskPractice === 'first-project') && <script is:inline>

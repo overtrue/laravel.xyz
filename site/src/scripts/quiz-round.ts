@@ -96,6 +96,27 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-quiz]')) {
       for (const item of result.querySelectorAll<HTMLElement>('[data-review-for]')) {
         item.hidden = item.dataset.reviewFor!.split(' ').every(n => right(Number(n)));
       }
+      const recap = find<HTMLDetailsElement>('[data-round-review]');
+      recap.open = false;
+      recap.querySelector('ol')!.replaceChildren(...stages.map((stage, i) => {
+        const item = document.createElement('li');
+        item.dataset.correct = String(right(i));
+        const title = document.createElement('strong');
+        title.textContent = stage.querySelector('h2')!.textContent;
+        item.append(title);
+        const code = stage.querySelector('pre');
+        if (code) item.append(code.cloneNode(true));
+        const choice = (value:number) => stage.querySelector('input[value="'+value+'"] + span')!.textContent;
+        if (!right(i)) {
+          const missed = document.createElement('p');
+          missed.textContent = t('You chose: ', '你的选择：') + choice(draft.answers[i]);
+          item.append(missed);
+        }
+        const answer = document.createElement('b');
+        answer.textContent = (right(i) ? t('✓ Correct: ', '✓ 答对了：') : t('Correct answer: ', '正确答案：')) + choice(Number(key[i]));
+        item.append(answer, stage.querySelector('[data-explanation] p')!.cloneNode(true));
+        return item;
+      }));
       if (focus) heading.focus();
     }
     refreshRecord();

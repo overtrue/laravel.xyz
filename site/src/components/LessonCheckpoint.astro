@@ -1,10 +1,12 @@
 ---
+import LessonReview from './LessonReview.astro';
 import Icon from './Icon.astro';
 import { getLocale, localize } from '../lib/locale';
 interface Props { lesson:string; course:string; prompt:string; backHref?:string }
 const { lesson, course, prompt, backHref = '/courses/' } = Astro.props;
 const { t, href } = localize(getLocale(Astro.url.pathname));
 ---
+<LessonReview {lesson} {course}/>
 <section class="checkpoint" aria-labelledby="checkpoint-title">
   <h2 id="checkpoint-title"><Icon name="flag" size={20}/>{t('Check your work', '检验一下')}</h2>
   <p>{prompt}</p>
@@ -18,7 +20,12 @@ const { t, href } = localize(getLocale(Astro.url.pathname));
   </div>
 </section>
 <style>
-  .checkpoint { margin:28px 0 22px; padding:clamp(15px,2.2vw,25px); background:#eef3e9; border-inline-start:3px solid #718e60; }
+  .checkpoint { margin:28px 0 22px; padding:clamp(15px,2.2vw,25px); background:#f3f2fb; border-inline-start:3px solid #8271c4; transition:background .3s ease; }
+  .checkpoint:has([data-complete][aria-pressed="true"]) { background:#eaf6ee; border-color:#39845b; }
+  @media(prefers-reduced-motion:no-preference) {
+    .checkpoint-receipt:not([hidden]) { animation:confirm .32s ease-out; }
+    @keyframes confirm { from { opacity:0; transform:translateY(6px); } }
+  }
   h2 { display:flex; align-items:center; gap:8px; font:560 clamp(1.2rem,2vw,1.55rem)/1.25 var(--display); letter-spacing:-.025em; }
   h2 :global(svg) { color:#48683d; flex:none; }
   p { margin:7px 0 14px; line-height:1.5; }

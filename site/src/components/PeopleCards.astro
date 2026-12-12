@@ -37,4 +37,8 @@ const people = getFeaturedPeople(locale);
   @media(max-width:950px) { .people-index { grid-template-columns:repeat(3,minmax(0,1fr)); } }
   @media(max-width:680px) { .people-index { grid-template-columns:repeat(2,minmax(0,1fr)); } }
   @media(max-width:345px) { .people-index { column-gap:13px; } }
+  @media (hover:hover) and (prefers-reduced-motion:no-preference) {
+    .portrait :global(img) { transition:transform .45s cubic-bezier(.2,.7,.2,1); }
+    .person:is(:hover,:focus-within) .portrait :global(img) { transform:scale(1.055); }
+  }
 </style>

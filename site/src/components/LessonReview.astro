@@ -1,0 +1,108 @@
+---
+import Icon from './Icon.astro';
+import { getLocale, localize } from '../lib/locale';
+import { quizzes } from '../data/quizzes';
+import { rustQuizzes } from '../data/rust-quizzes';
+import { goQuizzes } from '../data/go-quizzes';
+import type { Round } from '../lib/quiz-score';
+interface Props { lesson:string; course:string }
+const { lesson, course } = Astro.props;
+const { locale,t } = localize(getLocale(Astro.url.pathname));
+const all:Record<string,Round> = {...quizzes,...goQuizzes,...rustQuizzes};
+const extra:Record<string,Round[number]> = {
+  'rust-greeting': {
+    lesson, prompt:{en:'Where should the greeting handler live after you move it out of web.rs?',zh:'把问候逻辑从 web.rs 移出后，处理函数应该放在哪里？'},
+    choices:['src/http/handlers/greeting.rs','resources/views/greeting.rs','routes/greeting.html'].map(path=>({en:path,zh:path})) as Round[number]['choices'],
+    correct:0, why:{en:'The route stays in web.rs and points to the handler in src/http/handlers.',zh:'路由留在 web.rs，指向 src/http/handlers 中的处理函数。'}
+  },
+  'feature-tests': {
+    lesson, prompt:{en:'Which check proves that the submitted title was stored?',zh:'哪项断言能验证提交的标题确实入库了？'},
+    choices:[{en:'assertRedirect',zh:'assertRedirect'},{en:'assertDatabaseHas',zh:'assertDatabaseHas'},{en:'assertOk',zh:'assertOk'}],
+    correct:1, why:{en:'A redirect only checks the response. assertDatabaseHas checks the row and its values.', zh:'重定向只能验证响应。assertDatabaseHas 会检查数据行和字段值。'}
+  },
+  'deploy-checklist': {
+    lesson, prompt:{en:'Which directory should the web server serve?', zh:'Web 服务器的站点根目录应该指向哪里？'},
+    choices:[{en:'storage/',zh:'storage/'},{en:'resources/',zh:'resources/'},{en:'public/',zh:'public/'}],
+    correct:2, why:{en:'public/index.php is the HTTP entry point. Keep the rest of the project outside the web root.', zh:'HTTP 请求从 public/index.php 进入应用，其他项目文件应保留在站点根目录之外。'}
+  }
+};
+const questions = all[course].filter(q=>q.lesson===lesson);
+if (!questions.length && extra[lesson]) questions.push(extra[lesson]);
+---
+{questions.length>0 && <details class="review" data-lesson-review>
+  <summary><Icon name="test" size={18}/>{t('Test your understanding','随堂自测')}<span data-review-progress>{t('Practice only','练习不计分')}</span><Icon name="down" size={16}/></summary>
+  {questions.map(q=><div data-drill data-correct={q.correct}>
+    <h3>{q.prompt[locale]}</h3>
+    {q.code && <pre><code>{q.code}</code></pre>}
+    <div class="answers" hidden>{q.choices.map((option,j)=><button type="button" data-pick={j}><span>{'ABC'[j]}</span>{option[locale]}</button>)}</div>
+    <p role="status"></p>
+    <div class="why" hidden>{q.why[locale]}</div>
+    <noscript><details><summary>{t('Show answer','查看答案')}</summary>{q.choices[q.correct][locale]} · {q.why[locale]}</details></noscript>
+  </div>)}
+  <button type="button" class="reset" hidden>{t('Practice again','再练一次')}</button>
+</details>}
+<script>
+  import { getLocale, localize } from '../lib/locale';
+  const {t} = localize(getLocale(location.pathname));
+  for (const review of document.querySelectorAll<HTMLElement>('[data-lesson-review]')) {
+    const progress = review.querySelector('[data-review-progress]')!;
+    const drills = [...review.querySelectorAll<HTMLElement>('[data-drill]')];
+    const reset = review.querySelector<HTMLButtonElement>('.reset')!;
+    function update() {
+      const count = drills.filter(drill=>drill.hasAttribute('data-solved')).length;
+      reset.hidden = count !== drills.length;
+      progress.textContent = count === drills.length ? t('All correct ✓','全部答对 ✓') : t('Practice','练习')+' · '+count+' / '+drills.length;
+    }
+    for (const drill of drills) {
+      const buttons = drill.querySelectorAll<HTMLButtonElement>('[data-pick]');
+      drill.querySelector<HTMLElement>('.answers')!.hidden = false;
+      for (const button of buttons) button.addEventListener('click',()=>{
+        const correct = button.dataset.pick === drill.dataset.correct;
+        button.dataset.result = correct ? 'correct' : 'wrong';
+        button.disabled = true;
+        drill.querySelector('[role=status]')!.textContent = correct ? t('Correct!','答对了！') : t('Try another answer.','再想一想，试试其他选项。');
+        if (correct) {
+          drill.toggleAttribute('data-solved',true);
+          drill.querySelector<HTMLElement>('.why')!.hidden = false;
+          for (const item of buttons) item.disabled = true;
+        }
+        update();
+      });
+    }
+    reset.addEventListener('click',()=>{
+      for (const drill of drills) {
+        drill.removeAttribute('data-solved');
+        drill.querySelector('[role=status]')!.textContent = '';
+        drill.querySelector<HTMLElement>('.why')!.hidden = true;
+        for (const button of drill.querySelectorAll<HTMLButtonElement>('[data-pick]')) {
+          button.disabled = false;
+          delete button.dataset.result;
+        }
+      }
+      update();
+      review.querySelector<HTMLButtonElement>('[data-pick]')!.focus();
+    });
+    update();
+  }
+</script>
+<style>
+.review { margin-top:24px; border-block:1px solid var(--line-strong); }
+.review>summary { display:flex; gap:10px; align-items:center; padding:17px 0; font-size:1.04rem; font-weight:600; cursor:pointer; list-style:none; }
+.review>summary::-webkit-details-marker { display:none; }
+summary span { margin-left:auto; font:400 .75rem/1.5 var(--mono); color:var(--muted); }
+.review[open]>summary :global(svg:last-child) { rotate:180deg; }
+[data-drill] { padding:18px 0; border-top:1px dashed var(--line-strong); }
+h3 { font-size:1.12rem; font-weight:560; line-height:1.45; }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; background:var(--night); color:#ffe8c8; padding:14px; font:.86rem/1.6 var(--mono); }
+.answers { display:grid; gap:6px; margin-top:14px; }
+button { display:flex; align-items:baseline; gap:12px; text-align:left; padding:11px 13px; border:1px solid var(--line); background:white; color:inherit; font-size:.93rem; line-height:1.5; overflow-wrap:anywhere; }
+button span { font:.8rem var(--mono); color:var(--muted); }
+button:enabled:hover { border-color:var(--ink); }
+button[data-result] { opacity:1; background:var(--accent-wash); color:var(--accent); }
+button[data-result=correct] { color:#23634a; background:#e5f6ec; }
+p { font-weight:600; margin:10px 0 2px; font-size:.94rem; color:var(--accent); }
+p:empty { display:none; }
+[data-solved] p { color:#23634a; }
+.why { font-size:.96rem; line-height:1.6; }
+.reset { margin:0 0 18px; }
+</style>

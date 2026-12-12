@@ -1,0 +1,119 @@
+---
+import Icon from './Icon.astro';
+import OrbitAvatar from './OrbitAvatar.astro';
+import { avatars } from '../lib/profile';
+import { getLocale, localize } from '../lib/locale';
+const { t } = localize(getLocale(Astro.url.pathname));
+const labels = [t('Sun','太阳'),t('Moon','月亮'),t('Planet','行星'),t('Comet','彗星')];
+---
+<header class="identity">
+  <button class="portrait" type="button" data-edit-profile aria-label={t('Edit profile','编辑资料')} aria-haspopup="dialog" disabled>
+    {avatars.map(avatar=><span data-portrait={avatar} hidden={avatar!=='sun'}><OrbitAvatar {avatar}/></span>)}
+    <i><Icon name="pencil" size={13}/></i>
+  </button>
+  <div class="who">
+    <h1 data-profile-name>{t('My Orbit','我的小宇宙')}</h1>
+    <a href="#account"><Icon name="key" size={15}/><span data-device-hint>{t('Local progress · Sign in','本机进度 · 登录同步')}</span><Icon name="down" size={13}/></a>
+  </div>
+  <nav aria-label={t('Learning summary','学习概况')}>
+    <a href="#study"><b data-total-tasks>0</b>{t('Lessons done','完成课时')}</a>
+    <a href="#quiz-record"><b data-total-wins>0</b>{t('Rounds cleared','通过关卡')}</a>
+    <a href="#collection"><b data-total-saved>0</b>{t('Saved items','收藏内容')}</a>
+  </nav>
+</header>
+<dialog data-profile-dialog aria-labelledby="profile-title">
+  <form>
+    <div class="edit-heading"><h2 id="profile-title">{t('Edit profile','编辑个人资料')}</h2><button class="icon-button" type="button" data-cancel aria-label={t('Cancel','取消')}><Icon name="close"/></button></div>
+    <label for="profile-name">{t('Display name','昵称')}</label>
+    <input id="profile-name" name="nickname" autocomplete="nickname" maxlength="32" placeholder={t('My Orbit','我的小宇宙')}/>
+    <fieldset><legend>{t('Choose an avatar','选择头像')}</legend>
+      {avatars.map((avatar,i)=><label><input class="sr-only" type="radio" name="avatar" value={avatar} aria-label={labels[i]}/><span><OrbitAvatar {avatar}/></span></label>)}
+    </fieldset>
+    <p data-profile-info></p>
+    <button class="button primary" type="submit">{t('Save profile','保存资料')}<Icon name="check" size={16}/></button>
+    <div role="alert"></div>
+  </form>
+</dialog>
+<script>
+  import { activeAccount, readValue, writeValue } from '../scripts/activity';
+  import { parseProfile } from '../lib/profile';
+  import { localize, getLocale } from '../lib/locale';
+  const { t } = localize(getLocale(location.pathname));
+  const edit = document.querySelector<HTMLButtonElement>('[data-edit-profile]')!;
+  const dialog = document.querySelector<HTMLDialogElement>('[data-profile-dialog]')!;
+  const name = document.querySelector<HTMLElement>('[data-profile-name]')!;
+  const input = dialog.querySelector<HTMLInputElement>('#profile-name')!;
+  const error = dialog.querySelector('[role=alert]')!;
+  let owner = activeAccount();
+  const profile = () => parseProfile(readValue('profile')) ?? {name:'',avatar:'sun'};
+  function render() {
+    if (owner !== activeAccount()) dialog.close();
+    const {name:label, avatar} = profile();
+    name.textContent = label || t('My Orbit','我的小宇宙');
+    for (const item of edit.querySelectorAll<HTMLElement>('[data-portrait]')) item.hidden = item.dataset.portrait !== avatar;
+  }
+  edit.disabled = false;
+  edit.addEventListener('click', () => {
+    owner = activeAccount();
+    const current = profile();
+    input.value = current.name;
+    dialog.querySelector<HTMLInputElement>('input[value="'+current.avatar+'"]')!.checked = true;
+    dialog.querySelector('[data-profile-info]')!.textContent = owner
+      ? t('Private to you. Changes sync to your other devices.','资料仅自己可见，修改会同步到其他设备。')
+      : t('Saved in this browser. Create an account to take your profile with you.','资料保存在此浏览器，创建账号后可跨设备同步。');
+    error.textContent = '';
+    dialog.showModal();
+    input.focus();
+  });
+  dialog.querySelector('[data-cancel]')!.addEventListener('click',()=>dialog.close());
+  dialog.querySelector('form')!.addEventListener('submit',event=>{
+    event.preventDefault();
+    if (activeAccount() !== owner) { dialog.close(); return; }
+    const avatar = dialog.querySelector<HTMLInputElement>('input:checked')!.value;
+    const value = JSON.stringify({name:input.value.trim(),avatar});
+    if (!parseProfile(value) || !writeValue('profile',value)) {
+      error.textContent = t('Could not save. Check your name and browser storage.','保存失败，请检查昵称和浏览器存储权限。');
+      return;
+    }
+    dialog.close();
+    window.dispatchEvent(new Event('orbit:activity'));
+  });
+  render();
+  for (const event of ['pageshow','storage','orbit:activity']) window.addEventListener(event,render);
+</script>
+<style>
+  .identity,.who a,nav,.edit-heading { display:flex; align-items:center; }
+  .identity { gap:20px; padding-block:clamp(26px,4vw,54px); }
+  .portrait { position:relative; flex:none; background:none; border:0; padding:0; width:clamp(64px,7vw,92px); }
+  .portrait i { display:grid; place-content:center; position:absolute; bottom:-1px; right:-1px; width:26px; height:26px; border-radius:50%; color:white; background:var(--ink); border:2px solid var(--paper); }
+  .portrait:hover i { background:var(--accent); }
+  .who { min-width:0; margin-right:auto; }
+  .who h1 { font-weight:570; overflow-wrap:anywhere; font-size:clamp(1.8rem,3.5vw,3.3rem); }
+  .who a { gap:6px; min-height:32px; font-size:.85rem; color:var(--muted); }
+  .who a:hover { color:var(--accent); }
+  nav { flex:none; }
+  nav a { display:grid; gap:5px; padding-inline:clamp(14px,2vw,31px); color:var(--muted); font-size:.84rem; border-left:1px solid var(--line); }
+  nav a:last-child { padding-right:0; }
+  nav b { font:550 2.1rem/1 var(--sans); color:var(--ink); letter-spacing:-.055em; }
+  nav a:hover b { color:var(--accent); }
+  dialog { width:min(420px,94vw); padding:clamp(18px,4vw,32px); border:1px solid var(--line); color:var(--ink); background:var(--paper); }
+  dialog::backdrop { background:#13142777; backdrop-filter:blur(5px); }
+  .edit-heading { justify-content:space-between; margin-bottom:20px; }
+  .edit-heading h2 { font-weight:570; letter-spacing:-.035em; }
+  label,legend { font-size:.9rem; font-weight:550; padding:0; }
+  #profile-name { padding:11px 12px; width:100%; margin:7px 0 18px; border:1px solid var(--line-strong); background:white; color:inherit; }
+  fieldset { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; padding:0; margin:0; border:none; min-width:0; }
+  fieldset label { position:relative; cursor:pointer; min-width:0; }
+  fieldset span { display:block; border-radius:50%; margin:12px 3px 4px; }
+  input:checked+span { outline:2px solid var(--ink); outline-offset:3px; }
+  input:focus-visible+span { outline:3px solid var(--blue); outline-offset:3px; }
+  dialog p,[role=alert] { font-size:.86rem; line-height:1.5; color:var(--muted); }
+  [role=alert] { color:var(--accent); }
+  dialog .primary { width:100%; }
+  @media(max-width:800px) {
+    .identity { display:grid; grid-template-columns:auto minmax(0,1fr); gap:14px; padding-bottom:18px; }
+    nav { grid-column:1/-1; display:grid; grid-template-columns:repeat(3,1fr); border-top:1px solid var(--line); padding-top:14px; }
+    nav a { padding:0 5px; text-align:center; font-size:.77rem; }
+    nav b { font-size:1.55rem; } nav a:first-child { border:0; }
+  }
+</style>

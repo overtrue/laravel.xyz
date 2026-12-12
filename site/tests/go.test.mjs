@@ -39,6 +39,9 @@ test('a Go learner can explore a response, resume, save a lesson and clear their
     await page.getByRole('link', {name:'Start the first lesson'}).click();
     await page.locator('[data-save="/go/learn/go-create-app/"]').click();
     await page.locator('[data-complete]').click();
+    await open('/zh/go/');
+    await page.locator('[data-series-progress]:visible').waitFor();
+    assert.equal(await page.locator('[data-series-start]').getAttribute('href'),'/zh/go/learn/go-first-boot/');
     await open('/zh/orbit/');
     assert.equal(await page.locator('[data-resume-link]').getAttribute('href'), '/zh/go/learn/go-first-boot/');
     await page.locator('[data-saved-link][href="/zh/go/learn/go-create-app/"]').waitFor();

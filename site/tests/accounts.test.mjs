@@ -24,6 +24,13 @@ test('passkeys, guest import, two-device sync, recovery and sponsorship', {timeo
     devices.push(result);
     return result;
   }
+  async function editProfile(page,name,avatar) {
+    await page.locator('[data-edit-profile]').click();
+    await page.locator('#profile-name').fill(name);
+    await page.locator('[data-profile-dialog] fieldset label').nth(avatar).click();
+    await page.locator('[data-profile-dialog] [type=submit]').click();
+    assert.equal(await page.locator('[data-profile-name]').innerText(),name);
+  }
   const profile = page => page.evaluate(async () => (await (await fetch('/api/account')).json()).account);
   async function waitForCloud(page,predicate) {
     const limit = Date.now() + 15000;
@@ -68,6 +75,7 @@ test('passkeys, guest import, two-device sync, recovery and sponsorship', {timeo
     await a.open('/challenges/php-composer/'); await finishRound(p,foundation.half);
     assert.equal(guestAPI.length,0,'guest learning pages stay static');
     await a.open('/orbit/#account');
+    await editProfile(p,'星河',2);
     const created = await pressAuth(p,'register',()=>p.locator('[data-auth=register]').click());
     ownId = created.account.id;
     const backup = await p.locator('#issued-code').inputValue();
@@ -90,6 +98,10 @@ test('passkeys, guest import, two-device sync, recovery and sponsorship', {timeo
     await b.open('/orbit/#account');
     await pressAuth(q,'login',()=>q.locator('[data-auth=login]').click());
     assert.equal((await profile(q)).id,ownId);
+    await q.locator('[data-member] [data-header-avatar=planet]:visible').waitFor();
+    assert.equal(await q.locator('[data-profile-name]').innerText(),'星河');
+    await editProfile(q,'Nova',1);
+    await waitForCloud(q,values=>JSON.parse(values.profile).name === 'Nova');
     const syncedGo = (await profile(q)).values;
     assert.ok(syncedGo['task:go-create-app'] && syncedGo['saved:/go/learn/go-create-app/']);
     assert.equal(syncedGo['quiz:go-start'],'v1:1201','second device received the Go round');
@@ -129,7 +141,9 @@ test('passkeys, guest import, two-device sync, recovery and sponsorship', {timeo
     await a.context.setOffline(false);
     await waitForCloud(q,values=>Boolean(values['saved:/tools/env-check/']));
 
-    await a.open('/orbit/#account');await p.locator('[data-sign-out]').click();
+    await a.open('/orbit/#account');
+    await p.locator('[data-profile-name]').filter({hasText:'Nova'}).waitFor();
+    await p.locator('[data-sign-out]').click();
     await p.locator('[data-auth=login]').waitFor();
     assert.equal(await profile(p),null);
     assert.equal(await p.locator('[data-collection] [data-save="/tools/artisan/"]').count(),1,'original guest activity is preserved');
@@ -145,8 +159,12 @@ test('passkeys, guest import, two-device sync, recovery and sponsorship', {timeo
     await z.locator('[data-hide-code]').click();
     assert.equal(await profile(q),null,'recovery invalidates older sessions');
     await z.locator('[data-manage] summary').click();
-    z.once('dialog',d=>d.accept());
-    await z.locator('[data-delete]').click();await z.locator('[data-auth=login]').waitFor();
+    await z.locator('[data-delete]').click();
+    await z.locator('[data-cancel-delete]').click();
+    assert.equal((await profile(z)).id,ownId);
+    await z.locator('[data-delete]').click();
+    await z.locator('[data-confirm-delete]').click();
+    await z.locator('[data-auth=login]').waitFor();
     assert.equal(await profile(z),null);
     assert.ok(await z.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1),'account panel fits mobile');
   } finally {

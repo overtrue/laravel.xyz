@@ -175,3 +175,43 @@ test('the request diagram can be explored and replayed across screen sizes', {ti
     await plain.waitForURL(origin+'/zh/docs/');
   } finally { await browser.close(); }
 });
+
+test('find a lesson, edit its Blade preview and practice without changing the score', {timeout:120000}, async () => {
+  const browser = await chromium.launch({channel:process.env.ORBIT_CHROME_CHANNEL || 'chrome'});
+  try {
+    const page = await browser.newPage({viewport:{width:360,height:760},reducedMotion:'reduce'});
+    await page.goto(origin+'/zh/',{waitUntil:'domcontentloaded'});
+    await page.locator('[data-search-open]').click();
+    await page.getByRole('button',{name:'课程',exact:true}).click();
+    await page.locator('[data-more-results]').click();
+    assert.equal(await page.locator('#search-results a').count(),20);
+    await page.locator('#search-query').fill('Blade');
+    await page.locator('#search-results a[href="/zh/learn/blade-attributes/"]').click();
+    const studio = page.locator('[data-studio]');
+    await studio.locator('[name=body]').fill('<strong>文字</strong>');
+    assert.equal(await studio.locator('[data-body]').innerText(),'<strong>文字</strong>');
+    await studio.locator('[name=tone]').selectOption('success');
+    await studio.locator('[name=compact]').uncheck();
+    assert.equal(await studio.locator('[data-classes]').innerText(),'class="notice"');
+    await studio.locator('[type=reset]').click();
+    await studio.locator('[data-classes]').filter({hasText:'class="notice warning compact"'}).waitFor();
+    assert.equal(await studio.locator('[data-body]').innerText(),'已添加任务。');
+    for (const path of [null,'/go/learn/go-create-app/','/rust/learn/rust-greeting/']) {
+      if (path) await page.goto(origin+path,{waitUntil:'domcontentloaded'});
+      const review = page.locator('[data-lesson-review]');
+      await review.locator('summary').first().click();
+      const drills = review.locator('[data-drill]');
+      await drills.first().waitFor();
+      for (const drill of await drills.all()) {
+        const correct = await drill.getAttribute('data-correct');
+        await drill.locator('[data-pick]:not([data-pick="'+correct+'"])').first().click();
+        assert.ok(await drill.locator('.why').isHidden());
+        await drill.locator('[data-pick="'+correct+'"]').click();
+        assert.ok(await drill.locator('.why').isVisible());
+      }
+      await review.locator('.reset').click();
+      assert.equal(await review.locator('[data-solved]').count(),0);
+      assert.equal(await page.evaluate(()=>Object.keys(localStorage).some(k=>k.includes('quiz:'))),false);
+    }
+  } finally { await browser.close(); }
+});

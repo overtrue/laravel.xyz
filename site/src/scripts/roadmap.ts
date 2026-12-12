@@ -105,6 +105,10 @@ function render() {
   progress.max = routeTasks.length;
   progress.value = done;
   query('[data-progress-label]').textContent = done + ' / ' + routeTasks.length;
+  const minutes = remaining.reduce((sum,lesson)=>sum + Number(lesson.dataset.minutes),0);
+  const time = query('[data-time-left]');
+  time.hidden = !minutes;
+  time.textContent = t(minutes+' min left','还需约 '+minutes+' 分钟');
   const link = query<HTMLAnchorElement>('[data-next-task]');
   const selectedTasks = tasks.get(selected)!;
   const nextHere = selectedTasks.find(task => !isDone(task.dataset.task!));

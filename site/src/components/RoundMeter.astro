@@ -10,7 +10,7 @@ const { t } = localize(getLocale(Astro.url.pathname));
   <div class="meter-heading"><Icon name="flag" size={17}/>{t('Round score','本轮得分')}</div>
   <p class="meter-number"><b data-round-score>0</b><span>/ 100</span></p>
   <svg class="meter-art" viewBox="0 0 268 91" aria-hidden="true" focusable="false">
-    <path d="M1 9h266v29a8 8 0 0 0 0 16v29H1V54a8 8 0 0 0 0-16z" fill="#e6d39a"/>
+    <path d="M1 9h266v29a8 8 0 0 0 0 16v29H1V54a8 8 0 0 0 0-16z" fill="#ffcf94"/>
     {Array.from({length:questionCount},(_,i) => <g data-signal={i} data-state={i===0 ? 'active' : 'waiting'} transform={'translate('+(36+65*i)+' 46)'}>
       {i>0 && <path d="M-32-33v65" stroke="#aa945f" stroke-dasharray="2 4"/>}
       <circle class="punch-hole" r="18"/><circle class="punch-ring" r="22"/>

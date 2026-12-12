@@ -1,4 +1,5 @@
 ---
+import SeriesProgress from '../../components/SeriesProgress.astro';
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import { rustLevels, rustStops, rustCoursePath, rustDocs } from '../../data/rust';
@@ -25,8 +26,9 @@ const first = courses[0]?.lessons[0];
         'Build Field Notes, a small notebook app, with Laravel Rust. These free courses take you from your first build to a beta deployment. APIs may change before 1.0.',
         '用 Laravel Rust 做一个笔记本应用 Field Notes。这套免费课程从第一次编译讲到测试版部署。1.0 之前接口仍可能变化。',
       )}</p>
+      <SeriesProgress series="rust" {courses}/>
       <div class="rust-actions">
-        {first && <a class="button primary" href={href(`/rust/learn/${first.id}/`)}>{t('Start with the beta brief', '从测试版导读开始')} <Icon name="right" size={16}/></a>}
+        {first && <a class="button primary" data-series-start href={href(`/rust/learn/${first.id}/`)}><span>{t('Start with the beta brief', '从测试版导读开始')}</span> <Icon name="right" size={16}/></a>}
         <a class="text-link" href={href('/rust/challenges/')}><Icon name="flag" size={16}/>{t('Course challenges', '课程闯关')}</a>
       </div>
       <p class="rust-credit">{t(

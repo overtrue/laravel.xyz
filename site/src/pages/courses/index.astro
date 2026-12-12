@@ -52,7 +52,7 @@ const initialTasks = initial.flatMap(id => courses.find(c => c.id === id)!.lesso
       </aside>
       <section class="map-stage" aria-labelledby="route-name">
         <div class="route-landscape" aria-hidden="true">{(Object.keys(tracks) as Track[]).map(id => <div data-scenery={id} hidden={id !== 'web'}><RouteTerrain track={id}/></div>)}</div>
-          <div class="route-title"><div class="map-topline"><div><Icon name="route" size={17}/><span>{t('Route map', '路线图')}</span></div><span data-station-count>{t(initial.length+' stops', initial.length+' 站')}</span></div>
+          <div class="route-title"><div class="map-topline"><div><Icon name="route" size={17}/><span>{t('Route map', '路线图')}</span></div><span data-time-left hidden></span><span data-station-count>{t(initial.length+' stops', initial.length+' 站')}</span></div>
             <h2 id="route-name">{tracks.web[locale]}</h2>
             <p data-route-goal>{learningStart('web','beginner')!.goal[locale]}</p></div>
         <div class="station-map" id="route-map">
@@ -78,7 +78,7 @@ const initialTasks = initial.flatMap(id => courses.find(c => c.id === id)!.lesso
         {courses.map(course => <section data-panel={course.id} hidden={course !== first} aria-labelledby={'stop-' + course.id}>
           <div class="mission-head"><div><div class="eyeline"><Icon name={stops[course.id].icon} size={15}/><span data-stop-index>{t('Stop 01', '第 01 站')}</span></div><h2 id={'stop-' + course.id}>{course.title}</h2></div><a class="text-link" href={href(coursePath(course.id))}>{t('Course outline', '课程大纲')} <Icon name="right" size={16}/></a></div>
           <ol class="mission-list">
-            {course.lessons.map(({id, data}) => <li hidden={!belongsToRoute('web','beginner',id)}><a href={href('/learn/' + id + '/')} data-task={id}><span class="task-state"><span>{String(data.order).padStart(2, '0')}</span><Icon name="check" size={15}/></span><strong>{data.title}</strong><small><Icon name="clock" size={14}/>{data.minutes}{t(' min', ' 分钟')}</small><Icon name="right" size={16}/></a></li>)}
+            {course.lessons.map(({id, data}) => <li hidden={!belongsToRoute('web','beginner',id)}><a href={href('/learn/' + id + '/')} data-task={id} data-minutes={data.minutes}><span class="task-state"><span>{String(data.order).padStart(2, '0')}</span><Icon name="check" size={15}/></span><strong>{data.title}</strong><small><Icon name="clock" size={14}/>{data.minutes}{t(' min', ' 分钟')}</small><Icon name="right" size={16}/></a></li>)}
           </ol>
           <CourseChallengeLink id={course.id} optional/>
         </section>)}

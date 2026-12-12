@@ -3,6 +3,8 @@ import '@fontsource-variable/instrument-sans';
 import instrumentLatin from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import '../styles/base.css';
+import { avatars } from '../lib/profile';
+import OrbitAvatar from '../components/OrbitAvatar.astro';
 import Brand from '../components/Brand.astro';
 import Icon from '../components/Icon.astro';
 import Search from '../components/Search.astro';
@@ -101,7 +103,10 @@ const currentMore = mobileMore.find(item => englishPath.startsWith(item.path));
           <a class="language-link" data-preserve-fragment={noIndex ? undefined : sharedAnchors ? 'all' : 'lab'} href={noIndex ? t('/zh/', '/') : t(chinesePath, englishPath)} hreflang={t('zh-CN', 'en')} lang={t('zh-CN', 'en')}>
             <Icon name="language" size={16} />{t('中文', 'English')}
           </a>
-          <a class="orbit-link" href={href('/orbit/')} aria-current={englishPath === '/orbit/' ? 'page' : undefined} aria-label={t('My Orbit','我的小宇宙')} title={t('My Orbit','我的小宇宙')}><Icon name="orbit" size={16}/><span>{t('My Orbit','我的小宇宙')}</span><span class="orbit-short" aria-hidden="true">{t('My Orbit','我的')}</span></a>
+          <a class="orbit-link" href={href('/orbit/')} aria-current={englishPath === '/orbit/' ? 'page' : undefined} aria-label={t('My Orbit','我的小宇宙')} title={t('My Orbit','我的小宇宙')}>
+            <Icon name="orbit" size={16}/>
+            {avatars.map(avatar=><i data-header-avatar={avatar} hidden><OrbitAvatar {avatar}/></i>)}
+            <span>{t('My Orbit','我的小宇宙')}</span><span class="orbit-short" aria-hidden="true">{t('My Orbit','我的')}</span></a>
         </div>
       </div>
     </header>
@@ -159,6 +164,21 @@ const currentMore = mobileMore.find(item => englishPath.startsWith(item.path));
   import '../scripts/clipboard';
   import '../scripts/bookmarks';
   import '../scripts/account-sync';
+  import { activeAccount, readValue } from '../scripts/activity';
+  import { parseProfile } from '../lib/profile';
+
+  const orbit = document.querySelector<HTMLElement>('.orbit-link')!;
+  function showAvatar() {
+    const account = activeAccount();
+    const avatar = parseProfile(readValue('profile'))?.avatar ?? (account ? 'sun' : null);
+    orbit.toggleAttribute('data-member', Boolean(account));
+    for (const icon of orbit.querySelectorAll<HTMLElement>('[data-header-avatar]')) {
+      icon.hidden = icon.dataset.headerAvatar !== avatar;
+    }
+  }
+  showAvatar();
+  for (const event of ['pageshow','storage','orbit:activity']) window.addEventListener(event,showAvatar);
+
 
   const more = document.querySelector<HTMLDetailsElement>('.nav-more')!;
   function closeOutside(event:Event) {

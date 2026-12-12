@@ -74,11 +74,11 @@ const rounds = series === 'php' ? '/challenges/' : `/${series}/challenges/`;
   .score-track a:hover i,.score-track a:focus-visible i { outline:1px solid #fff; outline-offset:2px; }
   .record-cta { width:fit-content; min-height:36px; font-size:.88rem; font-weight:600; color:var(--night-ink); }
   .record-cta:hover { text-decoration:underline; } .record-cta:focus-visible,.score-track a:focus-visible { outline-color:white; }
-  .scorecard { --card-paper:#f7df9b; --card-ink:#2e3024; position:relative; isolation:isolate; overflow:hidden; display:grid; grid-template-columns:minmax(0,1fr) auto; align-content:center; border:0; background:#34493e; padding:clamp(17px,3vw,43px); color:var(--card-ink); }
+  .scorecard { --card-paper:#ffe1b9; --card-ink:var(--ink); position:relative; isolation:isolate; overflow:hidden; display:grid; grid-template-columns:minmax(0,1fr) auto; align-content:center; border:0; background:var(--night); padding:clamp(17px,3vw,43px); color:var(--card-ink); }
   .record-field { position:absolute; inset:0; width:100%; height:100%; z-index:-1; }
   .scorecard .record-main,.scorecard .record-stub { background:var(--card-paper); }
   .scorecard .record-main { padding:clamp(14px,2vw,26px); mask-image:radial-gradient(circle at 0 50%,transparent 6px,#000 6.8px); }
-  .scorecard .record-stub { display:flex; flex-direction:column; justify-content:center; align-items:center; padding:13px clamp(10px,1.5vw,22px); background:#ecd092; border-left:1px dashed #a68f58; mask-image:radial-gradient(circle at 100% 50%,transparent 6px,#000 6.8px); }
+  .scorecard .record-stub { display:flex; flex-direction:column; justify-content:center; align-items:center; padding:13px clamp(10px,1.5vw,22px); background:#ffce94; border-left:1px dashed #a68f58; mask-image:radial-gradient(circle at 100% 50%,transparent 6px,#000 6.8px); }
   .scorecard .record-head { color:#514f37; font-size:.83rem; }
   .scorecard .record-head strong { font-weight:520; }
   .scorecard .record-values { margin:15px 0; gap:5px 21px; }
@@ -89,6 +89,7 @@ const rounds = series === 'php' ? '/challenges/' : `/${series}/challenges/`;
   .scorecard .record-cta :global(svg) { flex:none; }
   .stub-label { margin-bottom:5px; font:.68rem/1.3 var(--mono); color:#675b3d; }
   .scorecard .score-track { display:grid; grid-template-columns:repeat(3, 1fr); gap:0; margin:0; }
+  .scorecard .score-track:has(li:nth-child(10)) { grid-template-columns:repeat(2, 1fr); }
   .scorecard .score-track a { width:clamp(33px,3vw,44px); height:clamp(33px,3vw,44px); place-items:center; }
   .scorecard .score-track i { display:grid; place-items:center; width:72%; height:auto; aspect-ratio:1; border-radius:50%; border:1px dashed #927a48; color:#645433; background:transparent; font:normal .68rem/1 var(--mono); }
   .scorecard .score-track [data-result=tried] i { border-style:solid; background:#e4be77; }

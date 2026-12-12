@@ -4,10 +4,14 @@ import { getLocale, localize } from '../lib/locale';
 const { t } = localize(getLocale(Astro.url.pathname));
 ---
 <section class="account-panel" id="account" aria-labelledby="account-title" data-account-panel>
-  <div class="account-symbol"><Icon name="key" size={22}/></div>
+  <div class="sync-label" data-sync-label><Icon name="cloud" size={16}/><span></span></div>
   <div class="account-content">
-    <h2 id="account-title">{t('Pick up on another device','换台设备，接着学')}</h2>
-    <p data-account-description>{t('Create a free account with a passkey to sync your saved items and learning progress. Your current progress comes with you.','用通行密钥免费创建账号，就能同步收藏和学习进度。创建时会带上这台设备已有的记录。')}</p>
+    <h2 id="account-title">{t('Take your progress with you','换台设备，接着学')}</h2>
+    <p data-account-description>{t('Create a free account using your device’s passkey. Your lessons, scores and bookmarks will sync across devices.','用设备的通行密钥免费注册，本机的课时、战绩和收藏会随账号同步。')}</p>
+    <details class="passkey-help" data-passkey-help>
+      <summary>{t('How does sign-in work?','怎么用通行密钥登录？')}</summary>
+      <p>{t('Confirm with your fingerprint, face or device PIN. Save the recovery code after registration. On another device, use the same passkey or scan the QR code if your browser offers one.', '通过指纹、面容或设备锁屏密码确认。注册后请保存恢复码。换设备时使用同一通行密钥，或按浏览器提示扫码登录。')}</p>
+    </details>
     <div class="account-guest" data-guest-controls hidden>
       <div class="account-actions"><button class="button" data-auth="register">{t('Create account','创建账号')}</button><button class="account-link" data-auth="login">{t('Sign in with a passkey','用通行密钥登录')}</button></div>
       <details data-recover><summary>{t('Lost your passkey?','通行密钥丢了？')}</summary>
@@ -19,8 +23,16 @@ const { t } = localize(getLocale(Astro.url.pathname));
     </div>
     <div data-member-controls hidden>
       <div class="account-actions"><button type="button" class="button" data-sync-now>{t('Sync now','立即同步')}</button><button class="account-link" type="button" data-sign-out>{t('Sign out','退出登录')}</button></div>
-      <details data-manage><summary>{t('Manage account','管理账号')}</summary><div class="manage-actions"><button class="account-link" data-import>{t('Import guest progress from this browser','导入这台设备的游客进度')}</button><button class="account-link remove" data-delete>{t('Delete cloud account','删除云端账号')}</button></div></details>
+      <details data-manage><summary>{t('Manage account','管理账号')}</summary><div class="manage-actions"><button class="account-link" data-import>{t('Import guest progress from this browser','导入这台设备的游客进度')}</button><button class="account-link remove" data-delete aria-haspopup="dialog">{t('Delete cloud account','删除云端账号')}</button></div></details>
     </div>
+    <dialog data-delete-dialog aria-labelledby="delete-title" aria-describedby="delete-impact">
+      <h2 id="delete-title">{t('Delete cloud account?', '删除云端账号？')}</h2>
+      <p id="delete-impact">{t('You’ll permanently lose synced lessons, scores, bookmarks and your profile. This passkey and recovery code will stop working. Guest progress on this device will stay.', '云端课时、战绩、收藏和个人资料会永久删除，原通行密钥和恢复码将失效。此设备的游客记录会保留。')}</p>
+      <div class="account-actions">
+        <button class="button" type="button" data-cancel-delete autofocus>{t('Keep account','保留账号')}</button>
+        <button class="account-link remove" type="button" data-confirm-delete>{t('Delete permanently','永久删除')}</button>
+      </div>
+    </dialog>
     <div class="issued" data-issued hidden>
       <label for="issued-code">{t('Keep your recovery code','保存好恢复码')}</label>
       <p>{t('Store this code in your password manager. It is shown once and can replace a lost passkey.','请将它存入密码管理器。恢复码只显示这一次，丢失通行密钥时可以用它找回账号。')}</p>
@@ -47,16 +59,27 @@ const { t } = localize(getLocale(Astro.url.pathname));
   const recovery = find<HTMLInputElement>('#orbit-recovery');
   let shownFor = '', busy = false;
   const supported = browserSupportsWebAuthn() && canStore();
+  const remove = find<HTMLDialogElement>('[data-delete-dialog]');
+  let deleting:string|null = null;
   function hideCode() { issued.hidden = true; code.value = ''; shownFor = ''; }
   function paint() {
     const id = activeAccount();
     if (shownFor && id !== shownFor) hideCode();
+    if (remove.open && deleting !== id) remove.close();
     find('[data-guest-controls]').hidden = Boolean(id) || !supported;
     find('[data-member-controls]').hidden = !id;
+    const state = syncState();
+    find('[data-passkey-help]').hidden = Boolean(id);
+    const syncLabel = find('[data-sync-label]');
+    syncLabel.dataset.state = id ? state : 'local';
+    syncLabel.querySelector('span')!.textContent = id
+      ? (state === 'syncing' ? t('Syncing…','正在同步…') : state === 'synced' ? t('Synced','已同步') : t('Saved locally','保存在本机'))
+      : t('Guest · This browser only','游客 · 仅保存在本机');
+    panel.setAttribute('aria-busy',String(busy));
     title.textContent = id ? t('Your account','我的账号') : guestTitle;
-    description.textContent = id ? 'Orbit ' + id.slice(0,8) + ' · ' + ({
+    description.textContent = id ? ({
       syncing:t('Syncing…','正在同步…'), offline:t('Changes pending on this device','更改已暂存在这台设备'),
-      synced:t('Synced with your account','已与账号同步'), local:t('Saved on this device','记录在本机'), expired:t('Sign in again','请重新登录'),
+      synced:t('Your progress is up to date. Use the same passkey to continue on another device.','进度已同步。换设备后，使用同一通行密钥即可继续学习。'), local:t('Saved on this device','记录在本机'), expired:t('Sign in again','请重新登录'),
     }[syncState()]) : guestText;
     const hint = document.querySelector<HTMLElement>('[data-device-hint]');
     if (hint) hint.textContent = id ? t('Account & sync','账号与同步') : t('Local progress · Sign in','本机进度 · 登录同步');
@@ -75,9 +98,9 @@ const { t } = localize(getLocale(Astro.url.pathname));
   }
   async function run(action:()=>Promise<void>) {
     if (busy) return;
-    busy = true; message.textContent = ''; paint();
+    busy = true; panel.setAttribute('aria-busy','true'); message.textContent = t('Working…','正在处理…'); paint();
     try { await action(); } catch (error) { message.textContent = friendly(error); }
-    finally { busy = false; paint(); }
+    finally { if (message.textContent === t('Working…','正在处理…')) message.textContent = ''; busy = false; panel.removeAttribute('aria-busy'); paint(); }
   }
   type Result = {account:Account;recoveryCode?:string};
   async function sign(mode:'login'|'register'|'recover') {
@@ -98,6 +121,7 @@ const { t } = localize(getLocale(Astro.url.pathname));
     if (result.recoveryCode) {
       shownFor = result.account.id; code.value = result.recoveryCode; issued.hidden = false;
     }
+    if (result.recoveryCode) { code.focus(); code.select(); }
     if (pending(result.account.id).size) await synchronize();
     message.textContent = t('Signed in. Your progress is ready.','已登录，可以继续学习。');
   }
@@ -125,8 +149,15 @@ const { t } = localize(getLocale(Astro.url.pathname));
     find<HTMLDetailsElement>('[data-manage]').open = false;
     message.textContent = t('Signed out. Your guest progress is available.','已退出，当前显示游客进度。');
   }));
-  find('[data-delete]').addEventListener('click',() => run(async () => {
-    const id = activeAccount(); if (!id || !confirm(t('Permanently delete this account, its passkey and all cloud progress?','永久删除这个账号、通行密钥的登录权限和所有云端进度？'))) return;
+  find('[data-delete]').addEventListener('click',()=>{
+    deleting = activeAccount();
+    if (deleting) remove.showModal();
+  });
+  find('[data-cancel-delete]').addEventListener('click',()=>remove.close());
+  find('[data-confirm-delete]').addEventListener('click',() => run(async () => {
+    const id = deleting;
+    remove.close();
+    if (!id || activeAccount() !== id) return;
     await api('account','DELETE',{account:id}); disconnect(id); hideCode();
     find<HTMLDetailsElement>('[data-manage]').open = false;
     message.textContent = t('Cloud account deleted.','云端账号已删除。');
@@ -146,21 +177,35 @@ const { t } = localize(getLocale(Astro.url.pathname));
   else message.textContent = t('Use a browser with passkeys and site storage to sync. You can keep learning as a guest.','请在支持通行密钥、允许网站存储的浏览器中同步。也可以继续以游客身份学习。');
 </script>
 <style>
-.account-panel { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:start; gap:clamp(12px,2.1vw,26px); margin-top:26px; padding:clamp(18px,2.3vw,28px); background:#eef1eb; border-left:3px solid #709079; scroll-margin:18px; }
-.account-symbol { width:38px; height:38px; display:grid; place-items:center; color:#365b46; border:1px solid #b8c5b6; }
-.account-panel h2 { font:560 clamp(1.2rem,2.1vw,1.7rem)/1.2 var(--display); letter-spacing:-.03em; }
-.account-panel p { margin:5px 0; max-width:66ch; color:#506153; font-size:.89rem; line-height:1.55; }
+.account-panel { display:grid; align-content:center; min-width:0; padding:clamp(20px,2.8vw,40px); background:var(--surface); scroll-margin:18px; }
+.account-content { min-width:0; }
+.sync-label { display:flex; gap:8px; align-items:center; color:var(--muted); font:.77rem/1.4 var(--mono); margin-bottom:13px; }
+.sync-label[data-state=synced] { color:#24704c; }
+.sync-label[data-state=offline] { color:var(--accent); }
+.account-panel h2 { font:570 clamp(1.4rem,2.1vw,2rem)/1.16 var(--display); letter-spacing:-.035em; }
+.account-panel p { margin:8px 0; max-width:48ch; color:var(--muted); font-size:.94rem; line-height:1.55; }
 .account-actions,.manage-actions,.issued>div { display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; }
 .account-actions { margin:12px 0 6px; }
-.account-actions .button { color:#fff; background:#355744; border-color:#355744; }
-.account-panel .button { min-height:38px; padding:7px 12px; font-size:.85rem; }
-.account-link,.account-panel summary { color:#385b46; font-size:.84rem; font-weight:580; cursor:pointer; }
+.account-actions .button { color:#fff; background:var(--ink); border-color:var(--ink); }
+.account-panel .button { min-height:43px; padding:9px 15px; font-size:.85rem; }
+.account-link,.account-panel summary { color:var(--accent); font-size:.84rem; font-weight:580; cursor:pointer; }
 .account-link { border:0; background:transparent; padding:4px 0; min-height:34px; text-align:left; }
 .account-link:hover { text-decoration:underline; } .account-panel summary { width:fit-content; padding:6px 0; }
 .account-panel form,.issued { margin-top:7px; } .account-panel label { display:block; font-size:.88rem; font-weight:600; }
 .account-panel input { min-width:0; max-width:100%; padding:8px; border:1px solid #98a697; border-radius:3px; background:#fff; color:var(--ink); font:.8rem/1.6 var(--mono); }
-.account-panel form input { width:min(24em,100%); margin:4px 5px 4px 0; } .issued { padding:14px; background:#fcf8e9; border:1px solid #c9bd96; }
+.account-panel form input { width:min(24em,100%); margin:4px 5px 4px 0; } .issued { padding:14px; background:#fff7e7; border:1px solid #c9bd96; }
 .issued input { width:38ch; } .issued p { color:#645a3c; }
 .account-panel .remove { color:#9a3029; } .account-status:empty { display:none; }
-@media(max-width:450px) { .account-panel { grid-template-columns:1fr; gap:9px; } .account-symbol { width:32px; height:32px; } }
+.account-actions .button:hover { background:var(--accent); border-color:var(--accent); }
+.account-panel .passkey-help summary { color:var(--muted); font-weight:500; }
+.account-panel .account-status { color:var(--ink); font-size:.85rem; padding:9px 12px; background:var(--wash); border-left:2px solid var(--accent); }
+.account-panel[aria-busy] { cursor:progress; }
+.account-panel dialog { width:min(420px,calc(100% - 32px)); padding:clamp(20px,4vw,32px); border:1px solid var(--line); color:var(--ink); background:var(--paper); margin:auto; }
+.account-panel dialog::backdrop { background:#18182985; backdrop-filter:blur(4px); }
+.account-panel dialog h2 { font-size:1.5rem; }
+.account-panel dialog .account-actions { margin:20px 0 0; }
+.manage-actions { border-top:1px solid var(--line); margin-top:8px; padding-top:8px; }
+.account-panel .remove { text-decoration:underline; text-underline-offset:3px; }
+.account-panel .issued { overflow-wrap:anywhere; }
+@media(max-width:450px) { .account-actions { gap:4px 12px; } .account-actions .button { padding-inline:11px; } }
 </style>

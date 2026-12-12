@@ -236,3 +236,10 @@ code { font-family: var(--mono); }
 @media (max-width:319px) { .header-inner > .brand span { display:none; } }
 .footer-sponsor { display:inline-flex; align-items:center; gap:5px; }
 .footer-sponsor svg { color:var(--accent); }
+
+.article-layout .article-toc nav a[aria-current] { color:var(--accent); font-weight:560; }
+@media(min-width:801px) {
+  .article-toc nav a { position:relative; }
+  .article-layout .article-toc nav a[aria-current]::before { content:""; position:absolute; left:-19px; inset-block:3px; width:2px; background:var(--signal); }
+  .article-layout .article-toc nav { max-height:calc(100svh - var(--sticky-offset) - 60px); overflow:auto; margin-left:-19px; padding:4px 4px 4px 19px; }
+}

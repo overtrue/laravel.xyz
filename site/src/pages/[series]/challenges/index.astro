@@ -1,6 +1,8 @@
 ---
+import LearningNav from '../../../components/LearningNav.astro';
 import Base from '../../../layouts/Base.astro';
 import Icon from '../../../components/Icon.astro';
+import RoundFilters from '../../../components/RoundFilters.astro';
 import QuizRecord from '../../../components/QuizRecord.astro';
 import '../../../styles/challenges.css';
 import { getSeriesCourses, projects, seriesNames, seriesTitles, seriesStops, type Series } from '../../../lib/series';
@@ -24,12 +26,13 @@ const description = t(
 );
 ---
 <Base {title} {description}>
+  <LearningNav/>
   <div class="shell arena">
-    <nav class="breadcrumbs" aria-label={t('Breadcrumb', '面包屑')}><a href={href(base)}>{seriesTitles[series]}</a><Icon name="chevron" size={15}/><span>{title}</span></nav>
     <header class="arena-intro">
       <div><h1>{title}</h1><p>{t(`Each ${project} round has ${questionCount} questions. Get ${passCount} right to clear it and keep your best score.`, `${project} 每关 ${questionCount} 题，答对 ${passCount} 题过关。可以随时回来刷新最高分。`)}</p></div>
       <QuizRecord hub {series}/>
     </header>
+    <RoundFilters/>
     <ul class="series-rounds" id="rounds" role="list">
       {courses.map((course, i) => (
         <li><a class="round-row" data-quiz-row={course.id} href={href(`${base}challenges/${course.id}/`)}>

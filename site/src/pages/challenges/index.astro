@@ -1,6 +1,8 @@
 ---
+import LearningNav from '../../components/LearningNav.astro';
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
+import RoundFilters from '../../components/RoundFilters.astro';
 import QuizRecord from '../../components/QuizRecord.astro';
 import '../../styles/challenges.css';
 import { courses, type CourseId } from '../../data/courses';
@@ -19,12 +21,13 @@ const groups = [
 ];
 ---
 <Base {title} {description}>
+  <LearningNav/>
   <div class="shell arena">
-    <nav class="breadcrumbs" aria-label={t('Breadcrumb','面包屑')}><a href={href('/courses/')}>{t('Free courses','免费课程')}</a><Icon name="chevron" size={15}/><span>{title}</span></nav>
     <header class="arena-intro">
       <div><h1>{title}</h1><p>{t('Choose a course. Solve '+questionCount+' scenarios. Get '+passCount+' right to clear the round.','挑一门课，挑战 '+questionCount+' 道实战题。答对 '+passCount+' 道就能过关。')}</p></div>
       <QuizRecord hub/>
     </header>
+    <RoundFilters/>
     <div id="rounds" class="rounds">
       {groups.map(group => {
         const Group = group.lesson ? 'section' : 'details';
@@ -47,7 +50,4 @@ const groups = [
   }
   revealExtra();
   window.addEventListener('hashchange',revealExtra);
-  document.querySelector('[data-recommend]')?.addEventListener('click',event => {
-    if ((event.currentTarget as HTMLAnchorElement).hash === '#more-rounds') extra.open = true;
-  });
 </script>

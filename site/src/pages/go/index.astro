@@ -1,5 +1,6 @@
 ---
 import SeriesProgress from '../../components/SeriesProgress.astro';
+import LearningNav from '../../components/LearningNav.astro';
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import ReadingDesk from '../../components/ReadingDesk.astro';
@@ -19,6 +20,7 @@ const files = [
 ];
 ---
 <Base title="Laravel Go" {description}>
+  <LearningNav/>
   <div class="shell go-series">
     <header class="go-hero">
       <div class="go-copy">

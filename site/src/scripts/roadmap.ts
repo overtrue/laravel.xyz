@@ -28,6 +28,12 @@ let selected: CourseId;
 let currentStops: CourseId[];
 
 function render() {
+  for (const row of catalog) {
+    const lessons = allTasks.get(row.dataset.catalog!)!;
+    const done = lessons.filter(a=>isDone(a.dataset.task!)).length;
+    row.querySelector('[data-lesson-count]')!.textContent = (done ? done+' / ' : '')+lessons.length+t(' lessons',' 课时');
+    row.toggleAttribute('data-complete-course',done === lessons.length);
+  }
   const route = tracks[track];
   root.dataset.track = track;
   scenery.forEach(scene => { scene.hidden = scene.dataset.scenery !== track; });
@@ -45,6 +51,10 @@ function render() {
   const path = track + '/' + skill;
   const changed = path !== lastPath;
   const selectedIndex = currentStops.indexOf(selected);
+  query('.station-controls').hidden = currentStops.length < 2;
+  query<HTMLButtonElement>('[data-prev-stop]').disabled = selectedIndex === 0;
+  query<HTMLButtonElement>('[data-next-stop]').disabled = selectedIndex === currentStops.length - 1;
+  query('[data-station-position]').textContent = (selectedIndex+1)+' / '+currentStops.length;
   const previousIndex = !changed && lastStop ? currentStops.indexOf(lastStop) : -1;
   const moved = previousIndex >= 0 && selectedIndex !== previousIndex;
   if (changed || moved) { drawings.forEach(animation => animation.cancel()); drawings = []; }
@@ -115,13 +125,16 @@ function render() {
   const nextStop = currentStops.slice(selectedIndex + 1).flatMap(id => tasks.get(id)!).find(a => !isDone(a.dataset.task!));
   const next = nextHere ?? nextStop ?? remaining[0];
   const finishedPath = !next ? learningStart(track,skill) : undefined;
-  link.hidden = !next && !finishedPath;
+
   if (next) {
     link.href = next.href;
     link.firstChild!.textContent = done ? t('Continue ', '继续学习 ') : t('Start lesson ', '开始学习 ');
   } else if (finishedPath) {
     link.href = href(finishedPath.next.url);
     link.firstChild!.textContent = finishedPath.next[locale]+' ';
+  } else {
+    link.href = href('/challenges/' + currentStops.at(-1) + '/');
+    link.firstChild!.textContent = t('Take the challenge ', '去闯关 ');
   }
   query('[data-resume-label]').textContent = next ? next.querySelector('strong')!.textContent : t('All '+routeTasks.length+' tasks complete','已完成全部 '+routeTasks.length+' 个任务');
   query('[data-next-label]').textContent = next ? t('Your next lesson','你的下一课') : t('Path complete','路线已完成');
@@ -170,18 +183,46 @@ dots.forEach(dot => dot.addEventListener('click', event => {
   const heading = query<HTMLElement>('[data-panel]:not([hidden]) h2');
   heading.tabIndex = -1;
   heading.focus({preventScroll:true});
-  heading.scrollIntoView({block:'nearest'});
+  revealTasks();
 }));
-function showLevel() {
-  const level = document.getElementById(location.hash.slice(1));
-  if (level instanceof HTMLDetailsElement) level.open = true;
+function revealTasks() {
+  query('[data-panel]:not([hidden]) .mission-list li:not([hidden])').scrollIntoView({block:'nearest',behavior:reducedMotion.matches ? 'instant' : 'smooth'});
 }
+function moveStop(delta:number) {
+  const id = currentStops[currentStops.indexOf(selected)+delta];
+  if (!id) return;
+  choose(track,skill,id);
+  revealTasks();
+}
+query('[data-prev-stop]').addEventListener('click',()=>moveStop(-1));
+query('[data-next-stop]').addEventListener('click',()=>moveStop(1));
+
+const library = document.querySelector<HTMLElement>('#course-library')!;
+const search = library.querySelector<HTMLInputElement>('[data-course-search]')!;
+const catalog = [...library.querySelectorAll<HTMLElement>('[data-catalog]')];
+function filterCatalog() {
+  const term = search.value.trim().toLowerCase();
+  let count = 0;
+  for (const row of catalog) {
+    const list = row.querySelector('ul')!;
+    for (const lesson of list.children) lesson.toggleAttribute('hidden',!lesson.textContent.toLowerCase().includes(term));
+    list.hidden = !term || !list.querySelector('li:not([hidden])');
+    row.hidden = list.hidden && !row.querySelector('strong')!.textContent.toLowerCase().includes(term);
+    if (!row.hidden) count++;
+  }
+  for (const group of library.querySelectorAll<HTMLElement>('.library-level')) group.hidden = !group.querySelector('[data-catalog]:not([hidden])');
+  library.querySelector('[data-found]')!.textContent = count+' / '+catalog.length;
+  library.querySelector<HTMLElement>('[data-no-courses]')!.hidden = count !== 0;
+}
+library.querySelector<HTMLElement>('.library-search')!.hidden = false;
+search.addEventListener('input',filterCatalog);
+library.querySelector('[data-no-courses] button')!.addEventListener('click',()=>{ search.value=''; filterCatalog(); search.focus(); });
+window.addEventListener('pageshow',filterCatalog);
+filterCatalog();
 load(true);
-showLevel();
 query<HTMLFieldSetElement>('[data-route-controls]').disabled = false;
 root.dataset.ready = '';
 reducedMotion.addEventListener('change', () => { if (reducedMotion.matches) drawings.forEach(animation => animation.cancel()); });
 window.addEventListener('pageshow',() => load());
 window.addEventListener('storage', () => load()); window.addEventListener('orbit:activity',() => load());
 window.addEventListener('popstate',() => load());
-window.addEventListener('hashchange',showLevel);

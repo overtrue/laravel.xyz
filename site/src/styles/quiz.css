@@ -5,12 +5,12 @@
 .quiz-heading p,.quiz-rules { margin-top:9px; color:var(--muted); }
 .quiz-heading p { font-size:var(--lead); line-height:1.6; }
 .quiz-board { --quiz-ink:var(--ink); display:grid; grid-template-columns:minmax(178px,.57fr) minmax(0,1.43fr); border:1px solid var(--line-strong); align-items:stretch; }
-.quiz-meter { background:radial-gradient(#fff9df26 .85px,transparent 1px) 0 0 / 15px 15px,var(--night); color:var(--night-ink); display:flex; flex-direction:column; align-items:flex-start; padding:clamp(20px,3vw,42px); }
+.quiz-meter { background:radial-gradient(#fff9df26 .85px,transparent 1px) 0 0 / 15px 15px,var(--meter-field,#253fbb); color:white; display:flex; flex-direction:column; align-items:flex-start; padding:clamp(20px,3vw,42px); }
 .meter-heading,.meter-course,.quiz-rules,.quiz-review a,.result-actions { display:flex; align-items:center; gap:8px; }
-.meter-heading { color:var(--night-muted); font-size:.86rem; font-weight:580; }
+.meter-heading { color:#ffffffdf; font-size:.86rem; font-weight:580; }
 .meter-number { display:flex; align-items:baseline; gap:8px; margin:8px 0 12px; }
 .meter-number b { font:520 clamp(2.9rem,5.2vw,5.1rem)/1 var(--display); letter-spacing:-.06em; font-variant-numeric:tabular-nums; }
-.meter-number span,.meter-best { color:var(--night-muted); font:.8rem/1.5 var(--mono); }
+.meter-number span,.meter-best { color:#ffffffdf; font:.8rem/1.5 var(--mono); }
 .meter-art { display:block; width:min(100%,270px); height:auto; margin:auto 0; }
 .punch-hole { fill:none; stroke:#927f53; stroke-width:1.3; stroke-dasharray:2.5 3; }
 .punch-index { fill:#665b3f; font:14px var(--mono); }
@@ -21,8 +21,8 @@
 [data-state=wrong] .punch-hole { fill:#a22a19; stroke:none; }
 [data-state=correct] .punch-index,[data-state=wrong] .punch-index { display:none; }
 [data-state=correct] .punch-right,[data-state=wrong] .punch-wrong { display:block; stroke:#fff1c9; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
-.meter-best { width:100%; display:flex; flex-wrap:wrap; justify-content:space-between; gap:5px 10px; margin:18px 0 0; padding-top:13px; border-top:1px solid #57594f; }
-.meter-best b { color:#fff4df; font-weight:500; } .meter-course { min-height:38px; color:var(--night-muted); font-size:.81rem; }
+.meter-best { width:100%; display:flex; flex-wrap:wrap; justify-content:space-between; gap:5px 10px; margin:18px 0 0; padding-top:13px; border-top:1px solid #ffffff59; }
+.meter-best b { color:#fff4df; font-weight:500; } .meter-course { min-height:38px; color:#ffffffdf; font-size:.81rem; }
 .meter-course:hover { text-decoration:underline; } .meter-course:focus-visible { outline-color:#fff; }
 .quiz-play,.quiz-paper { min-width:0; background:var(--surface); padding:clamp(20px,3.3vw,48px); }
 .quiz-counter { color:var(--muted); font:var(--caption)/1.5 var(--mono); }
@@ -89,4 +89,20 @@
   .quiz-choices label { transition:background .18s,box-shadow .18s; }
   [data-state=correct] .punch-hole,[data-state=wrong] .punch-hole { animation:stamp-in .32s ease-out both; }
   @keyframes stamp-in { from { transform:scale(1.45); opacity:0; } 70% { transform:scale(.9); } }
+}
+[data-quiz-base="/go/challenges/"] { --meter-field:#425538; }
+[data-quiz-base="/rust/challenges/"] { --meter-field:#302924; }
+.meter-target { margin:12px 0 0; font-size:.82rem; line-height:1.4; }
+@media(max-width:680px) { .meter-target { grid-column:1/-1; margin:6px 0; } }
+@media(min-width:761px) and (pointer:fine) {
+  .quiz-choices { counter-reset:option; }
+  .quiz-choices label { counter-increment:option; position:relative; min-height:60px; }
+  .quiz-choices input { position:absolute; opacity:0; }
+  .quiz-choices label::before { content:counter(option); display:grid; place-items:center; width:27px; height:27px; font:.8rem var(--mono); border:1px solid var(--line-strong); background:var(--paper); }
+  .quiz-choices label:has(:checked)::before { background:var(--ink); color:var(--paper); border-color:transparent; }
+  .quiz-choices [data-choice=correct]::before { border-color:currentColor; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .punch { animation:ink-mark .28s ease-out; transform-box:fill-box; transform-origin:center; }
+  @keyframes ink-mark { from { transform:scale(1.45) rotate(-12deg); opacity:0; } }
 }

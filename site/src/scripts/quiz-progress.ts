@@ -1,7 +1,7 @@
 import { activeAccount, readValue, writeValue } from './activity';
 import { getSavedChoice } from './learning';
 import { itinerary, learningStarts } from '../data/roadmap';
-import { correctCount, passCount } from '../lib/quiz-score';
+import { correctCount, passCount, questionCount } from '../lib/quiz-score';
 import type { CourseId } from '../data/courses';
 
 export type Stop = {id:string; key:string; title:string};
@@ -33,4 +33,20 @@ export function nextStop(stops:Stop[], after?:string) {
     if (!stop || id === after) continue;
     if ((bestScore(id, stop.key) ?? -1) < passCount) return stop;
   }
+}
+
+export type Draft = { index:number; answers:number[] };
+export const draftKey = (id:string) => 'orbit-quiz:' + (activeAccount() ?? 'guest') + ':v1:' + id;
+export function restore(key:string):Draft | undefined {
+  try {
+    const value = JSON.parse(sessionStorage.getItem(key) ?? 'null');
+    if (value && Number.isInteger(value.index) && value.index >= 0 && value.index <= questionCount &&
+        Array.isArray(value.answers) && value.answers.length <= questionCount &&
+        [value.index,value.index+1].includes(value.answers.length) &&
+        value.answers.every((a:unknown) => a === 0 || a === 1 || a === 2)) return value;
+  } catch { /* An unavailable tab store still permits a round. */ }
+}
+export function pendingQuestion(id:string) {
+  const draft = restore(draftKey(id));
+  return draft && draft.answers.length && draft.index < questionCount ? draft.index+1 : undefined;
 }

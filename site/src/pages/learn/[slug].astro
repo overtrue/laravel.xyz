@@ -143,6 +143,7 @@ const checkpointProps = { lesson:guide.id, course:course.id, prompt:checkpoint }
 </Base>
 
 <script>
+  import '../../scripts/lesson-contents';
   import { itinerary, isTrack, isSkill } from '../../data/roadmap';
   import { rememberLesson } from '../../scripts/orbit';
   import { getSavedChoice, isDone, markDone } from '../../scripts/learning';

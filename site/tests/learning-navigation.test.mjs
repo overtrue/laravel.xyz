@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { chromium } from 'playwright-core';
+import { finishRound, foundation } from './quiz-round.mjs';
+
+const origin = process.env.ORBIT_TEST_URL || 'http://localhost:4379';
+
+test('follow a stop, find a lesson and resume a shuffled round from My Orbit', {timeout:90000}, async () => {
+  const browser = await chromium.launch({channel:process.env.ORBIT_CHROME_CHANNEL || 'chrome'});
+  try {
+    const page = await browser.newPage({viewport:{width:1280,height:850},reducedMotion:'reduce'});
+    const open = path => page.goto(origin+path,{waitUntil:'domcontentloaded'});
+    const errors = [];
+    page.on('pageerror',error=>errors.push(error.message));
+    await open('/courses/');
+    await page.locator('[data-next-stop]').click();
+    assert.equal(new URL(page.url()).searchParams.get('station'),'taskboard');
+    assert.ok(await page.locator('[data-next-stop]').isDisabled());
+    await page.locator('[data-prev-stop]').click();
+    assert.ok(await page.locator('[data-prev-stop]').isDisabled());
+    const search = page.locator('[data-course-search]');
+    await search.fill('no such course here');
+    await page.locator('[data-no-courses] button').click();
+    assert.equal(await page.locator('[data-catalog]:visible').count(),10);
+    await search.fill('your first Laravel route');
+    await page.locator('.matching-lessons a:visible').click();
+    const section = page.locator('.article-toc a').nth(2);
+    await section.click();
+    await page.locator('.article-toc a[aria-current="location"]').waitFor();
+    await page.waitForFunction(()=>document.querySelector('.article-toc a[aria-current]')?.hash === location.hash);
+    await page.locator('[data-complete]').click();
+    await open('/challenges/');
+    await page.locator('[data-filter=cleared]').click();
+    assert.ok(await page.locator('[data-no-rounds]').isVisible());
+    await page.locator('[data-filter=open]').click();
+    assert.equal(await page.locator('[data-quiz-row]:visible').count(),10);
+    await page.locator('[data-filter=all]').click();
+    assert.equal(await page.locator('[data-quiz-row]:visible').count(),4);
+    await page.locator('[data-recommend]').click();
+    await page.locator('[data-play]:visible').waitFor();
+    const choices = page.locator('[data-question="0"] input');
+    const values = await choices.evaluateAll(inputs=>inputs.map(input=>Number(input.value)));
+    const chosen = values.indexOf(foundation.perfect[0]);
+    await page.keyboard.press(String(chosen+1));
+    assert.ok(await choices.nth(chosen).isChecked());
+    await page.keyboard.press('Enter');
+    await page.locator('[data-explanation]:visible').waitFor();
+    await page.keyboard.press('Enter');
+    await page.locator('[data-question="1"]:visible').waitFor();
+    await open('/zh/challenges/');
+    assert.match(await page.locator('[data-pending]').innerText(),/2\/4/);
+    await open('/zh/orbit/');
+    await page.locator('[data-course-log]:visible summary').click();
+    assert.equal(await page.locator('[data-log-lesson][data-done]:visible').count(),1);
+    await page.locator('[data-resume-round]:visible').click();
+    assert.equal(new URL(page.url()).pathname,'/zh/challenges/php-composer/');
+    await finishRound(page,foundation.perfect,1);
+    await open('/zh/challenges/');
+    await page.locator('[data-filter=cleared]').click();
+    assert.equal(await page.locator('[data-quiz-row]:visible').count(),1);
+    assert.equal(await page.locator('[data-pending]').count(),0);
+    assert.deepEqual(errors,[]);
+  } finally { await browser.close(); }
+});

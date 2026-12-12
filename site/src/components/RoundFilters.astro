@@ -1,0 +1,56 @@
+---
+import { getLocale, localize } from '../lib/locale';
+const {t} = localize(getLocale(Astro.url.pathname));
+---
+<div class="round-filters" role="group" aria-label={t('Filter rounds','筛选关卡')} hidden>
+  <button type="button" data-filter="all" aria-pressed="true">{t('All','全部')} <span/></button>
+  <button type="button" data-filter="open" aria-pressed="false">{t('To clear','未通关')} <span/></button>
+  <button type="button" data-filter="cleared" aria-pressed="false">{t('Cleared','已通关')} <span/></button>
+</div>
+<p data-no-rounds role="status" hidden></p>
+<script>
+  import { getLocale, localize } from '../lib/locale';
+  const {t} = localize(getLocale(location.pathname));
+  const bar = document.querySelector<HTMLElement>('.round-filters')!;
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-quiz-row]')];
+  const extra = document.querySelector<HTMLDetailsElement>('#more-rounds');
+  const empty = document.querySelector<HTMLElement>('[data-no-rounds]')!;
+  let filter = 'all', expanded = false;
+  function apply(next:string) {
+    if (extra && filter !== next) {
+      if (filter === 'all') expanded = extra.open;
+      extra.open = next === 'all' ? expanded : true;
+    }
+    filter = next;
+    let cleared = 0;
+    for (const row of rows) {
+      const passed = ['passed','perfect'].includes(row.dataset.result!);
+      if (passed) cleared++;
+      row.closest('li')!.hidden = filter !== 'all' && (filter === 'cleared') !== passed;
+    }
+    for (const group of document.querySelectorAll<HTMLElement>('.round-group')) group.hidden = !group.querySelector('li:not([hidden])');
+    const counts = new Map([['all',rows.length],['cleared',cleared],['open',rows.length-cleared]]);
+    for (const tab of bar.querySelectorAll('button')) {
+      tab.setAttribute('aria-pressed',String(tab.dataset.filter === filter));
+      tab.querySelector('span')!.textContent = String(counts.get(tab.dataset.filter!));
+    }
+    empty.hidden = !!counts.get(filter);
+    empty.textContent = filter === 'open' ? t('All clear. Pick any round to improve your score.','已经全部通关，可以回到全部关卡刷新成绩。') : t('Clear a round and it will appear here.','通过第一关后，战绩会显示在这里。');
+    bar.hidden = false;
+  }
+  for (const tab of bar.querySelectorAll('button')) tab.addEventListener('click',()=>apply(tab.dataset.filter!));
+  document.addEventListener('orbit:rounds',()=>apply(filter));
+  document.querySelector<HTMLAnchorElement>('[data-recommend]')!.addEventListener('click',event=>{
+    const hash = (event.currentTarget as HTMLAnchorElement).hash;
+    if (hash) apply('all');
+    if (extra && hash === '#more-rounds') extra.open = true;
+  });
+  apply(filter);
+</script>
+<style>
+  .round-filters { display:flex; gap:clamp(14px,2.5vw,36px); }
+  button { display:flex; align-items:center; gap:6px; border:0; border-bottom:2px solid transparent; background:none; color:var(--muted); padding:12px 0; cursor:pointer; font:500 .88rem var(--display); }
+  button:hover,button[aria-pressed=true] { color:var(--ink); border-color:var(--signal); }
+  span { font:.73rem var(--mono); color:var(--muted); }
+  [data-no-rounds] { padding:24px; margin:0; background:var(--wash); }
+</style>

@@ -1,0 +1,68 @@
+---
+import Icon from './Icon.astro';
+import { getLocale, localize, withoutLocale } from '../lib/locale';
+const { t, href } = localize(getLocale(Astro.url.pathname));
+const path = withoutLocale(Astro.url.pathname);
+const base = path.startsWith('/go/') ? '/go/' : path.startsWith('/rust/') ? '/rust/' : '/';
+const series = [
+  {url:'/', name:'PHP'}, {url:'/rust/', name:'Rust'}, {url:'/go/', name:'Go'}
+];
+const challenges = path.endsWith('/challenges/');
+const links = [
+  { icon:'route', label:t('Learning path','学习路线'), url:base === '/' ? '/courses/' : base },
+  { icon:'flag', label:t('Challenges','课程闯关'), url:base+'challenges/' },
+  { icon:'orbit', label:t('My progress','学习进度'), url:'/orbit/' },
+] as const;
+---
+<nav class="learning-nav" aria-label={t('Learning','学习导航')}>
+  <div class="shell">
+    {links.map(link=><a href={href(link.url)} aria-current={path===link.url ? 'page' : undefined}><Icon name={link.icon} size={15}/>{link.label}</a>)}
+    {challenges && <details class="series-menu">
+      <summary>{series.find(item=>item.url===base)!.name} <Icon name="down" size={12}/></summary>
+      <div>{series.map(({url,name})=><a href={href(url+'challenges/')} aria-current={base===url ? 'page' : undefined}>{name}</a>)}</div>
+    </details>}
+    {challenges && <div class="switcher">
+      {series.map(({url,name})=><a href={href(url+'challenges/')} aria-current={base===url ? 'page' : undefined}>{name}</a>)}
+    </div>}
+  </div>
+</nav>
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('.series-menu');
+  if (menu) {
+    document.addEventListener('click',event => { if (!menu.contains(event.target as Node)) menu.open = false; });
+    menu.addEventListener('keydown',event => {
+      if (event.key !== 'Escape' || !menu.open) return;
+      menu.open = false;
+      menu.querySelector('summary')!.focus();
+    });
+  }
+</script>
+<style>
+  .learning-nav { background:var(--wash); border-bottom:1px solid var(--line); }
+  .shell,.switcher,a { display:flex; align-items:center; }
+  .shell { gap:clamp(14px,2.4vw,34px); }
+  a { position:relative; gap:7px; min-height:46px; font-size:.84rem; color:var(--muted); }
+  a::after { content:""; position:absolute; inset:auto 0 -1px; height:2px; background:var(--signal); transform:scaleX(0); transform-origin:left; }
+  a:is(:hover,[aria-current]) { color:var(--ink); }
+  a[aria-current] { font-weight:600; }
+  a[aria-current] :global(svg) { color:var(--accent); }
+  a:is(:hover,[aria-current])::after { transform:none; }
+  .series-menu { display:none; }
+  .switcher { margin-left:auto; gap:20px; font-family:var(--mono); }
+  @media(prefers-reduced-motion:no-preference) { a::after { transition:transform var(--transition); } }
+  @media(max-width:620px) {
+    .shell { flex-wrap:wrap; justify-content:space-between; gap:0 8px; }
+    a { font-size:.76rem; min-height:42px; }
+    .switcher { display:none; }
+    .series-menu { display:block; position:relative; font:.76rem var(--mono); }
+    .series-menu summary { display:flex; align-items:center; gap:3px; cursor:pointer; min-height:42px; }
+    .series-menu summary::-webkit-details-marker { display:none; }
+    .series-menu div { position:absolute; right:0; top:100%; z-index:4; background:var(--paper); border:1px solid var(--line-strong); padding:4px 16px; min-width:92px; }
+    .shell:has(details)>a :global(svg) { display:none; }
+  }
+  @media(max-width:410px) { a :global(svg) { display:none; } }
+  @media(max-width:360px) {
+    .shell:has(details) { column-gap:4px; }
+    .shell:has(details)>a { font-size:.7rem; }
+  }
+</style>

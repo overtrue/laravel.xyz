@@ -13,7 +13,7 @@ const { t } = localize(getLocale(Astro.url.pathname));
       <p>{t('Confirm with your fingerprint, face or device PIN. Save the recovery code after registration. On another device, use the same passkey or scan the QR code if your browser offers one.', '通过指纹、面容或设备锁屏密码确认。注册后请保存恢复码。换设备时使用同一通行密钥，或按浏览器提示扫码登录。')}</p>
     </details>
     <div class="account-guest" data-guest-controls hidden>
-      <div class="account-actions"><button class="button" data-auth="register">{t('Create account','创建账号')}</button><button class="account-link" data-auth="login">{t('Sign in with a passkey','用通行密钥登录')}</button></div>
+      <div class="account-actions"><button class="button" data-auth="register"><Icon name="key" size={16}/>{t('Create account','创建账号')}</button><button class="button secondary" data-auth="login">{t('Sign in with a passkey','用通行密钥登录')}</button></div>
       <details data-recover><summary>{t('Lost your passkey?','通行密钥丢了？')}</summary>
         <form data-recovery-form><label for="orbit-recovery">{t('Recovery code','恢复码')}</label>
           <p>{t('This creates a replacement passkey and signs out your other devices.','恢复后会创建新的通行密钥，并退出其他设备上的会话。')}</p>
@@ -22,7 +22,7 @@ const { t } = localize(getLocale(Astro.url.pathname));
       </details>
     </div>
     <div data-member-controls hidden>
-      <div class="account-actions"><button type="button" class="button" data-sync-now>{t('Sync now','立即同步')}</button><button class="account-link" type="button" data-sign-out>{t('Sign out','退出登录')}</button></div>
+      <div class="account-actions"><button type="button" class="button" data-sync-now><Icon name="cloud" size={16}/>{t('Sync now','立即同步')}</button><button class="account-link" type="button" data-sign-out>{t('Sign out','退出登录')}</button></div>
       <details data-manage><summary>{t('Manage account','管理账号')}</summary><div class="manage-actions"><button class="account-link" data-import>{t('Import guest progress from this browser','导入这台设备的游客进度')}</button><button class="account-link remove" data-delete aria-haspopup="dialog">{t('Delete cloud account','删除云端账号')}</button></div></details>
     </div>
     <dialog data-delete-dialog aria-labelledby="delete-title" aria-describedby="delete-impact">
@@ -187,6 +187,13 @@ const { t } = localize(getLocale(Astro.url.pathname));
 .account-actions,.manage-actions,.issued>div { display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; }
 .account-actions { margin:12px 0 6px; }
 .account-actions .button { color:#fff; background:var(--ink); border-color:var(--ink); }
+.account-actions .secondary { color:var(--ink); background:var(--paper); border-color:var(--line-strong); }
+.account-actions .button:hover { color:white; background:var(--accent); border-color:var(--accent); }
+.account-guest .account-actions { gap:8px; }
+.account-panel :is([data-recover],[data-manage]) { margin-top:14px; border-top:1px solid var(--line); padding-top:6px; }
+.account-panel :is([data-recover],[data-manage]) summary { color:var(--muted); font-weight:500; }
+.account-panel summary:hover { color:var(--accent); }
+@media(max-width:510px) { .account-guest .account-actions .button { flex:1 0 100%; justify-content:center; } }
 .account-panel .button { min-height:43px; padding:9px 15px; font-size:.85rem; }
 .account-link,.account-panel summary { color:var(--accent); font-size:.84rem; font-weight:580; cursor:pointer; }
 .account-link { border:0; background:transparent; padding:4px 0; min-height:34px; text-align:left; }
@@ -196,10 +203,10 @@ const { t } = localize(getLocale(Astro.url.pathname));
 .account-panel form input { width:min(24em,100%); margin:4px 5px 4px 0; } .issued { padding:14px; background:#fff7e7; border:1px solid #c9bd96; }
 .issued input { width:38ch; } .issued p { color:#645a3c; }
 .account-panel .remove { color:#9a3029; } .account-status:empty { display:none; }
-.account-actions .button:hover { background:var(--accent); border-color:var(--accent); }
+
 .account-panel .passkey-help summary { color:var(--muted); font-weight:500; }
 .account-panel .account-status { color:var(--ink); font-size:.85rem; padding:9px 12px; background:var(--wash); border-left:2px solid var(--accent); }
-.account-panel[aria-busy] { cursor:progress; }
+.account-panel[aria-busy=true] { cursor:progress; }
 .account-panel dialog { width:min(420px,calc(100% - 32px)); padding:clamp(20px,4vw,32px); border:1px solid var(--line); color:var(--ink); background:var(--paper); margin:auto; }
 .account-panel dialog::backdrop { background:#18182985; backdrop-filter:blur(4px); }
 .account-panel dialog h2 { font-size:1.5rem; }

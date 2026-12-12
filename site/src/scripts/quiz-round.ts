@@ -1,21 +1,10 @@
-import { activeAccount } from './activity';
-import { bestScore, keepBest, nextStop, type Stop } from './quiz-progress';
+import { draftKey, restore, type Draft, bestScore, keepBest, nextStop, type Stop } from './quiz-progress';
 import { getLocale, localize } from '../lib/locale';
 import { passCount, points, questionCount } from '../lib/quiz-score';
 import { trackChallengeResult } from './learning-analytics';
 
-const {t,href} = localize(getLocale(location.pathname));
-type Draft = { index:number; answers:number[] };
 const fresh = ():Draft => ({index:0, answers:[]});
-function restore(key:string):Draft | undefined {
-  try {
-    const value = JSON.parse(sessionStorage.getItem(key) ?? 'null');
-    if (value && Number.isInteger(value.index) && value.index >= 0 && value.index <= questionCount &&
-        Array.isArray(value.answers) && value.answers.length <= questionCount &&
-        [value.index,value.index+1].includes(value.answers.length) &&
-        value.answers.every((a:unknown) => a === 0 || a === 1 || a === 2)) return value;
-  } catch { /* An unavailable tab store still permits a round. */ }
-}
+const {t,href} = localize(getLocale(location.pathname));
 for (const root of document.querySelectorAll<HTMLElement>('[data-quiz]')) {
   const id = root.dataset.quiz!, key = root.dataset.key!;
   const quizBase = root.dataset.quizBase || '/challenges/';
@@ -23,7 +12,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-quiz]')) {
   const find = <T extends HTMLElement = HTMLElement>(selector:string) => root.querySelector<T>(selector)!;
   const stages = [...root.querySelectorAll<HTMLElement>('[data-question]')];
   const result = find('[data-result-screen]'), warning = find('[data-save-warning]');
-  const owner = () => 'orbit-quiz:' + (activeAccount() ?? 'guest') + ':v1:' + id;
+  const owner = () => draftKey(id);
   let store = owner(), draft = restore(store) ?? fresh();
   const right = (index:number) => draft.answers[index] === Number(key[index]);
   const score = () => draft.answers.filter((_,i) => right(i)).length;
@@ -37,6 +26,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-quiz]')) {
         const j = Math.floor(Math.random()*(i+1));
         [labels[i],labels[j]] = [labels[j],labels[i]];
       }
+      labels.forEach((label,index) => label.querySelector('input')!.setAttribute('aria-keyshortcuts',String(index+1)));
       field.append(...labels);
     }
   }
@@ -56,6 +46,11 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-quiz]')) {
     const hits = score();
     find('[data-round-score]').textContent = String(points(hits));
     const finished = draft.index === stages.length;
+    const needed = passCount-hits;
+    const left = questionCount-draft.answers.length;
+    find('[data-target]').textContent = needed <= 0 ? t('Pass mark reached','已达到通关分数') :
+      needed > left ? t(hits+' correct · '+left+' left', '已答对 '+hits+' 题 · 还剩 '+left+' 题') :
+      t(needed+' more correct to pass','再答对 '+needed+' 题即可过关');
     result.hidden = !finished;
     for (const [i,stage] of stages.entries()) {
       const answered = i < draft.answers.length;
@@ -127,6 +122,26 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-quiz]')) {
     const saved = await keepBest(id,key,sheet).catch(() => false);
     if (scope === store) { warning.hidden = saved; refreshRecord(); }
   }
+  document.addEventListener('keydown',event => {
+    if (event.defaultPrevented || event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    const stage = stages[draft.index];
+    const target = event.target;
+    if (!stage || !(target instanceof HTMLElement) || document.querySelector('dialog[open]')) return;
+    if (target !== document.body && (!stage.contains(target) || !target.matches('h2,h3,input[type=radio]'))) return;
+    const form = stage.querySelector('form')!;
+    if (/^[123]$/.test(event.key) && draft.answers.length === draft.index) {
+      const choice = form.querySelectorAll('input')[Number(event.key)-1];
+      event.preventDefault();
+      choice.focus();
+      choice.click();
+    } else if (event.key === 'Enter' && draft.answers.length > draft.index) {
+      event.preventDefault();
+      stage.querySelector<HTMLButtonElement>('[data-advance]')!.click();
+    } else if (event.key === 'Enter' && form.querySelector('input:checked')) {
+      event.preventDefault();
+      form.requestSubmit();
+    }
+  });
   for (const [index,stage] of stages.entries()) {
     const form = stage.querySelector('form')!;
     const button = form.querySelector('button')!;

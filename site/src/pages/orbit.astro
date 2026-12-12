@@ -1,4 +1,5 @@
 ---
+import LearningNav from '../components/LearningNav.astro';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import AccountPanel from '../components/AccountPanel.astro';
@@ -17,23 +18,25 @@ const { locale, t, href } = localize(getLocale(Astro.url.pathname));
 const title = t('My Orbit','我的小宇宙');
 const description = t('Pick up your last lesson and revisit the people, tools and projects you saved.', '从上次的课时继续，找回你收藏的人物、工具和项目。');
 const items = (await searchEntries(locale)).map(entry => ({key:'key' in entry ? entry.key : withoutLocale(entry.href),link:entry.href,title:entry.title,type:entry.type}));
-const finished = [
-  ...(await getCourses(locale)).map(course => ({ title: course.title, href: coursePath(course.id), lessons: course.lessons.map(lesson => lesson.id).join(' ') })),
-  ...(await Promise.all(seriesNames.map(async series => (await getSeriesCourses(series, locale)).map(course => ({ title: course.title, href: `/${series}/${course.id}/`, lessons: course.lessons.map(lesson => lesson.id).join(' ') }))))).flat(),
+const courses = [
+  ...(await getCourses(locale)).map(course => ({ title:course.title, series:'PHP', href:coursePath(course.id), base:'/learn/', lessons:course.lessons })),
+  ...(await Promise.all(seriesNames.map(async series => (await getSeriesCourses(series, locale)).map(course => ({ title:course.title, series:series === 'rust' ? 'Rust' : 'Go', href:`/${series}/${course.id}/`, base:`/${series}/learn/`, lessons:course.lessons }))))).flat(),
 ];
 const records = [
-  {name:'Laravel PHP', link:'/challenges/', stops:quizStops(locale)},
-  ...seriesNames.map(series => ({name:'Laravel ' + (series === 'rust' ? 'Rust' : 'Go'), link:'/'+series+'/challenges/', stops:seriesStops(series,locale)})),
+  {name:'PHP', link:'/challenges/', stops:quizStops(locale)},
+  ...seriesNames.map(series => ({name:series === 'rust' ? 'Rust' : 'Go', link:'/'+series+'/challenges/', stops:seriesStops(series,locale)})),
 ];
 const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
 ---
 <Base {title} {description}>
+  <LearningNav/>
   <div class="shell">
     <LearnerProfile/>
     <div class="flight" id="study">
       <div class="next-lesson">
         <svg class="sky" viewBox="0 0 300 300" aria-hidden="true">
           <defs>
+            <pattern id="shadow-lines" patternUnits="userSpaceOnUse" width="3" height="3" patternTransform="rotate(-28)"><path d="M0 0H3" stroke="#411b0d" stroke-width="1"/></pattern>
             <linearGradient id="orbit-sun" x2="0" y2="1"><stop stop-color="#ffddb4"/><stop offset=".52" stop-color="#ff7147"/><stop offset="1" stop-color="#ff3900"/></linearGradient>
           </defs>
           <g transform="rotate(-28 175 138)" fill="none" stroke="#bcb498">
@@ -41,18 +44,45 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
             <circle cx="295" cy="94" r="7" fill="#ffc068" stroke="none"/>
           </g>
           <circle cx="210" cy="117" r="58" fill="url(#orbit-sun)"/>
-          <path d="M140 176Q198 159 273 95" fill="none" stroke="#ffd9af" stroke-width="2"/>
+          <path d="M166 155A58 58 0 0 0 264 96Q211 152 166 155" fill="url(#shadow-lines)"/>
+          <g fill="none" stroke="#ffd9af" stroke-width="1">
+            {[0,4,8].map(i=><path transform={'translate(0 '+i+')'} d="M91 183Q195 181 289 72"/>)}
+          </g>
+          <g class="satellite" fill="#ffe6cc"><circle cx="143" cy="192" r="5"/><circle cx="94" cy="223" r="2"/><circle cx="250" cy="211" r="1.8"/><circle cx="177" cy="44" r="2"/></g>
           <path d="m90 70 3 10 10 3-10 3-3 10-3-10-10-3 10-3Z" fill="#fff"/>
         </svg>
         <LearningResume/>
       </div>
       <AccountPanel/>
     </div>
+    <section id="course-progress" class="study-log" hidden aria-labelledby="log-title">
+      <div class="collection-title"><Icon name="book" size={21}/><h2 id="log-title">{t('Course progress','课程进度')}</h2><span data-log-count></span></div>
+      {courses.map(course => <details data-course-log hidden>
+        <summary>
+          <small>{course.series}</small><strong>{course.title}</strong>
+          <span class="record-track" aria-hidden="true">{course.lessons.map(()=><i/>)}</span>
+          <span data-course-count></span><Icon name="down" size={16}/>
+        </summary>
+        <ul role="list">
+          {course.lessons.map(({id,data},i)=><li><a data-log-lesson={id} href={href(course.base+id+'/')}>
+            <span class="step-number">{String(i+1).padStart(2,'0')}</span><Icon name="check" size={16}/>
+            <span>{data.title}</span><small>{data.minutes} {t('min','分钟')}</small><Icon name="right" size={15}/>
+          </a></li>)}
+        </ul>
+        <a class="text-link" href={href(course.href)}>{t('Course outline','课程大纲')} <Icon name="right" size={14}/></a>
+      </details>)}
+    </section>
     <div class="achievements">
       <section id="quiz-record" class="orbit-quizzes" aria-labelledby="score-title">
         <h2 id="score-title">{t('Challenge record','闯关战绩')}</h2>
+        <div class="pending-list" hidden>
+          <small>{t('Resume in this tab','在当前标签页继续答题')}</small>
+          {records.flatMap(record=>record.stops.map(stop=><a data-resume-round={stop.id} href={href(record.link+stop.id+'/')} hidden>
+            <Icon name="play" size={14}/><strong>{record.name} · {stop.title}</strong><span></span><Icon name="right" size={14}/>
+          </a>))}
+        </div>
         {records.map((record,index)=><a class="record-cta" href={href(record.link)} data-record={JSON.stringify(record.stops)}>
-          <strong>{record.name}</strong>
+          <strong>Laravel {record.name}</strong>
           <span class="record-track" aria-hidden="true">{record.stops.map(()=><i/>)}</span>
           <span><b data-clears={index===0 ? '' : undefined}>0</b> / {record.stops.length}</span>
           <span><b data-total-score={index===0 ? '' : undefined}>0</b> {t('pts','分')}</span>
@@ -67,9 +97,6 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
         <p data-stamp-caption>{t('Solve a code challenge to ink its stamp.','答对一道代码题，就能点亮对应的印章。')}</p>
       </section>
     </div>
-    <section class="course-finishes" data-finishes hidden aria-labelledby="finishes-title"><h2 id="finishes-title"><Icon name="flag" size={18}/>{t('Courses completed','已完成的课程')}</h2>
-      <ul role="list">{finished.map(course => <li data-finished-course={course.lessons} hidden><a href={href(course.href)}><Icon name="check" size={15}/>{course.title}</a></li>)}</ul>
-    </section>
     <noscript><p>{t('Enable JavaScript to save items and see your progress on this device.','启用 JavaScript 后可在这台设备上收藏内容、查看进度。')}</p></noscript>
     <section id="collection" class="collection" aria-labelledby="collection-title">
       <div class="collection-title"><Icon name="mark" size={22}/><h2 id="collection-title">{t('Saved for later','我的收藏')}</h2><span data-collection-count hidden></span></div>
@@ -85,8 +112,8 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
   </div>
 </Base>
 <script>
-  import { bestScore, type Stop } from '../scripts/quiz-progress';
-  import { passCount, points } from '../lib/quiz-score';
+  import { bestScore, pendingQuestion, type Stop } from '../scripts/quiz-progress';
+  import { passCount, points, questionCount } from '../lib/quiz-score';
   import { isDone } from '../scripts/learning';
   import { savedAt, hasStamp } from '../scripts/orbit';
   import { renderSave } from '../scripts/bookmarks';
@@ -100,7 +127,14 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
   const caption = document.querySelector<HTMLElement>('[data-stamp-caption]')!;
   const prompt = caption.textContent!;
   function sync(event?: Event) {
-    const finishes = document.querySelector<HTMLElement>('[data-finishes]')!;
+    const log = document.querySelector<HTMLElement>('#course-progress')!;
+    const pending = document.querySelector<HTMLElement>('.pending-list')!;
+    for (const link of pending.querySelectorAll('a')) {
+      const question = pendingQuestion(link.dataset.resumeRound!);
+      link.hidden = !question;
+      link.querySelector('span')!.textContent = question ? question+' / '+questionCount : '';
+    }
+    pending.hidden = !pending.querySelector('a:not([hidden])');
     let lessons = 0;
     let wins = 0;
     for (const row of document.querySelectorAll<HTMLElement>('[data-record]')) {
@@ -121,14 +155,29 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
       wins += cleared;
     }
     document.querySelector('[data-total-wins]')!.textContent = String(wins);
-    for (const row of finishes.querySelectorAll<HTMLElement>('[data-finished-course]')) {
-      const course = row.dataset.finishedCourse!.split(' ');
-      const done = course.filter(isDone).length;
+    let started = 0, completed = 0;
+    for (const row of log.querySelectorAll('details')) {
+      const marks = row.querySelectorAll('i');
+      const links = row.querySelectorAll<HTMLAnchorElement>('[data-log-lesson]');
+      let done = 0;
+      links.forEach((link,i)=>{
+        const finished = isDone(link.dataset.logLesson!);
+        link.toggleAttribute('data-done',finished);
+        link.querySelector('.step-number')!.textContent = finished ? t('Completed','已完成') : String(i+1).padStart(2,'0');
+        marks[i].dataset.state = finished ? 'passed' : 'new';
+        if (finished) done++;
+      });
+      row.hidden = !done;
+      if (row.hidden) { row.open = false; continue; }
+      started++;
+      if (done === links.length) completed++;
       lessons += done;
-      row.hidden = done !== course.length;
+      row.querySelector('[data-course-count]')!.textContent = done+' / '+links.length;
     }
     document.querySelector('[data-total-tasks]')!.textContent = String(lessons);
-    finishes.hidden = !finishes.querySelector('li:not([hidden])');
+    log.hidden = !started;
+    log.querySelector('[data-log-count]')!.textContent = t(completed+' of '+started+' completed', '已完成 '+completed+' / '+started+' 门');
+    document.querySelector('[data-total-tasks]')!.closest('a')!.hash = started ? 'course-progress' : 'study';
     let count = 0;
     for (const stamp of stamps) {
       const earned = hasStamp(stamp.dataset.stamp!);
@@ -174,6 +223,11 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
 .next-lesson { position:relative; isolation:isolate; overflow:hidden; display:grid; align-items:center; min-height:280px; background:var(--night); color:var(--night-ink); }
 .next-lesson :global(.resume) { max-width:83%; }
 .sky { position:absolute; width:50%; right:-8%; top:-12%; z-index:-1; mask-image:linear-gradient(110deg,transparent 16%,black 67%); }
+@media(prefers-reduced-motion:no-preference) {
+  .satellite { transform-origin:175px 138px; transition:transform .85s cubic-bezier(.2,.7,.2,1); }
+  .next-lesson:is(:hover,:focus-within) .satellite { transform:rotate(-18deg); }
+  .record-track i { transition:background var(--transition); }
+}
 .achievements { margin-top:24px; border:1px solid var(--line); }
 .orbit-quizzes { border-right:1px solid var(--line); }
 .orbit-quizzes h2 { font:560 clamp(1.24rem,2.05vw,1.7rem)/1.15 var(--display); letter-spacing:-.035em; margin-bottom:18px; }
@@ -202,11 +256,35 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
 .stamp-link:is(:hover,:focus-visible) :global(svg) { filter:none; transform:translateY(-3px); }
 .stamp-link strong { margin-top:4px; font-size:.9rem; } .stamp-link small { margin-top:3px; font-size:var(--caption); line-height:1.4; color:var(--muted); }
 .stamps p { margin:0; color:var(--muted); }
-.course-finishes { margin-top:22px; padding:15px 0; border-block:1px solid var(--line-strong); }
-.course-finishes h2,.course-finishes a { display:flex; align-items:center; gap:8px; }
-.course-finishes h2 { font-size:1rem; color:#365b44; }
-.course-finishes ul { display:flex; flex-wrap:wrap; gap:8px 20px; list-style:none; padding:0; margin:8px 0 0; }
-.course-finishes a { min-height:34px; font-size:.88rem; } .course-finishes a:hover { text-decoration:underline; }
+.study-log { padding-block:clamp(28px,4vw,52px) 14px; scroll-margin:16px; }
+.study-log details { border-bottom:1px solid var(--line); }
+.study-log summary { display:grid; align-items:center; gap:16px; grid-template-columns:56px 1fr minmax(90px,20%) 56px 18px; padding:18px 6px; cursor:pointer; list-style:none; }
+.study-log summary::-webkit-details-marker { display:none; }
+.study-log summary:hover,.study-log li a:hover { color:var(--accent); background:var(--wash); }
+.study-log small,.study-log [data-course-count],.step-number,.pending-list :is(small,span) { color:var(--muted); font:var(--caption)/1.4 var(--mono); }
+.study-log [open] summary> :global(svg) { transform:rotate(180deg); }
+.study-log ul { list-style:none; margin:0; padding:0; }
+.study-log li a { display:grid; grid-template-columns:25px 1fr auto 16px; gap:10px; align-items:center; padding:13px 6px; border-top:1px solid var(--line); font-size:.92rem; }
+.study-log [data-done] .step-number { position:absolute; clip-path:inset(50%); }
+.study-log li a:not([data-done]) :global(svg:first-of-type) { display:none; }
+.study-log li a[data-done] :global(svg:first-of-type) { color:#388265; }
+.study-log .text-link { margin:10px 0 18px 41px; }
+.study-log .record-track i { height:6px; }
+.study-log strong,.pending-list strong { font-weight:560; }
+.pending-list { padding:12px 16px; background:var(--wash); }
+.pending-list a { display:flex; align-items:center; gap:10px; min-height:42px; font-size:.9rem; }
+.pending-list a:hover { color:var(--accent); }
+.pending-list span { margin-left:auto; flex:none; }
+.pending-list :global(svg) { flex:none; color:var(--accent); }
+@media(max-width:640px) {
+  .study-log summary { grid-template-columns:1fr auto 16px; gap:6px 10px; }
+  .study-log summary small { grid-column:1; }
+  .study-log .record-track { grid-column:1/-1; grid-row:3; }
+  .study-log strong { grid-row:2; }
+  .study-log [data-course-count] { grid-row:2; }
+  .study-log summary> :global(svg) { grid-row:2; }
+  .collection-title { flex-wrap:wrap; }
+}
 .collection { padding-top:clamp(36px,5vw,68px); scroll-margin:18px; }
 .collection-title { padding-bottom:16px; border-bottom:1px solid var(--line-strong); }
 .collection-title>svg { color:var(--olive); }

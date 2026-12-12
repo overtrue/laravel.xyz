@@ -10,10 +10,15 @@ const stops = series === 'php' ? quizStops(locale) : seriesStops(series, locale)
 const rounds = series === 'php' ? '/challenges/' : `/${series}/challenges/`;
 ---
 <section class:list={['quiz-record',{scorecard:hub}]} data-quiz-record data-rounds={rounds} data-stops={JSON.stringify(stops)} aria-label={t('Your challenge record','我的闯关战绩')}>
-  {hub && <svg class="record-field" viewBox="0 0 600 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#9b987e" stroke-width=".85">{Array.from({length:12},(_,i)=><path transform={'translate('+i*7+' '+(-i*2)+')'} d="M-125 83Q13-52 122 34t115 130q67 102 218 19t243 50"/>)}</g></svg>}
+  {hub && <svg class="record-field" viewBox="0 0 600 290" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width=".85">
+      {Array.from({length:62},(_,i)=><ellipse cx="297" cy="142" rx="383" ry={97+i*1.25} transform={'rotate('+(-48+i*1.48)+' 297 142)'}/>)}
+    </g>
+  </svg>}
   <div class="record-main">
   <div class="record-head"><Icon name="flag" size={18}/><strong>{t('Your challenge record','我的闯关战绩')}</strong></div>
   <div class="record-values"><p><b data-clears>0</b><span> / {stops.length} {t('cleared','关已通过')}</span></p><p><b data-total-score>0</b><span> / {stops.length * 100} {t('pts','分')}</span></p></div>
+  {hub && <div class="round-preview" data-preview></div>}
   <a class="record-cta" data-recommend={hub ? '' : undefined} href={href(hub ? rounds+stops[0].id+'/' : rounds)}><span>{hub ? t('Play the first round','挑战第一关') : t('Open course challenges','进入课程闯关')}</span><Icon name="right" size={16}/></a>
   </div>
   <div class="record-stub">
@@ -22,7 +27,7 @@ const rounds = series === 'php' ? '/challenges/' : `/${series}/challenges/`;
   </div>
 </section>
 <script>
-  import { bestScore, nextStop, type Stop } from '../scripts/quiz-progress';
+  import { bestScore, nextStop, pendingQuestion, type Stop } from '../scripts/quiz-progress';
   import { passCount, points, questionCount } from '../lib/quiz-score';
   import { getLocale, localize } from '../lib/locale';
   const {t,href} = localize(getLocale(location.pathname));
@@ -30,8 +35,20 @@ const rounds = series === 'php' ? '/challenges/' : `/${series}/challenges/`;
     const stops:Stop[] = JSON.parse(record.dataset.stops!);
     const rounds = record.dataset.rounds!;
     const cta = record.querySelector<HTMLAnchorElement>('[data-recommend]');
+    const preview = record.querySelector<HTMLElement>('[data-preview]');
+    let caption = '';
+    for (const mark of record.querySelectorAll<HTMLAnchorElement>('[data-score-stop]')) {
+      if (!preview) continue;
+      const show = () => { preview.textContent = mark.getAttribute('aria-label'); };
+      const reset = () => { preview.textContent = caption; };
+      mark.addEventListener('pointerenter',show);
+      mark.addEventListener('focus',show);
+      mark.addEventListener('pointerleave',reset);
+      mark.addEventListener('blur',reset);
+    }
     function render() {
-      const next = cta && (rounds !== '/challenges/' ? stops.find(stop => (bestScore(stop.id,stop.key) ?? -1) < passCount) : nextStop(stops));
+      const pending = stops.find(stop => pendingQuestion(stop.id));
+      const next = pending ?? (rounds !== '/challenges/' ? stops.find(stop => (bestScore(stop.id,stop.key) ?? -1) < passCount) : nextStop(stops));
       let cleared=0, total=0;
       for (const stop of stops) {
         const best = bestScore(stop.id,stop.key);
@@ -39,21 +56,27 @@ const rounds = series === 'php' ? '/challenges/' : `/${series}/challenges/`;
         if (passed) cleared++;
         total += points(best ?? 0);
         const state = best === null ? 'new' : best === questionCount ? 'perfect' : passed ? 'passed' : 'tried';
-        const status = best === null ? t('Try this round','开始挑战') : (passed ? t('Cleared','已过关') : t('Best','最高分')) + ' · ' + points(best) + '/100';
+        const question = pendingQuestion(stop.id);
+        const status = question ? t('Resume · Q','继续 · 第 ')+question+'/'+questionCount+t('',' 题') : best === null ? t('Try this round','开始挑战') : (passed ? t('Cleared','已过关') : t('Best','最高分')) + ' · ' + points(best) + '/100';
         const mark = record.querySelector<HTMLAnchorElement>('[data-score-stop="' + stop.id + '"]')!;
         mark.dataset.result = state;
         mark.toggleAttribute('data-up-next',next?.id === stop.id);
-        mark.title = stop.title + ' · ' + status + (next?.id === stop.id ? t(' · Up next',' · 下一关') : '');
-        mark.setAttribute('aria-label',mark.title);
+        const info = stop.title + ' · ' + status;
+        mark.setAttribute('aria-label',info);
+        if (next?.id === stop.id) mark.setAttribute('aria-current','step'); else mark.removeAttribute('aria-current');
+        if (preview) mark.removeAttribute('title'); else mark.title = info;
         const row = document.querySelector<HTMLElement>('[data-quiz-row="' + stop.id + '"]');
-        if (row) { row.dataset.result = state; row.querySelector('[data-row-score]')!.textContent = status; }
+        if (row) { row.toggleAttribute('data-pending',!!question); row.dataset.result = state; row.querySelector('[data-row-score]')!.textContent = status; }
       }
       record.querySelector('[data-clears]')!.textContent = String(cleared);
       record.querySelector('[data-total-score]')!.textContent = String(total);
       if (cta) {
         const allCleared = cleared === stops.length;
+        caption = pending ? t('In progress in this tab','本标签页有未完成的挑战') : t('Select a number to play a round','点选右侧编号进入关卡');
+        if (preview) preview.textContent = caption;
+        document.dispatchEvent(new Event('orbit:rounds'));
         cta.href = next ? href(rounds + next.id + '/') : allCleared ? '#rounds' : '#more-rounds';
-        cta.querySelector('span')!.textContent = next ? t('Play · ','去挑战 · ') + next.title : allCleared ? t('All cleared · revisit a round','全部通关 · 自选复习') : t('Choose an optional challenge','选一关延伸练习');
+        cta.querySelector('span')!.textContent = next ? (pending ? t('Resume · ','继续 · ') : t('Play · ','去挑战 · ')) + next.title : allCleared ? t('All cleared · revisit a round','全部通关 · 自选复习') : t('Choose an optional challenge','选一关延伸练习');
       }
     }
     render();
@@ -74,17 +97,20 @@ const rounds = series === 'php' ? '/challenges/' : `/${series}/challenges/`;
   .score-track a:hover i,.score-track a:focus-visible i { outline:1px solid #fff; outline-offset:2px; }
   .record-cta { width:fit-content; min-height:36px; font-size:.88rem; font-weight:600; color:var(--night-ink); }
   .record-cta:hover { text-decoration:underline; } .record-cta:focus-visible,.score-track a:focus-visible { outline-color:white; }
-  .scorecard { --card-paper:#fff2de; --card-ink:var(--ink); position:relative; isolation:isolate; overflow:hidden; display:grid; grid-template-columns:minmax(0,1fr) auto; align-content:center; border:0; background:var(--night); padding:clamp(17px,3vw,43px); color:var(--card-ink); }
-  .record-field { position:absolute; inset:0; width:100%; height:100%; z-index:-1; }
+  .scorecard { --card-paper:#fffdf6; --field:#2846ce; --card-ink:var(--ink); position:relative; isolation:isolate; overflow:hidden; display:grid; grid-template-columns:minmax(0,1fr) auto; align-content:center; border:0; background:var(--field); padding:clamp(17px,3vw,43px); color:var(--card-ink); }
+  .scorecard[data-rounds="/go/challenges/"] { --field:#47603d; }
+  .scorecard[data-rounds="/rust/challenges/"] { --field:#302924; }
+  .round-preview { color:var(--muted); font:.77rem/1.45 var(--mono); margin-bottom:10px; min-height:2.9em; }
+  .record-field { color:#ffffff85; position:absolute; inset:0; width:100%; height:100%; z-index:-1; }
   .scorecard .record-main,.scorecard .record-stub { background:var(--card-paper); }
   .scorecard .record-main { display:flex; flex-direction:column; justify-content:space-between; padding:clamp(14px,2vw,26px); mask-image:radial-gradient(circle at 0 50%,transparent 6px,#000 6.8px); }
-  .scorecard .record-stub { display:flex; flex-direction:column; justify-content:center; align-items:center; padding:13px clamp(10px,1.5vw,22px); background:#ffdfb7; border-left:1px dashed #a68f58; mask-image:radial-gradient(circle at 100% 50%,transparent 6px,#000 6.8px); }
+  .scorecard .record-stub { display:flex; flex-direction:column; justify-content:center; align-items:center; padding:13px clamp(10px,1.5vw,22px); background:#f4f0e3; border-left:1px dashed #a68f58; mask-image:radial-gradient(circle at 100% 50%,transparent 6px,#000 6.8px); }
   .scorecard .record-head { color:#514f37; font-size:.83rem; }
   .scorecard .record-head strong { font-weight:520; }
   .scorecard .record-values { margin:18px 0; gap:5px 21px; }
   .scorecard .record-values p { color:#5a543c; }
   .scorecard .record-values b { color:var(--card-ink); font-size:clamp(1.8rem,3.2vw,3.15rem); }
-  .scorecard .record-cta { width:100%; color:var(--card-ink); border-top:1px solid #bca76f; padding-top:7px; justify-content:space-between; }
+  .scorecard .record-cta { width:100%; color:var(--card-ink); border-top:1px solid var(--line-strong); padding-top:7px; justify-content:space-between; }
   .scorecard .record-cta span { min-width:0; }
   .scorecard .record-cta :global(svg) { flex:none; }
   .stub-label { margin-bottom:5px; font:.68rem/1.3 var(--mono); color:#675b3d; }
@@ -93,7 +119,7 @@ const rounds = series === 'php' ? '/challenges/' : `/${series}/challenges/`;
   .scorecard .score-track a { width:clamp(33px,3vw,44px); height:clamp(33px,3vw,44px); place-items:center; }
   .scorecard .score-track i { display:grid; place-items:center; width:72%; height:auto; aspect-ratio:1; border-radius:50%; border:1px dashed #927a48; color:#645433; background:transparent; font:normal .68rem/1 var(--mono); }
   .scorecard .score-track [data-result=tried] i { border-style:solid; background:#e4be77; }
-  .scorecard .score-track [data-up-next] i { border-style:solid; outline:1px solid #7f7148; outline-offset:2px; }
+  .scorecard .score-track [data-up-next] i { border:1px solid var(--accent); color:white; background:var(--accent); outline:1px solid var(--accent); outline-offset:2px; }
   .scorecard .score-track i :global(svg),.scorecard .score-track :is([data-result=passed],[data-result=perfect]) i span { display:none; }
   .scorecard .score-track :is([data-result=passed],[data-result=perfect]) i :global(svg) { display:block; }
   .scorecard .score-track [data-result=passed] i { color:#fff4cd; background:#536544; border-color:#536544; }
@@ -103,11 +129,12 @@ const rounds = series === 'php' ? '/challenges/' : `/${series}/challenges/`;
   @media (max-width:480px) {
     .scorecard { margin-inline:calc(-1 * var(--page-gutter)); padding:15px var(--page-gutter); }
     .scorecard .record-values { gap:3px 12px; }
+    .round-preview { font-size:.7rem; }
     .scorecard .record-stub { padding-inline:7px; }
     .scorecard .score-track a { width:32px; height:32px; }
   }
   @media (prefers-reduced-motion:no-preference) {
     .scorecard .score-track i { transition:transform var(--transition); }
-    .scorecard .score-track a:is(:hover,:focus-visible) i { transform:rotate(-7deg); }
+    .scorecard .score-track a:is(:hover,:focus-visible) i { transform:scale(1.12) rotate(-7deg); }
   }
 </style>

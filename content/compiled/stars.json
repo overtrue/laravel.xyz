@@ -31,7 +31,7 @@
     "twitter_username": null,
     "public_repos": 11,
     "public_gists": 9,
-    "followers": 36575,
+    "followers": 36513,
     "following": 3,
     "created_at": "2010-11-01T20:15:30Z",
     "updated_at": "2026-12-06T01:07:35Z"
@@ -68,7 +68,7 @@
     "twitter_username": "freekmurze",
     "public_repos": 168,
     "public_gists": 21,
-    "followers": 5352,
+    "followers": 5288,
     "following": 17,
     "created_at": "2010-11-16T13:38:15Z",
     "updated_at": "2026-12-09T17:20:03Z"
@@ -105,7 +105,7 @@
     "twitter_username": "enunomaduro",
     "public_repos": 330,
     "public_gists": 23,
-    "followers": 9619,
+    "followers": 9554,
     "following": 9,
     "created_at": "2013-09-14T08:11:58Z",
     "updated_at": "2026-12-02T13:21:20Z"
@@ -143,7 +143,7 @@
     "twitter_username": "themsaid",
     "public_repos": 58,
     "public_gists": 13,
-    "followers": 5248,
+    "followers": 5249,
     "following": 29,
     "created_at": "2013-05-03T14:45:35Z",
     "updated_at": "2026-12-03T06:20:54Z"
@@ -180,7 +180,7 @@
     "twitter_username": "spatie_be",
     "public_repos": 640,
     "public_gists": 0,
-    "followers": 3918,
+    "followers": 3917,
     "following": 0,
     "created_at": "2014-05-09T16:26:39Z",
     "updated_at": "2026-09-08T12:11:06Z"
@@ -217,7 +217,7 @@
     "twitter_username": "driesvints",
     "public_repos": 10,
     "public_gists": 15,
-    "followers": 5496,
+    "followers": 5498,
     "following": 35,
     "created_at": "2011-02-01T12:16:19Z",
     "updated_at": "2026-12-11T08:46:47Z"
@@ -292,7 +292,7 @@
     "twitter_username": null,
     "public_repos": 93,
     "public_gists": 50,
-    "followers": 5730,
+    "followers": 5670,
     "following": 3,
     "created_at": "2013-02-22T14:58:02Z",
     "updated_at": "2026-08-09T11:31:29Z"
@@ -626,7 +626,7 @@
     "twitter_username": "jessarchercodes",
     "public_repos": 83,
     "public_gists": 5,
-    "followers": 1992,
+    "followers": 1993,
     "following": 32,
     "created_at": "2013-07-09T22:40:40Z",
     "updated_at": "2026-12-10T04:15:32Z"
@@ -700,7 +700,7 @@
     "twitter_username": "seldaek",
     "public_repos": 324,
     "public_gists": 33,
-    "followers": 4734,
+    "followers": 4735,
     "following": 1,
     "created_at": "2010-01-16T18:28:47Z",
     "updated_at": "2026-12-10T12:31:53Z"
@@ -737,7 +737,7 @@
     "twitter_username": "timacdonald87",
     "public_repos": 62,
     "public_gists": 5,
-    "followers": 1700,
+    "followers": 1701,
     "following": 1,
     "created_at": "2016-12-28T04:15:41Z",
     "updated_at": "2026-11-23T01:26:01Z"
@@ -887,7 +887,7 @@
     "twitter_username": "nicolasgrekas",
     "public_repos": 175,
     "public_gists": 29,
-    "followers": 2180,
+    "followers": 2181,
     "following": 5,
     "created_at": "2010-04-14T09:44:17Z",
     "updated_at": "2026-12-09T09:45:13Z"
@@ -924,7 +924,7 @@
     "twitter_username": "reinink",
     "public_repos": 27,
     "public_gists": 68,
-    "followers": 3442,
+    "followers": 3376,
     "following": 0,
     "created_at": "2011-06-28T18:50:23Z",
     "updated_at": "2026-12-02T15:19:24Z"
@@ -961,7 +961,7 @@
     "twitter_username": null,
     "public_repos": 82,
     "public_gists": 12,
-    "followers": 410,
+    "followers": 411,
     "following": 15,
     "created_at": "2013-02-27T11:50:57Z",
     "updated_at": "2026-11-18T20:03:34Z"
@@ -998,7 +998,7 @@
     "twitter_username": null,
     "public_repos": 178,
     "public_gists": 28,
-    "followers": 13482,
+    "followers": 13420,
     "following": 12,
     "created_at": "2013-05-02T15:35:48Z",
     "updated_at": "2026-12-07T14:54:56Z"
@@ -1036,7 +1036,7 @@
     "twitter_username": "evanyou",
     "public_repos": 198,
     "public_gists": 73,
-    "followers": 111818,
+    "followers": 111752,
     "following": 101,
     "created_at": "2010-11-28T01:05:40Z",
     "updated_at": "2026-10-29T12:18:16Z"
@@ -1074,7 +1074,7 @@
     "twitter_username": "overtrue666",
     "public_repos": 129,
     "public_gists": 31,
-    "followers": 7256,
+    "followers": 7258,
     "following": 256,
     "created_at": "2012-02-25T08:17:56Z",
     "updated_at": "2026-12-09T13:32:03Z"
@@ -1111,7 +1111,7 @@
     "twitter_username": "fabpot",
     "public_repos": 94,
     "public_gists": 12,
-    "followers": 13852,
+    "followers": 13844,
     "following": 0,
     "created_at": "2009-01-17T13:42:51Z",
     "updated_at": "2026-12-11T11:28:18Z"
@@ -1149,7 +1149,7 @@
     "twitter_username": "malfaitrobin",
     "public_repos": 69,
     "public_gists": 42,
-    "followers": 2214,
+    "followers": 2215,
     "following": 171,
     "created_at": "2012-06-09T22:00:12Z",
     "updated_at": "2026-11-25T22:50:26Z"
@@ -1186,7 +1186,7 @@
     "twitter_username": "jeffrey_way",
     "public_repos": 67,
     "public_gists": 161,
-    "followers": 17283,
+    "followers": 17284,
     "following": 0,
     "created_at": "2010-01-15T20:52:15Z",
     "updated_at": "2026-04-23T17:12:36Z"
@@ -1224,7 +1224,7 @@
     "twitter_username": null,
     "public_repos": 95,
     "public_gists": 49,
-    "followers": 3021,
+    "followers": 3022,
     "following": 91,
     "created_at": "2010-07-06T23:12:44Z",
     "updated_at": "2026-05-10T09:55:52Z"

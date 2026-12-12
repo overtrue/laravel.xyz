@@ -1,0 +1,89 @@
+---
+interface Props { art: 'web' | 'api' | 'rust' | 'go' }
+const { art } = Astro.props;
+const height = { web:326, api:265, rust:225, go:292 }[art];
+const noise = 'print-grain-' + art;
+---
+<svg class="print" preserveAspectRatio="xMidYMid slice" viewBox={'0 0 320 '+height} aria-hidden="true" focusable="false">
+  <defs>
+    <filter id={noise} x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+  </defs>
+  {art==='web' && <>
+    <defs>
+      <linearGradient id="daybreak" x2="0" y2="1">
+        <stop stop-color="#ff3600"/><stop offset=".6" stop-color="#ff7744"/><stop offset="1" stop-color="#ffe6bb"/>
+      </linearGradient>
+      <linearGradient id="stair" x2="1" y2=".35">
+        <stop stop-color="#a31e00"/><stop offset="1" stop-color="#ff4200"/>
+      </linearGradient>
+    </defs>
+    <path fill="#f43300" d="M0 0H320V326H0Z"/>
+    <path d="M36 326V164A124 124 0 0 1 284 164V326" fill="url(#daybreak)"/>
+    <g fill="none" stroke="#ffd6ae" stroke-width=".8">
+      {[0,1,2,3,4].map(i=><path opacity={.27+i*.12} d={`M${36+i*10} 326V164a${124-i*10} ${124-i*10} 0 0 1 ${248-i*20} 0V326`}/>)}
+    </g>
+    <circle class="sun" cx="160" cy="150" r="29" fill="#fff3d0"/>
+    <path fill="#ffb07e" d="M0 326 131 195H226L95 326Z"/>
+    <path d="M226 195H131l-12 12h95l-12 12h-95l-12 12h95l-12 12H83l-12 12h95l-12 12H59l-12 12h95l-12 12H35l-12 12h95l-12 12H11l-11 11h95" fill="#fff2ce"/>
+    <path d="M226 195L95 326H320V287Z" fill="url(#stair)"/>
+    <path d="M226 195L95 326H0l12-12h95l12-12H24l12-12h95l12-12H48l12-12h95l12-12H72l12-12h95l12-12H96l12-12h95l12-12h-95l11-11Z" fill="#fff0ca" opacity=".32"/>
+  </>}
+  {art==='api' && <>
+    <defs>
+      <pattern id="blueprint" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 20V0H20" fill="none" stroke="#98deff" stroke-width=".6"/></pattern>
+      <linearGradient id="data-wave" x1="0" y1="1" x2=".9" y2="0"><stop stop-color="#06185e"/><stop offset=".48" stop-color="#63cfff"/><stop offset="1" stop-color="#fff"/></linearGradient>
+    </defs>
+    <path fill="#005bf3" d="M0 0H320V265H0Z"/>
+    <path fill="url(#blueprint)" opacity=".65" d="M0 0H320V265H0Z"/>
+    <g class="wave" fill="none" stroke="url(#data-wave)" stroke-width="1.8">
+      {Array.from({length:29},(_,i)=><path d={`M-10 ${69+i*4}C100 ${69+i*4} 97 ${208-i*5.5} 160 ${208-i*5.5}S225 ${69+i*4} 330 ${69+i*4}`}/>)}
+    </g>
+    <g fill="none" stroke="#e0faff" stroke-width="1.3"><path d="M40 83V40h43m154 0h43v43M40 177v43h43m154 0h43v-43"/></g>
+    <g fill="#fff"><path d="M36 36h8v8h-8zm240 180h8v8h-8z"/><circle cx="160" cy="130" r="6"/></g>
+  </>}
+  {art==='rust' && <>
+    <defs>
+      <linearGradient id="paper-stack" x1=".25" y1="0" x2=".72" y2="1"><stop stop-color="#fffce9"/><stop offset=".6" stop-color="#bdbdb4"/><stop offset="1" stop-color="#494944"/></linearGradient>
+    </defs>
+    <path fill="#141411" d="M0 0H320V225H0Z"/>
+    <g transform="translate(162 111)">
+      {Array.from({length:12},(_,i)=><g transform={'rotate('+(-45+i*6)+')'}><rect x="-55" y="-75" width="110" height="150" fill="#1c1c19" stroke="url(#paper-stack)" stroke-width="2"/></g>)}
+      <g class="folio" transform="rotate(21)">
+        <path d="M-55-75H55V75H-55Z" fill="url(#paper-stack)"/>
+        <path fill="#141411" d="M-42-55H23v5h-65zm0 10h47v5h-47Z"/>
+        <path d="M18-75v42l9-8 9 8v-42" fill="#fc5222"/>
+        {Array.from({length:7},(_,i)=><path d={'M-42 '+(10+i*7)+'H39'} stroke="#252524" stroke-width=".8"/>)}
+      </g>
+    </g>
+  </>}
+  {art==='go' && <>
+    <defs>
+      <linearGradient id="leaves" x2="0" y2="1"><stop stop-color="#fffee1"/><stop offset="1" stop-color="#cdd4a0"/></linearGradient>
+    </defs>
+    <path fill="#898c4f" d="M0 0H320V292H0Z"/>
+    <circle cx="160" cy="146" r="118" fill="#73783d"/>
+    <g fill="none" stroke="#b5bc79" stroke-width=".75">
+      {Array.from({length:16},(_,i)=><circle cx="160" cy="146" r={120+i*5}/>)}
+    </g>
+    <path d="M42 133h236v97q-59-15-118 5-59-20-118-5Z" fill="#222611"/>
+    {[1,-1].map(dir=><g transform={'translate(160 0) scale('+dir+' 1)'}>
+      {Array.from({length:8},(_,i)=><path d={`M0 225Q${42-i*2} ${198-i*5} ${111-i*6} ${218-i*10}V${121-i*10}Q${50-i*2} ${102-i*4} 0 145Z`} stroke="#444722" stroke-width="1.2" fill="url(#leaves)"/>)}
+    </g>)}
+    <path class="leaf" d="M160 225V145Q157 77 189 43V126Q167 167 160 225Z" fill="#faffdc"/>
+  </>}
+  <path d={'M0 0H320V'+height+'H0Z'} filter={'url(#'+noise+')'} opacity=".45" style="mix-blend-mode:overlay"/>
+</svg>
+<style>
+  .print { display:block; width:100%; isolation:isolate; }
+  @media(hover:hover) and (prefers-reduced-motion:no-preference) {
+    .sun,.wave,.folio,.leaf { transition:transform .65s cubic-bezier(.2,.75,.25,1); }
+    .wave { transform-origin:center; } .leaf { transform-origin:160px 225px; }
+    :global(a:is(:hover,:focus-visible)) .sun { transform:translateY(-23px); }
+    :global(a:is(:hover,:focus-visible)) .wave { transform:scale(1.13); }
+    :global(a:is(:hover,:focus-visible)) .folio { transform:rotate(31deg); }
+    :global(a:is(:hover,:focus-visible)) .leaf { transform:rotate(-16deg); }
+  }
+</style>

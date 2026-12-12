@@ -4,7 +4,8 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import ProjectStage from '../components/ProjectStage.astro';
 import CoverArt from '../components/CoverArt.astro';
-import { tracks, learningStarts } from '../data/roadmap';
+import PathPrint from '../components/PathPrint.astro';
+import { learningStarts } from '../data/roadmap';
 import LearningResume from '../components/LearningResume.astro';
 import QuickLab from '../components/QuickLab.astro';
 import RequestEngine from '../components/RequestEngine.astro';
@@ -19,6 +20,12 @@ import { getLocale, localize } from '../lib/locale';
 const { locale, t, href } = localize(getLocale(Astro.url.pathname));
 const courses = await getCourses(locale);
 const paths = learningStarts.map(start => ({...start, url:href('/courses/') + '?route=' + start.track + '&level=' + start.skill}));
+const pathsToExplore = [
+  { art:'web', title:t('Laravel fundamentals','Laravel 基础'), url:paths[0].url, description:t('Build your first task list with routes, Blade and a database.','从路由、Blade 到数据库，做出第一份任务清单。'), action:t('Start from scratch','从零开始') },
+  { art:'api', title:t('JSON APIs','JSON 接口'), url:paths[1].url, description:t('Add an API to your app and test who can edit each task.','给应用加上 API，再测试谁能修改任务。'), action:t('Build an API','开始进阶') },
+  { art:'rust', title:'Laravel Rust', url:href('/rust/'), description:t('Write a notebook app in Rust, from the first build to deployment.','用 Rust 写一个笔记本，从第一次编译到部署。'), action:t('Explore Rust','学习 Rust') },
+  { art:'go', title:'Laravel Go', url:href('/go/'), description:t('Create a reading room with a searchable book catalogue.','用 Go 搭建共读书架，支持检索和推荐书目。'), action:t('Explore Go','学习 Go') },
+] as const;
 const tools = getTools(locale);
 const projects = getOpenSourceProjects(locale);
 const people = ['jessarcher','jeffreyway','taylorotwell'].map(id => getFeaturedPeople(locale).find(person => person.id === id)!);
@@ -27,26 +34,32 @@ const description = communityMission(locale) + ' ' + t('Free lessons for your fi
 <Base title={t('Home', '首页')} {description} home>
   <section class="frontispiece" aria-labelledby="home-title">
     <div class="shell hero-inner"><div class="hero-copy">
-      <a class="mission" href={href('/about/')}><i aria-hidden="true"></i>{adsEnabled ? t('Independent Laravel community','独立 Laravel 社区') : t('Independent, nonprofit community','独立非营利社区')}</a>
-      <h1 id="home-title"><span>{t('Learn Laravel','从零开始')}</span>{' '}<span>{t('by building.','动手学 Laravel。')}</span></h1>
-      <p>{t('Build a task list from your first route to a working API. Start in your browser, for free.', '从一条路由做出任务清单，再给它加上 API。所有课程免费，打开浏览器就能练。')}</p>
+      <h1 id="home-title">{t('Learn Laravel by building your first web app.', '动手做一个应用，学会 Laravel。')}</h1>
+      <p>{t('Start with a single route. Turn it into a task list, save your first record, then build a JSON API.', '从一条路由开始，做出任务清单，保存第一条记录，再写一个 JSON 接口。')}</p>
+      <p><a href={href('/about/')}>{adsEnabled ? t('Independent community','独立社区') : t('Nonprofit community','独立非营利社区')}</a><a href={href('/courses/')+'#course-library'}>{t('Free courses','全部课程免费')}</a></p>
       <div class="hero-actions"><LearningResume home/><a class="inline-link" data-home-secondary href={paths[1].url}><span>{t('Build on the basics','从基础进阶')}</span> <Icon name="right" size={16}/></a></div>
       <small class="return-hint" data-home-resume-context hidden></small>
     </div><RequestEngine/></div>
   </section>
 
-  <section class="shell path-section" aria-labelledby="shelf-title" data-path-picker>
-    <div class="path-intro"><h2 id="shelf-title">{t('Choose your','选择你的')} <em>{t('learning path.','学习路线。')}</em></h2>
-      <a class="inline-link" href={href('/courses/')+'#course-library'}>{t('All '+courses.length+' PHP courses','全部 '+courses.length+' 门 PHP 课程')} <Icon name="right" size={15}/></a>
-    </div>
-    <ul id="featured-courses" role="list">{paths.map(path => <li><a class="path-row" data-path={path.track} href={path.url}>
-      <span class="path-icon"><Icon name={tracks[path.track].icon} size={20}/></span><strong>{path.label[locale]}</strong>
-      <span class="path-goal">{path.track==='web' ? t('Routes, Blade and a task list','路由、Blade 和任务清单') : t('A JSON API with access tests','JSON API 和权限测试')}</span><Icon name="chevron" size={16}/>
-    </a></li>)}
-      <li><a class="path-row blade" href={href('/courses/blade-components/')}><span class="path-icon"><Icon name="boxes" size={20}/></span><strong>{t('Blade components','Blade 组件实战')}</strong><span class="path-goal">{t('Build a notice with live previews','动手做一个提示框，实时预览')}</span><Icon name="chevron" size={16}/></a></li>
-      <li><a class="path-row rust" href={href('/rust/')}><span class="path-icon"><Icon name="terminal" size={20}/></span><strong id="rust-entry-title">Laravel Rust <small>{t('Beta','测试版')}</small></strong><span class="path-goal">{t('Build a notebook in Rust','用 Rust 写一个笔记本')}</span><Icon name="chevron" size={16}/></a></li>
-      <li><a class="path-row go" href={href('/go/')}><span class="path-icon"><Icon name="books" size={20}/></span><strong>Laravel Go <small>{t('Beta','测试版')}</small></strong><span class="path-goal">{t('Build a reading room in Go','用 Go 搭一个共读书架')}</span><Icon name="chevron" size={16}/></a></li>
+  <section class="path-section" aria-labelledby="shelf-title" data-path-picker>
+    <h2 class="sr-only" id="shelf-title">{t('Choose your learning path','选择你的学习路线')}</h2>
+    <ul id="featured-courses" role="list">
+      {pathsToExplore.map(path => <li>
+        <a class="path-row" data-path={path.art==='web'||path.art==='api'?path.art:undefined} href={path.url}>
+          <PathPrint art={path.art}/>
+          <div class="path-copy">
+            <h3>{path.title}{(path.art==='rust'||path.art==='go') && <small>{t('Beta','测试版')}</small>}</h3>
+            <p>{path.description}</p>
+            <span>{path.action} <Icon name="chevron" size={14}/></span>
+          </div>
+        </a>
+      </li>)}
     </ul>
+    <div class="path-foot">
+      <a class="inline-link" href={href('/courses/')+'#course-library'}>{t('All '+courses.length+' PHP courses','全部 '+courses.length+' 门 PHP 课程')} <Icon name="right" size={15}/></a>
+      <a class="inline-link" href={href('/courses/blade-components/')}>{t('Blade component workshop','Blade 组件实战')} <Icon name="right" size={15}/></a>
+    </div>
   </section>
 
   <div class="shell home-lab"><QuickLab id="blade"/><a class="text-link challenge-trail-link" href={href('/challenges/')}><Icon name="flag" size={16}/>{t('Play the course challenges','进入课程闯关')} <Icon name="right" size={15}/></a></div>
@@ -78,51 +91,43 @@ const description = communityMission(locale) + ' ' + t('Free lessons for your fi
 </Base>
 
 <style>
-  .frontispiece { border-bottom:1px solid var(--line); }
-  .hero-inner { display:grid; grid-template-columns:minmax(0,.87fr) minmax(0,1.13fr); align-items:center; gap:clamp(22px,3.6vw,58px); padding-block:clamp(38px,4.7vw,74px); }
-  .hero-copy { min-width:0; }
-  .mission,.spread-label { display:inline-flex; align-items:center; gap:9px; color:var(--muted); font-size:.83rem; }
-  .mission { min-height:26px; }.mission i { width:7px; height:7px; background:var(--signal); border-radius:50%; }
-  .mission:hover { color:var(--ink); text-decoration:underline; text-underline-offset:3px; }
-  .hero-inner h1 { margin:20px 0; font:570 clamp(2.5rem,5.55vw,4.95rem)/1.015 var(--display); letter-spacing:-.061em; }
-  .hero-inner h1:lang(zh-CN) { font-size:clamp(2.35rem,4.1vw,3.7rem); line-height:1.12; letter-spacing:-.045em; }
-  .hero-inner h1 span { display:block; }
-  .hero-inner h1 span:last-child { color:#df3c25; }
-  .hero-inner h1:lang(en) span:last-child { font-family:Georgia,serif; font-style:italic; font-weight:400; letter-spacing:-.065em; line-height:1.06; }
-  .hero-copy .mission { font:500 .76rem/1.5 var(--mono); }
-  .hero-actions :global(.primary) { min-height:48px; padding-inline:20px; }
-  .path-section { position:relative; }
-  .path-section .path-intro h2 { font-size:clamp(1.9rem,3.5vw,3.2rem); line-height:1.06; letter-spacing:-.05em; }
-  .path-section .path-intro h2:lang(zh-CN) { letter-spacing:-.025em; line-height:1.22; }
-  .path-row { transition:background var(--transition),padding var(--transition); }
-  @media(hover:hover) { .path-row:hover { padding-inline:10px; } }
-  .hero-inner p,.workshop-copy p { max-width:48ch; margin:0; color:var(--muted); font-size:var(--lead); line-height:1.56; text-wrap:pretty; }
-  .hero-inner p { max-width:39ch; }
-  .hero-inner p:lang(zh-CN) { max-width:23em; }
-  .hero-actions { display:flex; flex-wrap:wrap; gap:4px 23px; align-items:center; margin-top:23px; }
-  .return-hint { display:block; margin-top:8px; color:var(--muted); font-size:.83rem; }
-  .inline-link { display:inline-flex; align-items:center; gap:7px; min-height:40px; width:fit-content; font-size:.9rem; font-weight:550; }
+  .hero-inner { display:grid; grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr); gap:clamp(36px,6vw,88px); align-items:center; padding-block:clamp(70px,8vw,124px); }
+  .hero-copy { max-width:505px; min-width:0; }
+  .hero-inner h1 { margin:0 0 28px; font:510 clamp(2.15rem,2.9vw,2.65rem)/1.16 var(--display); letter-spacing:-.043em; max-width:23ch; }
+  .hero-inner h1:lang(zh-CN) { letter-spacing:-.028em; line-height:1.28; max-width:10em; }
+  .hero-inner p,.workshop-copy p { max-width:47ch; margin:0; color:var(--muted); font-size:var(--lead); line-height:1.58; text-wrap:pretty; }
+  .hero-inner p+p { margin-top:18px; font-size:.92rem; display:flex; flex-wrap:wrap; gap:4px 18px; }
+  .hero-copy p a+a { position:relative; }
+  .hero-copy p a+a::before { content:'·'; position:absolute; left:-11px; color:var(--muted); }
+  .hero-copy p a { text-decoration:underline; text-decoration-color:#bdbcb5; text-underline-offset:4px; color:var(--ink); }
+  .hero-copy p a:hover { text-decoration-color:currentColor; }
+  .hero-actions { display:flex; flex-wrap:wrap; align-items:center; gap:9px 14px; margin-top:32px; }
+  .hero-actions :global(.button),.hero-actions .inline-link { min-height:41px; font-size:.88rem; padding:9px 16px; }
+  .hero-actions .inline-link { border:1px solid var(--line); }
+  .hero-actions .inline-link:hover { background:var(--wash); text-decoration:none; }
+  .return-hint { display:block; margin-top:10px; color:var(--muted); font-size:.85rem; }
+  .inline-link,.path-copy span { display:inline-flex; align-items:center; gap:7px; min-height:40px; width:fit-content; font-size:.9rem; font-weight:520; }
   .inline-link:hover { text-decoration:underline; text-underline-offset:4px; }
-  .inline-link :global(svg),.path-row > :global(svg) { transition:translate var(--transition); }
-  .inline-link:hover :global(svg),.path-row:hover > :global(svg) { translate:3px 0; }
-  .path-section,.workshop,.people-inner { display:grid; grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr); column-gap:clamp(26px,6vw,86px); align-items:center; padding-block:var(--section-space); }
-  .path-intro h2,.people-lead h2,.workshop h2 { margin:0; font:540 var(--section-title)/1.16 var(--display); letter-spacing:var(--section-tracking); }
-  .path-intro em,.people-lead em,.workshop em { display:block; font-style:normal; font-weight:inherit; color:var(--muted); }
-  .path-intro .inline-link { margin-top:9px; }
+  .inline-link :global(svg),.path-copy :global(svg) { transition:translate var(--transition); }
+  .inline-link:hover :global(svg),.path-row:hover :global(.path-copy svg) { translate:3px 0; }
   .path-section ul,.people-inner ul { margin:0; padding:0; list-style:none; }
-  .path-row { display:grid; grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto; align-items:center; gap:clamp(9px,1.8vw,24px); min-height:70px; padding:9px 2px; border-top:1px solid var(--line); }
-  .path-section li:last-child .path-row { border-bottom:1px solid var(--line); }
+  .path-section ul { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-bottom:1px solid var(--line); }
+  .path-section li+li { border-left:1px solid var(--line); }
+  .path-row { display:flex; flex-direction:column; height:100%; transition:background-color var(--transition); }
+  .path-row:focus-visible { outline-offset:-3px; }
   .path-row:hover { background:var(--wash); }
-  .path-icon { display:grid; place-content:center; width:35px; aspect-ratio:1; background:var(--accent-wash); color:var(--accent); }
-  [data-path="api"] .path-icon { background:var(--blue-wash); color:var(--blue); }
-  .blade .path-icon { background:#efebff; color:#6540a7; }
-  .go .path-icon { background:#e8f0e9; color:#164f50; }
-  .rust .path-icon { background:var(--olive-wash); color:var(--olive); }
-  .path-row strong { font-weight:550; font-size:1.04rem; letter-spacing:-.02em; }
-  .path-row strong small { font:400 .69rem var(--mono); color:var(--muted); }
-  .path-goal { color:var(--muted); font-size:.88rem; line-height:1.45; }
-  .home-lab { margin-bottom:var(--section-space); }.challenge-trail-link { margin-top:8px; }
-  .people-spread { background:#f5f5f1; border-block:1px solid var(--line); }
+  .path-copy { flex:1; display:flex; flex-direction:column; padding:clamp(20px,2.25vw,32px); padding-bottom:20px; }
+  .path-copy h3 { display:flex; flex-wrap:wrap; gap:9px; align-items:center; font-size:1.17rem; font-weight:530; letter-spacing:-.024em; }
+  .path-copy small { font:400 .72rem var(--mono); color:var(--muted); }
+  .path-copy p { color:var(--muted); margin:10px 0 28px; font-size:1rem; line-height:1.55; }
+  .path-copy span { margin-top:auto; }
+  .path-foot { padding:9px var(--page-gutter); display:flex; gap:0 20px; justify-content:space-between; flex-wrap:wrap; border-bottom:1px solid var(--line); }
+  .workshop,.people-inner { display:grid; grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr); column-gap:clamp(26px,6vw,86px); align-items:center; padding-block:var(--section-space); }
+  .spread-label { display:inline-flex; align-items:center; gap:9px; color:var(--muted); font-size:.83rem; }
+  .people-lead h2,.workshop h2 { margin:0; font:510 var(--section-title)/1.24 var(--display); letter-spacing:var(--section-tracking); }
+  .people-lead em,.workshop em { font-style:normal; font-weight:inherit; color:var(--muted); }
+  .home-lab { margin-block:var(--section-space); }.challenge-trail-link { margin-top:12px; font-size:.88rem; color:var(--ink); }
+  .people-spread { background:var(--paper); border-block:1px solid var(--line); }
   .people-inner { align-items:start; }.people-lead h2,.workshop h2 { margin:12px 0; }
   .people-inner ul { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(10px,2vw,28px); }
   .people-inner li { min-width:0; }.face { aspect-ratio:1.15; overflow:hidden; background:var(--line); }
@@ -136,31 +141,40 @@ const description = communityMission(locale) + ' ' + t('Free lessons for your fi
   .bookends a+a { border-left:1px solid var(--line); }.bookends a:hover { background:var(--wash); }
   .bookends small { font-size:.8rem; color:var(--muted); }.bookends h2 { margin-top:4px; font:550 clamp(1.25rem,1.8vw,1.6rem)/1.15 var(--display); }
   .object-print { height:77px; }.object-print :global(svg) { height:100%; }
-  @media (max-width:800px) {
-    .hero-inner { grid-template-columns:1fr; gap:26px; padding-block:clamp(28px,5vw,42px) 0; }
-    .hero-inner h1,.hero-inner h1:lang(zh-CN) { margin:12px 0 13px; font-size:clamp(2.38rem,6.8vw,3.45rem); }
-    .hero-actions { margin-top:17px; column-gap:15px; }
-    .hero-inner :global(.engine) { margin-inline:calc(-1 * var(--page-gutter)); }
-    .hero-inner p { max-width:42ch; }
+  @media(max-width:960px) {
+    .path-section ul { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .path-section li:nth-child(odd) { border-left:0; }
+    .path-copy { padding:22px var(--page-gutter); }
   }
-  @media (max-width:760px) {
-    .path-section,.workshop,.people-inner { grid-template-columns:1fr; gap:18px; }
-    .path-intro { display:flex; align-items:baseline; justify-content:space-between; gap:6px 18px; flex-wrap:wrap; }
-    .path-intro em,.people-lead em,.workshop em { display:inline; }
-    .path-intro .inline-link { margin:0; }
+  @media(max-width:800px) {
+    .hero-inner { grid-template-columns:1fr; padding-block:48px 36px; gap:38px; }
+    .hero-inner h1 { margin-bottom:19px; font-size:clamp(1.82rem,5vw,2.2rem); }
+    .hero-actions { margin-top:24px; }
+    .hero-inner :global(.engine) { width:min(100%,510px); justify-self:center; }
+  }
+  @media(max-width:760px) {
+    .workshop,.people-inner { grid-template-columns:1fr; gap:18px; }
     .people-lead h2,.workshop h2 { margin:8px 0; }
     .bookends { grid-template-columns:1fr; }.bookends a+a { border-left:0; border-top:1px solid var(--line); }.bookends a { padding-inline:0; }
   }
-  @media (max-width:520px) {
-    .path-row { grid-template-columns:35px minmax(0,1fr) 16px; gap:2px 12px; padding:12px 1px; min-height:66px; }
-    .path-icon { grid-row:1 / 3; }.path-goal { grid-column:2; }.path-row > :global(svg) { grid-column:3; grid-row:1 / 3; }
+  @media(max-width:550px) {
+    .path-section ul { grid-template-columns:1fr; padding-inline:var(--page-gutter); }
+    .path-section li+li { border:0; }
+    .path-row :global(.print) { height:auto; aspect-ratio:1.45; object-fit:cover; }
+    .path-copy { padding:18px 0 28px; }
+    .path-copy p { margin:7px 0 12px; }
+    .hero-actions { gap:8px; }
+    .hero-actions :global(.button),.hero-actions .inline-link { font-size:.83rem; padding-inline:11px; }
     .people-inner ul { column-gap:10px; }.person-link small { font-size:.77rem; }
   }
-  @media (max-width:400px) {
-    .hero-actions { gap:2px 13px; }.hero-actions .inline-link { font-size:.85rem; }.hero-actions :global(.button) { padding-inline:11px; }
+  @media(max-width:385px) {
+    .hero-copy p+p { font-size:.83rem; gap:3px 13px; }
+    .hero-copy p a+a::before { left:-8px; }
+    .hero-inner h1 { font-size:1.7rem; }
   }
-  @media (max-width:374px) { .hero-inner h1,.hero-inner h1:lang(zh-CN) { font-size:2.12rem; } }
-  @media (prefers-reduced-motion:reduce) {
-    .person-link:hover .face :global(img) { transform:none; }.inline-link:hover :global(svg),.path-row:hover > :global(svg) { translate:none; }
+  @media(max-width:355px) {
+    .hero-actions .inline-link { padding-inline:4px; border-color:transparent; }
+    .hero-actions .inline-link :global(svg) { display:none; }
   }
+  @media(prefers-reduced-motion:reduce) { .person-link:hover .face :global(img) { transform:none; } }
 </style>

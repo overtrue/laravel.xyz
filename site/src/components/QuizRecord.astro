@@ -10,7 +10,7 @@ const stops = series === 'php' ? quizStops(locale) : seriesStops(series, locale)
 const rounds = series === 'php' ? '/challenges/' : `/${series}/challenges/`;
 ---
 <section class:list={['quiz-record',{scorecard:hub}]} data-quiz-record data-rounds={rounds} data-stops={JSON.stringify(stops)} aria-label={t('Your challenge record','我的闯关战绩')}>
-  {hub && <svg class="record-field" viewBox="0 0 600 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#819181" stroke-width=".85">{Array.from({length:12},(_,i)=><path transform={'translate('+i*7+' '+(-i*2)+')'} d="M-125 83Q13-52 122 34t115 130q67 102 218 19t243 50"/>)}</g></svg>}
+  {hub && <svg class="record-field" viewBox="0 0 600 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#9b987e" stroke-width=".85">{Array.from({length:12},(_,i)=><path transform={'translate('+i*7+' '+(-i*2)+')'} d="M-125 83Q13-52 122 34t115 130q67 102 218 19t243 50"/>)}</g></svg>}
   <div class="record-main">
   <div class="record-head"><Icon name="flag" size={18}/><strong>{t('Your challenge record','我的闯关战绩')}</strong></div>
   <div class="record-values"><p><b data-clears>0</b><span> / {stops.length} {t('cleared','关已通过')}</span></p><p><b data-total-score>0</b><span> / {stops.length * 100} {t('pts','分')}</span></p></div>
@@ -74,14 +74,14 @@ const rounds = series === 'php' ? '/challenges/' : `/${series}/challenges/`;
   .score-track a:hover i,.score-track a:focus-visible i { outline:1px solid #fff; outline-offset:2px; }
   .record-cta { width:fit-content; min-height:36px; font-size:.88rem; font-weight:600; color:var(--night-ink); }
   .record-cta:hover { text-decoration:underline; } .record-cta:focus-visible,.score-track a:focus-visible { outline-color:white; }
-  .scorecard { --card-paper:#ffe1b9; --card-ink:var(--ink); position:relative; isolation:isolate; overflow:hidden; display:grid; grid-template-columns:minmax(0,1fr) auto; align-content:center; border:0; background:var(--night); padding:clamp(17px,3vw,43px); color:var(--card-ink); }
+  .scorecard { --card-paper:#fff2de; --card-ink:var(--ink); position:relative; isolation:isolate; overflow:hidden; display:grid; grid-template-columns:minmax(0,1fr) auto; align-content:center; border:0; background:var(--night); padding:clamp(17px,3vw,43px); color:var(--card-ink); }
   .record-field { position:absolute; inset:0; width:100%; height:100%; z-index:-1; }
   .scorecard .record-main,.scorecard .record-stub { background:var(--card-paper); }
-  .scorecard .record-main { padding:clamp(14px,2vw,26px); mask-image:radial-gradient(circle at 0 50%,transparent 6px,#000 6.8px); }
-  .scorecard .record-stub { display:flex; flex-direction:column; justify-content:center; align-items:center; padding:13px clamp(10px,1.5vw,22px); background:#ffce94; border-left:1px dashed #a68f58; mask-image:radial-gradient(circle at 100% 50%,transparent 6px,#000 6.8px); }
+  .scorecard .record-main { display:flex; flex-direction:column; justify-content:space-between; padding:clamp(14px,2vw,26px); mask-image:radial-gradient(circle at 0 50%,transparent 6px,#000 6.8px); }
+  .scorecard .record-stub { display:flex; flex-direction:column; justify-content:center; align-items:center; padding:13px clamp(10px,1.5vw,22px); background:#ffdfb7; border-left:1px dashed #a68f58; mask-image:radial-gradient(circle at 100% 50%,transparent 6px,#000 6.8px); }
   .scorecard .record-head { color:#514f37; font-size:.83rem; }
   .scorecard .record-head strong { font-weight:520; }
-  .scorecard .record-values { margin:15px 0; gap:5px 21px; }
+  .scorecard .record-values { margin:18px 0; gap:5px 21px; }
   .scorecard .record-values p { color:#5a543c; }
   .scorecard .record-values b { color:var(--card-ink); font-size:clamp(1.8rem,3.2vw,3.15rem); }
   .scorecard .record-cta { width:100%; color:var(--card-ink); border-top:1px solid #bca76f; padding-top:7px; justify-content:space-between; }

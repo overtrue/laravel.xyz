@@ -83,6 +83,25 @@ const currentMore = mobileMore.find(item => englishPath.startsWith(item.path));
   </head>
   <body>
     <a class="skip-link" href="#main">{t('Skip to content', '跳至内容')}</a>
+    {home && <aside class="course-news" data-course-news>
+      <span>{t('Free Blade workshop','新课上线 · 免费学 Blade 组件')}</span>
+      <a href={href('/courses/blade-components/')}>{t('View course','查看课程')}</a>
+      <button type="button" hidden aria-label={t('Dismiss announcement','关闭通知')}><Icon name="close" size={16}/></button>
+      <script is:inline>
+        (() => {
+          const notice = document.currentScript.parentElement;
+          const close = notice.querySelector('button');
+          const key = 'orbit:hide:blade-components';
+          try { notice.hidden = localStorage.getItem(key) === '1'; } catch {}
+          close.hidden = false;
+          close.onclick = () => {
+            notice.hidden = true;
+            try { localStorage.setItem(key, '1'); } catch {}
+            document.querySelector('.brand')?.focus({preventScroll:true});
+          };
+        })();
+      </script>
+    </aside>}
     <header class="site-header">
       <div class="shell header-inner">
         <Brand />

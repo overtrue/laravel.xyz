@@ -84,11 +84,11 @@ const labels = [t('Sun','太阳'),t('Moon','月亮'),t('Planet','行星'),t('Com
 <style>
   .identity,.who a,nav,.edit-heading { display:flex; align-items:center; }
   .identity { gap:20px; padding-block:clamp(26px,4vw,54px); }
-  .portrait { position:relative; flex:none; background:none; border:0; padding:0; width:clamp(64px,7vw,92px); }
+  .portrait { position:relative; flex:none; background:none; border:0; padding:0; width:clamp(60px,6vw,80px); }
   .portrait i { display:grid; place-content:center; position:absolute; bottom:-1px; right:-1px; width:26px; height:26px; border-radius:50%; color:white; background:var(--ink); border:2px solid var(--paper); }
   .portrait:hover i { background:var(--accent); }
   .who { min-width:0; margin-right:auto; }
-  .who h1 { font-weight:570; overflow-wrap:anywhere; font-size:clamp(1.8rem,3.5vw,3.3rem); }
+  .who h1 { font-weight:510; overflow-wrap:anywhere; font-size:var(--page-title); }
   .who a { gap:6px; min-height:32px; font-size:.85rem; color:var(--muted); }
   .who a:hover { color:var(--accent); }
   nav { flex:none; }

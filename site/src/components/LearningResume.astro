@@ -17,7 +17,7 @@ const first = courses.find(course => course.id === 'php-composer')!.lessons[0];
 <div class:list={['resume', { 'resume-home':home }]} data-learning-resume={home ? 'home' : 'orbit'}>
   {!home && <><div class="resume-eyebrow"><Icon name="route" size={16}/><span data-resume-kicker>{t('Your next lesson','下一课')}</span></div><h2 data-resume-title>{first.title}</h2><p data-resume-meta>{t('Free course','免费课程')} · {first.minutes} {t('min','分钟')}</p></>}
   {!home && <div class="course-progress" data-resume-progress hidden><progress value="0" max="1" aria-label={t('Learning progress','学习进度')}></progress><small></small></div>}
-  <a class="button primary" data-resume-link href={href('/learn/' + first.id + '/')}><span>{home ? t('Try my first route','试试第一条路由') : t('Start the lesson','开始这节课')}</span><Icon name="right" size={17}/></a>
+  <a class="button primary" data-resume-link href={href('/learn/' + first.id + '/')}><span>{home ? t('Try a route','试试第一条路由') : t('Start the lesson','开始这节课')}</span><Icon name="right" size={17}/></a>
   {!home && <a class="resume-map" href={href('/courses/')}>{t('Choose a route','选择路线')}</a>}
   <script type="application/json" data-learning-index set:html={JSON.stringify(courses).replaceAll('<','\\u003c')}/>
 </div>
@@ -96,7 +96,7 @@ const first = courses.find(course => course.id === 'php-composer')!.lessons[0];
 <style>
 .resume { min-width:0; }
 .resume-eyebrow { display:flex; align-items:center; gap:8px; color:var(--night-muted); font:.75rem/1.5 var(--mono); }
-.resume h2 { margin:20px 0 12px; font:530 clamp(1.65rem,3.2vw,3.1rem)/1.12 var(--display); max-width:20ch; letter-spacing:-.045em; text-wrap:pretty; }
+.resume h2 { margin:20px 0 12px; font:510 clamp(1.5rem,2.5vw,2.24rem)/1.18 var(--display); max-width:21ch; letter-spacing:var(--title-tracking); text-wrap:pretty; }
 .resume h2:lang(zh-CN) { line-height:1.26; }
 .resume p { margin:0 0 21px; color:var(--night-muted); font-size:.9rem; line-height:1.55; }
 .resume:not(.resume-home) .button { background:var(--paper); color:var(--ink); border-color:var(--paper); }

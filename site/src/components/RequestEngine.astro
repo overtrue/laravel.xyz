@@ -79,35 +79,30 @@ const steps = [
   }
 </script>
 <style>
-  .engine { margin:0; min-width:0; }
-  .engine-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:45px; }
-  .engine-bar strong { font:600 .94rem/1.4 var(--sans); }
-  .run { display:inline-flex; align-items:center; gap:7px; min-height:42px; border:0; padding:0 2px 0 10px; background:transparent; color:var(--ink); font-size:.84rem; font-weight:570; }
-  .run :global(svg) { border-radius:50%; padding:5px; width:23px; height:23px; background:var(--signal); color:white; transition:transform var(--transition); }
-  .run:hover :global(svg) { transform:scale(1.1); }
+  .engine { margin:0; position:relative; min-width:0; }
+  .engine-bar strong { font:500 1rem/1.4 var(--sans); }
+  .engine-bar { display:flex; justify-content:space-between; align-items:center; }
+  .run { display:flex; gap:8px; align-items:center; border:1px solid var(--line); padding:6px 11px; color:var(--ink); background:var(--surface); font-size:.83rem; font-weight:500; min-height:34px; transition:border-color var(--transition); }
+  .run :global(svg) { color:var(--signal); }
+  .run:hover { border-color:var(--control-border); }
   fieldset { min-inline-size:0; margin:0; padding:0; border:0; }
-  .sequence { position:relative; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
-  .plate { display:none; grid-column:1/-1; grid-row:1; aspect-ratio:600/320; overflow:hidden; }
+  .sequence { display:grid; position:relative; grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .plate { display:none; grid-column:1/-1; grid-row:1; aspect-ratio:576/210; margin-block:5px; }
   input:checked + .step + .plate { display:block; }
-  .step { grid-column:var(--col); grid-row:2; position:relative; display:flex; align-items:center; gap:8px; min-height:47px; min-width:0; border-bottom:1px solid var(--line-strong); cursor:pointer; }
-  .step small { font:.69rem/1.4 var(--mono); color:var(--muted); }
-  .step strong { font-size:.94rem; font-weight:600; }
-  .step[for="inspect-route"] { --stage-ink:var(--accent); }
-  .step[for="inspect-blade"] { --stage-ink:var(--ink); }
-  .step[for="inspect-browser"] { --stage-ink:var(--blue); }
-  .step::after { content:''; position:absolute; inset:auto 0 -1px; height:2px; background:var(--stage-ink); transform:scaleX(0); transition:transform var(--transition); transform-origin:left; }
+  .step { grid-column:var(--col); grid-row:2; position:relative; min-height:42px; display:flex; justify-content:center; align-items:center; gap:9px; cursor:pointer; border-bottom:1px solid var(--line); color:var(--muted); }
+  .step strong { font-size:.9rem; font-weight:500; }
+  .step small { font:.69rem var(--mono); }
+  .step::after { content:''; height:1px; position:absolute; inset:auto 0 -1px; background:var(--signal); transform:scaleX(0); transition:transform var(--transition); transform-origin:left; }
   input:checked + .step::after { transform:scaleX(1); }
-  input:checked + .step strong,.step:hover strong { color:var(--stage-ink); }
+  input:checked + .step,.step:hover { color:var(--ink); }
+  input:checked + .step small { color:var(--accent); }
   input:focus-visible + .step { outline:2px solid var(--blue); outline-offset:-3px; }
-  .step-note { display:none; grid-column:1/-1; grid-row:3; align-content:start; gap:3px; margin:0; padding-top:12px; min-height:4.9em; color:var(--muted); font-size:.87rem; line-height:1.45; }
-  .step-note code { color:var(--ink); font:.71rem/1.5 var(--mono); }
-  input:checked + .step + .plate + .step-note { display:grid; }
-  @media(max-width:800px) {
-    .engine { border-top:1px solid var(--line); }
-    .engine-bar,.step-note { padding-inline:var(--page-gutter); }
-    .step { padding-inline:var(--page-gutter); }
-    .step-note { padding-block:10px 13px; min-height:5em; }
-    .plate { max-height:345px; }
+  .step-note { display:none; grid-area:3/1/4/-1; margin:0; min-height:4.3em; padding-top:13px; color:var(--muted); font-size:.875rem; line-height:1.5; text-wrap:pretty; }
+  .step-note code { font:.78rem var(--mono); color:var(--ink); margin-right:10px; }
+  input:checked + .step + .plate + .step-note { display:block; }
+  @media(max-width:375px) {
+    .engine-bar strong { font-size:.9rem; }
+    .run { white-space:nowrap; font-size:.78rem; gap:5px; padding-inline:8px; }
   }
-  @media(prefers-reduced-motion:reduce) { .run:hover :global(svg) { transform:none; } }
+  @media(max-width:480px) { .step-note { min-height:5.5em; } .step-note code { display:block; margin-bottom:5px; } }
 </style>

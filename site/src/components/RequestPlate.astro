@@ -3,77 +3,67 @@ import { getLocale, localize } from '../lib/locale';
 interface Props { stage:'route'|'blade'|'browser' }
 const { stage } = Astro.props;
 const { t } = localize(getLocale(Astro.url.pathname));
-const prefix = 'scene-' + stage;
-const files = {
-  route: ['routes/web.php', "Route::get('/tasks',", "  fn () => view('tasks.index',", "  ['tasks' => Task::all()]));"],
-  blade: ['tasks/index.blade.php', '@foreach ($tasks as $task)', '  <li>{{ $task->title }}</li>', '@endforeach'],
-  browser: ['Response · 200 OK', '<ul>', '  <li>Read the first chapter</li>', '</ul>'],
-};
-const [file,...lines] = files[stage];
-const stars = [[35,82,6],[471,47,7],[559,112,11],[82,263,7],[409,300,5],[274,30,5],[526,269,5],[128,42,3]];
+const prefix = 'pipeline-'+stage;
 ---
-<svg class={'request-plate '+stage} data-module={stage} viewBox="0 0 600 320" aria-hidden="true" focusable="false">
+<svg class={'request-plate '+stage} data-module={stage} viewBox="0 0 576 210" aria-hidden="true" focusable="false">
   <defs>
-    <pattern id={prefix+'-dots'} width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".85" fill="#a4afde" opacity=".32"/></pattern>
-    <pattern id={prefix+'-shade'} width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4 4 0" stroke="#321c3d" stroke-width="1.2"/></pattern>
-    <linearGradient id={prefix+'-sun'} x2="0" y2="1"><stop stop-color="#ffbe78"/><stop offset=".48" stop-color="#ff6846"/><stop offset="1" stop-color="#fc3837"/></linearGradient>
+    <pattern id={prefix+'-dots'} width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r=".85" fill="#cccac2"/></pattern>
+    <pattern id={prefix+'-shade'} width="4" height="4" patternUnits="userSpaceOnUse"><path d="M-1 1 1-1m-1 5 4-4m-1 5 2-2" stroke="currentColor" stroke-width=".8"/></pattern>
+    <radialGradient id={prefix+'-fade'}><stop offset=".5" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+    <mask id={prefix+'-mask'}><rect width="576" height="210" fill={'url(#'+prefix+'-fade)'}/></mask>
   </defs>
-  <path fill="#19192b" d="M0 0H600V320H0z"/>
-  <path fill={'url(#'+prefix+'-dots)'} d="M0 0H600V320H0z"/>
-  <circle cx="320" cy="159" r="134" fill={'url(#'+prefix+'-sun)'}/>
-  <g transform="rotate(-18 300 163)" fill="none">
-    <ellipse cx="300" cy="163" rx="286" ry="87" stroke="#9896cf" opacity=".65"/>
-    <ellipse cx="300" cy="163" rx="309" ry="103" stroke="#66648b" stroke-dasharray="2 6"/>
-    <ellipse class="comet" cx="300" cy="163" rx="286" ry="87" pathLength="100" stroke="#fffae1" stroke-linecap="round" stroke-dasharray="2 98" stroke-width="3"/>
+  <path d="M0 0H576V210H0Z" fill={'url(#'+prefix+'-dots)'} mask={'url(#'+prefix+'-mask)'}/>
+  <g fill="none" stroke="#c7c5be">
+    <path d="M12 108H567M92 31v150M289 8v192M484 23v168" stroke-dasharray="2 5"/>
+    <path d="M20 43h10m-5-5v10m526-5h-10m5-5v10M20 169h10m-5-5v10m526-5h-10m5-5v10"/>
   </g>
-  {stars.map(([x,y,r])=><path transform={'translate('+x+' '+y+') scale('+r/10+')'} fill="#fff1c5" d="M0-10Q1-1 10 0 1 1 0 10-1 1-10 0-1-1 0-10Z"/>)}
-  <g class="editor">
-    <rect x="78" y="84" width="343" height="146" fill="#111120" stroke="#111120" stroke-width="4"/>
-    <rect x="72" y="77" width="343" height="146" fill="#24243a" stroke="#c2c0e4" stroke-width="1.2"/>
-    <path d="M72 109H415" stroke="#666282"/>
-    {['#ff7050','#ffce8d','#a8d4b9'].map((color,i)=><circle cx={89+i*12} cy="93" r="3.5" fill={color}/>)}
-    <text x="133" y="98" fill="#e7e5ff" font-size="13">{file}</text>
-    {lines.map((line,i)=><g class="line" style={'--delay:'+i*110+'ms'}>
-      <text x="89" y={138+i*25} fill="#9694b6" font-size="13">{i+1}</text>
-      <text x="112" y={138+i*25} fill={i===1?'#ffe0ac':'#d0c6ff'} font-size={stage==='blade'?14:12} xml:space="preserve">{line}</text>
-    </g>)}
-    <path d="M113 207h43" stroke="#ff876c" stroke-width="2"/>
-  </g>
-  <g class="request" transform="translate(43 46)">
-    <path d="M0 0H160V38H0Z" fill="#ff6748" stroke="#251d2a" stroke-width="1.5"/>
-    <text x="13" y="25" font-size="16" font-weight="600" fill="#211924">GET /tasks</text>
-    <path d="M125 19h20l-7-7m7 7-7 7" fill="none" stroke="#281d29" stroke-width="2"/>
-  </g>
-  <g class="preview">
-    <path d="M334 164h216v109H334z" fill={'url(#'+prefix+'-shade)'}/>
-    <rect x="329" y="155" width="215" height="110" fill="#fff9ed" stroke="#181727" stroke-width="1.8"/>
-    <path d="M330 156h213v27H330z" fill="#e5dfff"/><path d="M330 183h214" stroke="#251d3b"/>
-    <circle cx="344" cy="170" r="3" fill="#8476b8"/><text x="356" y="174" font-size="12" fill="#473c69">localhost/tasks</text>
-    <text class="list-title" x="346" y="210" fill="#211f30">{t('My tasks','我的任务')}</text>
-    <g class="task">
-      <rect x="347" y="226" width="13" height="13" fill="#ff5535"/>
-      <path d="m350 232 3 3 5-6" fill="none" stroke="white" stroke-width="1.8"/>
-      <text x="367" y="237" font-size="13" class="task-title" fill="#343044">{t('Read the first chapter','读完入门篇')}</text>
+  <g fill="none" stroke-width="1.45" stroke-linejoin="round" stroke="currentColor">
+    <path class="rail" d="M160 108H237m104 0h68" stroke-dasharray="3 4"/>
+    <path class="pulse" d="M160 108H237m104 0h68" stroke-width="3" stroke-dasharray="9 72" stroke="#ee3c0d"/>
+    <path d="M195 104l4 4-4 4m180-8 4 4-4 4"/>
+    <g class="routing">
+      <rect x="36" y="88" width="126" height="53" fill={'url(#'+prefix+'-shade)'}/>
+      <rect x="30" y="82" width="126" height="53" fill="var(--paper)"/>
+      <path d="M30 82h47v53H30Z" fill="currentColor"/>
+      <text x="41" y="114" fill="#fff" stroke="none" font-size="15">GET</text>
+      <text x="88" y="114" fill="currentColor" stroke="none" font-size="16">/tasks</text>
     </g>
-    {stage!=='browser' && <g fill="#c8c2ce"><rect x="347" y="226" width="12" height="12"/><path d="M367 229h122v6H367z"/></g>}
+    <g class="template">
+      <path d="M252 36H325l24 24v94h-97Z" fill={'url(#'+prefix+'-shade)'}/>
+      <path d="M244 44H317l24 24v94h-97Z" fill="var(--paper)"/>
+      <path d="M236 52H309l24 24v94h-97Z" fill="var(--paper)"/>
+      <path d="M309 52v24h24" fill={'url(#'+prefix+'-shade)'}/>
+      <text x="253" y="104" font-size="19" stroke="none" fill="currentColor">{'{{   }}'}</text>
+      {stage==='blade'
+        ? <text x="252" y="131" font-size="13" fill="currentColor" stroke="none">@foreach</text>
+        : <path d="M254 122h60m-60 10h37m-37 10h49" stroke-width="2"/>}
+    </g>
+    <g class="page">
+      <rect x="418" y="64" width="129" height="105" fill={'url(#'+prefix+'-shade)'}/>
+      <rect x="411" y="57" width="129" height="105" fill="var(--paper)"/>
+      <path d="M411 79h129"/>
+      {[423,431,439].map(cx=><circle cx={cx} cy="68" r="1.8" fill="currentColor" stroke="none"/>)}
+      <text x="428" y="105" font-size="15" stroke="none" fill="currentColor">{t('My tasks','我的任务')}</text>
+      <path d="M428 119h12v12h-12Z"/>
+      <path class="tick" d="m430 124 4 4 9-12" stroke-width="2.6" pathLength="1"/>
+      {stage==='browser'
+        ? <text x="449" y="129" font-size="11" fill="currentColor" stroke="none">{t('Chapter 1','入门篇')}</text>
+        : <path d="M450 125h69m-91 17h68" opacity=".65"/>}
+      <path d="M508 141l10 24 4-10 11-3Z" fill="var(--paper)"/>
+    </g>
   </g>
-  <g class="cursor"><path d="m505 239 30 14-12 4-5 12z" stroke="#242034" stroke-width="2" fill="#ffce7c"/></g>
 </svg>
 <style>
-  svg { display:block; width:100%; height:100%; font-family:var(--mono); }
-  .list-title { font:650 18px var(--sans); }
-  .task-title { font-family:var(--sans); }
-  svg:not(.browser) .task { display:none; }
-  .browser .preview { transform:translate(-34px,-28px) scale(1.18); transform-origin:432px 203px; }
-  .browser .editor { opacity:.72; }
-  .blade .preview { transform:translate(17px,24px); }
+  svg { display:block; width:100%; height:100%; font-family:var(--mono); color:#57564f; }
+  .route .routing,.blade .template,.browser .page { color:#ed3d10; }
+  .tick { stroke:#f3400f; }
+  svg:not(.browser) .tick { display:none; }
   @media(prefers-reduced-motion:no-preference) {
-    .comet { animation:orbit 9s linear infinite; }
-    .line { animation:write .35s var(--delay) ease-out both; }
-    .browser .task,.route .request,.blade .editor { animation:write .44s ease-out both; }
-    .cursor { animation:move .9s cubic-bezier(.22,.82,.25,1) both; }
-    @keyframes orbit { to { stroke-dashoffset:-100; } }
-    @keyframes write { from { opacity:0; translate:0 6px; } }
-    @keyframes move { from { translate:24px 21px; } 75% { translate:-7px -4px; } }
+    .pulse { animation:travel 1.85s linear infinite; }
+    .blade .template,.browser .page,.route .routing { animation:arrive .48s ease-out; }
+    .tick { stroke-dasharray:1; animation:complete .45s ease-out both; }
+    @keyframes travel { to { stroke-dashoffset:-81; } }
+    @keyframes arrive { from { translate:0 5px; } }
+    @keyframes complete { from { stroke-dashoffset:1; } }
   }
 </style>

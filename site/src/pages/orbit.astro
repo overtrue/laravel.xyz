@@ -33,11 +33,14 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
     <div class="flight" id="study">
       <div class="next-lesson">
         <svg class="sky" viewBox="0 0 300 300" aria-hidden="true">
-          <g transform="rotate(-28 175 138)" fill="none" stroke="#8e90ca">
-            {[62,82,102,122].map(r=><ellipse cx="175" cy="138" rx={r*1.48} ry={r*.64}/>)}
+          <defs>
+            <linearGradient id="orbit-sun" x2="0" y2="1"><stop stop-color="#ffddb4"/><stop offset=".52" stop-color="#ff7147"/><stop offset="1" stop-color="#ff3900"/></linearGradient>
+          </defs>
+          <g transform="rotate(-28 175 138)" fill="none" stroke="#bcb498">
+            {[55,68,81,94,107,120,133,146].map(r=><ellipse cx="175" cy="138" rx={r*1.48} ry={r*.64}/>)}
             <circle cx="295" cy="94" r="7" fill="#ffc068" stroke="none"/>
           </g>
-          <circle cx="210" cy="117" r="58" fill="#ff6944"/>
+          <circle cx="210" cy="117" r="58" fill="url(#orbit-sun)"/>
           <path d="M140 176Q198 159 273 95" fill="none" stroke="#ffd9af" stroke-width="2"/>
           <path d="m90 70 3 10 10 3-10 3-3 10-3-10-10-3 10-3Z" fill="#fff"/>
         </svg>
@@ -179,11 +182,11 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
 .record-cta:hover { color:var(--accent); }
 .record-cta>span { font:.77rem/1.4 var(--mono); color:var(--muted); text-align:right; }
 .record-track { display:flex; gap:3px; }
-.record-track i { flex:1; background:#e6e5ed; height:13px; }
+.record-track i { flex:1; background:var(--line); height:13px; }
 .record-track [data-state=passed] { background:#388265; }
 .record-track [data-state=tried] { background:#f39754; }
 .stamps header span,.stamps p,.collection-title>span { font:400 var(--caption)/1.5 var(--mono); }
-.stamps { position:relative; isolation:isolate; align-content:center; background:#f7f6fb; color:var(--ink); scroll-margin:16px; }
+.stamps { position:relative; isolation:isolate; align-content:center; background:var(--wash); color:var(--ink); scroll-margin:16px; }
 @media(max-width:950px) { .record-cta { grid-template-columns:1fr auto 65px auto; gap:7px; } .record-track { grid-row:2; grid-column:1/-1; } .record-track i { height:5px; } }
 @media(max-width:760px) { .achievements { grid-template-columns:1fr; } .orbit-quizzes { border:0; } .next-lesson { min-height:225px; } .next-lesson :global(.resume) { max-width:100%; } .sky { opacity:.53; } }
 .stamps header,.collection-title { display:flex; align-items:center; gap:12px; }

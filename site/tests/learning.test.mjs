@@ -130,6 +130,14 @@ test('the request diagram can be explored and replayed across screen sizes', {ti
     for (const prefix of ['', '/zh']) {
       await page.goto(origin+prefix+'/');
       assert.equal(await stage.getAttribute('data-module'),'route');
+      const notice = page.locator('[data-course-news]');
+      if (!prefix) {
+        assert.equal(await notice.locator('a').getAttribute('href'),'/courses/blade-components/');
+        await notice.locator('button').click();
+      }
+      assert.ok(await notice.isHidden(),'dismissing the course notice persists across languages');
+      assert.deepEqual(await page.locator('#featured-courses a').evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
+        ['/courses/?route=web&level=beginner','/courses/?route=api&level=builder','/rust/','/go/'].map(url=>prefix+url));
       await page.locator('#inspect-route').focus();
       await page.keyboard.press('ArrowRight');
       assert.equal(await stage.getAttribute('data-module'),'blade');

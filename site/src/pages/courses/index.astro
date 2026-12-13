@@ -6,7 +6,7 @@ import SaveButton from '../../components/SaveButton.astro';
 import RouteTerrain from '../../components/RouteTerrain.astro';
 import type { Track } from '../../data/roadmap';
 import { coursePath, levels } from '../../data/courses';
-import { tracks, skills, stops, stationLayout, trailPoints, itinerary, learningStart, belongsToRoute } from '../../data/roadmap';
+import { tracks, skills, stops, starterTasks, stationLayout, trailPoints, itinerary, learningStart, belongsToRoute } from '../../data/roadmap';
 import { getCourses } from '../../lib/site';
 import CourseChallengeLink from '../../components/CourseChallengeLink.astro';
 import { getLocale, localize } from '../../lib/locale';
@@ -19,6 +19,7 @@ const title = t('Free learning roadmap', '免费学习路线图');
 const description = t('Build your first form in three steps, or give a working app a JSON API.', '用三个小任务做出第一个表单，或给已有的应用加上 JSON 接口。');
 const initial = itinerary('web','beginner');
 const layouts = { wide:stationLayout(initial.length,3), narrow:stationLayout(initial.length,2) };
+const starterTitles = [t('Route','路由'),t('Blade view','视图'),t('Validation','验证')];
 const first = courses.find(c => c.id === initial[0])!;
 const initialTasks = initial.flatMap(id => courses.find(c => c.id === id)!.lessons).filter(lesson => belongsToRoute('web','beginner',lesson.id)).length;
 ---
@@ -74,7 +75,12 @@ const initialTasks = initial.flatMap(id => courses.find(c => c.id === id)!.lesso
             </a>
           })}
         </div>
-        <div class="map-key"><span><i></i>{t('Selected', '当前选中')}</span><span><i></i>{t('Available', '可探索')}</span><span><Icon name="check" size={13}/>{t('Completed', '已完成')}</span></div>
+        <nav class="starter-steps" data-starter-steps aria-label={t('Three tasks to build a form','完成表单的三个任务')}>
+          {starterTasks.map((id,i)=><a href={href('/learn/'+id+'/')} data-step-id={id}>
+            <span><b>0{i+1}</b><Icon name="check" size={15}/></span>{starterTitles[i]}
+          </a>)}
+        </nav>
+        <div class="map-key" hidden><span><i></i>{t('Selected', '当前选中')}</span><span><i></i>{t('Available', '可探索')}</span><span><Icon name="check" size={13}/>{t('Completed', '已完成')}</span></div>
       </section>
       <div class="missions" id="missions">
         <div class="station-controls" hidden>

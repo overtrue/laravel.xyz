@@ -127,6 +127,20 @@ test('course challenges grade locked answers, resume bilingually and keep person
     assert.deepEqual(new Set(reviewLinks),new Set(['/zh/learn/laravel-request-lab/','/zh/learn/php-stock-values/']));
     await page.locator('[data-review-for]:visible a').first().click();
     await page.goBack(); await page.locator('[data-result-screen]').waitFor();
+    await page.locator('[data-result-screen] a[href*="/orbit/"]').click();
+    await page.locator('.missed-rounds summary').click();
+    await page.locator('[data-practice-round=php-composer]').click();
+    await page.locator('#corrections[open]').waitFor();
+    const practice = page.locator('[data-missed]');
+    await practice.locator('button[value="1"]').click();
+    assert.ok(await practice.locator('button[value="1"]').isDisabled());
+    await practice.locator('button[value="0"]').click();
+    await practice.locator('[data-more]').click();
+    await practice.locator('button[value="1"]').click();
+    assert.equal(await page.locator('[data-practice-count]').innerText(),'2 / 2');
+    assert.equal(await page.locator('[data-round-score]').innerText(),'50');
+    assert.equal(await page.locator('[data-personal-best]').innerText(),'50 / 100');
+    await practice.locator('[data-more]').click();
 
     await page.locator('[data-replay]').click(); await finishRound(page,foundation.pass);
     assert.equal(await page.locator('[data-result-screen]').getAttribute('data-passed'),'true');
@@ -136,6 +150,8 @@ test('course challenges grade locked answers, resume bilingually and keep person
     assert.equal(await page.locator('[data-personal-best]').innerText(),'75 / 100');
     await page.locator('[data-replay]').click(); await finishRound(page,foundation.perfect);
     assert.ok(await page.locator('[data-review]').isHidden());
+    assert.ok(await page.locator('#corrections').isHidden());
+    assert.ok(await page.locator('[data-merit=perfect]').isVisible());
     await page.locator('[data-result-screen] a[href*="/orbit/"]').click();
     await page.waitForFunction(()=>document.querySelector('[data-total-score]')?.textContent==='100');
     assert.equal(await page.locator('[data-clears]').innerText(),'1');

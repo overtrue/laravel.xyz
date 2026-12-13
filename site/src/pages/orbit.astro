@@ -3,6 +3,7 @@ import LearningNav from '../components/LearningNav.astro';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import AccountPanel from '../components/AccountPanel.astro';
+import Milestones from '../components/Milestones.astro';
 import LearnerProfile from '../components/LearnerProfile.astro';
 import { quizStops } from '../data/quizzes';
 import { seriesStops } from '../lib/series';
@@ -54,6 +55,7 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
         </svg>
         <LearningResume/>
       </div>
+      <Milestones/>
       <AccountPanel/>
     </div>
     <section id="pending-rounds" class="pending-list" hidden aria-labelledby="resume-rounds">
@@ -91,6 +93,13 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
           <span><b data-total-score={index===0 ? '' : undefined}>0</b> {t('pts','分')}</span>
           <Icon name="chevron" size={16}/>
         </a>)}
+        <details class="missed-rounds" hidden>
+          <summary><Icon name="test" size={16}/>{t('Practice missed questions','错题练习')}<small></small><Icon name="down" size={15}/></summary>
+          <p>{t('From your last full attempt in each course. Practice won’t change your score.','收录每门课最近一轮的错题，练习不影响成绩。')}</p>
+          {records.flatMap(record=>record.stops.map(stop=><a href={href(record.link+stop.id+'/#corrections')} data-practice-round={stop.id} hidden>
+            <span>{record.name} · {stop.title}</span><small></small><Icon name="right" size={15}/>
+          </a>))}
+        </details>
       </section>
       <section id="stamps" class="stamps" aria-labelledby="stamps-title">
         <header><h2 id="stamps-title">{t('Challenge stamps','挑战印章')}</h2><span data-stamp-count hidden></span></header>
@@ -115,6 +124,7 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
   </div>
 </Base>
 <script>
+  import { showMilestones } from '../scripts/milestones';
   import { activeAccount, getDraft } from '../scripts/activity';
   import { bestScore, type Stop } from '../scripts/quiz-progress';
   import { passCount, points, questionCount } from '../lib/quiz-score';
@@ -148,7 +158,8 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
     pending.querySelector<HTMLElement>('[data-round-local]')!.hidden = !!activeAccount();
     pending.hidden = !pending.querySelector('a:not([hidden])');
     let lessons = 0;
-    let wins = 0;
+    const review = document.querySelector<HTMLDetailsElement>('.missed-rounds')!;
+    let wins = 0, bestHits = 0, misses = 0;
     for (const row of document.querySelectorAll<HTMLElement>('[data-record]')) {
       const stops:Stop[] = JSON.parse(row.dataset.record!);
       const marks = row.querySelectorAll('i');
@@ -156,9 +167,16 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
       let score = 0;
       stops.forEach((stop,i) => {
         const best = bestScore(stop.id,stop.key);
+        const draft = getDraft(stop.id);
+        const missed = draft?.index === questionCount ? draft.answers.filter((answer,i)=>answer!==Number(stop.key[i])).length : 0;
+        const practice = review.querySelector<HTMLAnchorElement>('[data-practice-round="'+stop.id+'"]')!;
+        practice.hidden = !missed;
+        practice.querySelector('small')!.textContent = t(missed+' missed',missed+' 道错题');
+        misses += missed;
         const passed = best !== null && best >= passCount;
         marks[i].dataset.state = passed ? 'passed' : best === null ? 'new' : 'tried';
         if (passed) cleared++;
+        bestHits = Math.max(bestHits,best ?? 0);
         score += points(best ?? 0);
       });
       const [count, total] = row.querySelectorAll('b');
@@ -166,6 +184,8 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
       total.textContent = String(score);
       wins += cleared;
     }
+    review.hidden = !misses;
+    review.querySelector('summary small')!.textContent = misses+t(misses===1?' question':' questions',' 题');
     document.querySelector('[data-total-wins]')!.textContent = String(wins);
     let started = 0, completed = 0;
     for (const row of log.querySelectorAll('details')) {
@@ -187,8 +207,11 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
       row.querySelector('[data-course-count]')!.textContent = done+' / '+links.length;
     }
     document.querySelector('[data-total-tasks]')!.textContent = String(lessons);
+    showMilestones(lessons,bestHits);
     log.hidden = !started;
-    log.querySelector('[data-log-count]')!.textContent = t(completed+' of '+started+' completed', '已完成 '+completed+' / '+started+' 门');
+    log.querySelector('[data-log-count]')!.textContent = completed
+      ? t(completed+' of '+started+' courses complete','学完 '+completed+' / '+started+' 门')
+      : t(lessons+(lessons===1?' lesson complete':' lessons complete'),'已学完 '+lessons+' 课时');
     document.querySelector('[data-total-tasks]')!.closest('a')!.hash = started ? 'course-progress' : 'study';
     let count = 0;
     for (const stamp of stamps) {
@@ -231,6 +254,7 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
 <style>
 .flight,.achievements { display:grid; grid-template-columns:minmax(0,1.16fr) minmax(0,1fr); }
 .flight { border:1px solid var(--line); }
+@media(min-width:761px) { .flight :global(.account-panel) { grid-area:1/2; } }
 .next-lesson,.stamps,.orbit-quizzes { padding:clamp(22px,2.8vw,40px); }
 .next-lesson { position:relative; isolation:isolate; overflow:hidden; display:grid; align-items:center; min-height:280px; background:var(--night); color:var(--night-ink); }
 .next-lesson :global(.resume) { max-width:83%; }
@@ -244,6 +268,15 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
 .orbit-quizzes { border-right:1px solid var(--line); }
 .orbit-quizzes h2 { font:560 clamp(1.24rem,2.05vw,1.7rem)/1.15 var(--display); letter-spacing:-.035em; margin-bottom:18px; }
 .record-cta { display:grid; grid-template-columns:1fr 1.3fr auto 70px auto; align-items:center; gap:12px; padding-block:16px; border-top:1px solid var(--line); }
+.missed-rounds { margin-top:10px; background:var(--wash); padding-inline:14px; }
+.missed-rounds :is(summary,a) { display:flex; align-items:center; min-height:48px; gap:8px; cursor:pointer; font-size:.9rem; }
+.missed-rounds summary { list-style:none; font-weight:560; }
+.missed-rounds summary::-webkit-details-marker { display:none; }
+.missed-rounds summary>svg:first-child,.missed-rounds :is(summary,a):hover { color:var(--accent); }
+.missed-rounds[open] summary>svg:last-child { rotate:180deg; }
+.missed-rounds small { margin-left:auto; white-space:nowrap; font:.74rem var(--mono); color:var(--muted); }
+.missed-rounds p { font-size:.82rem; margin-bottom:10px; color:var(--muted); }
+.missed-rounds a { border-top:1px solid var(--line-strong); }
 .record-cta strong { font-weight:560; font-size:.97rem; }
 .record-cta:hover { color:var(--accent); }
 .record-cta>span { font:.77rem/1.4 var(--mono); color:var(--muted); text-align:right; }

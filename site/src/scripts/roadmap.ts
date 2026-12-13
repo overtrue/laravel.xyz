@@ -124,6 +124,17 @@ function render() {
   const nextHere = selectedTasks.find(task => !isDone(task.dataset.task!));
   const nextStop = currentStops.slice(selectedIndex + 1).flatMap(id => tasks.get(id)!).find(a => !isDone(a.dataset.task!));
   const next = nextHere ?? nextStop ?? remaining[0];
+  const starter = track === 'web' && skill === 'beginner';
+  query('[data-starter-steps]').hidden = !starter;
+  query('.map-key').hidden = starter;
+  for (const step of root.querySelectorAll<HTMLAnchorElement>('[data-step-id]')) {
+    const id = step.dataset.stepId!;
+    const completed = isDone(id);
+    step.toggleAttribute('data-done',completed);
+    if (id === next?.dataset.task) step.setAttribute('aria-current','step');
+    else step.removeAttribute('aria-current');
+    step.setAttribute('aria-label',step.textContent!.trim()+(completed ? t(' · Completed',' · 已完成') : ''));
+  }
   const finishedPath = !next ? learningStart(track,skill) : undefined;
 
   if (next) {
@@ -137,7 +148,7 @@ function render() {
     link.firstChild!.textContent = t('Take the challenge ', '去闯关 ');
   }
   query('[data-resume-label]').textContent = next ? next.querySelector('strong')!.textContent : t('All '+routeTasks.length+' tasks complete','已完成全部 '+routeTasks.length+' 个任务');
-  query('[data-next-label]').textContent = next ? t('Your next lesson','你的下一课') : t('Path complete','路线已完成');
+  query('[data-next-label]').textContent = next ? (done ? t('Up next','下一课') : t('Start here','从这里开始'))+' · '+next.dataset.minutes+t(' min',' 分钟') : t('Path complete','路线已完成');
 }
 
 function load(remember = false) {

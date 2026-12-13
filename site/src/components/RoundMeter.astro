@@ -19,8 +19,10 @@ const { t,href } = localize(getLocale(Astro.url.pathname));
     </g>)}
   </svg>
   <p class="meter-target" data-target></p>
-  <p class="meter-best"><span>{t('Personal best','个人最高')}</span><b data-personal-best>—</b></p>
-  <a class="meter-course" href={courseUrl}>{t('Course lessons','回到课程')} <Icon name="right" size={14}/></a>
+  <div class="meter-history">
+    <p class="meter-best"><span>{t('Best','个人最高')}</span><b data-personal-best>—</b></p>
+    <a class="meter-course" href={courseUrl}>{t('Lessons','回到课程')} <Icon name="right" size={14}/></a>
+  </div>
   <div class="round-sync" data-round-sync hidden>
     <Icon name="cloud" size={15}/><Icon name="mark" size={15}/><span role="status"></span>
     <a href={href('/orbit/#account')}>{t('Sync with an account','用账号同步')}</a>

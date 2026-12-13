@@ -2,6 +2,7 @@
 import Base from '../../../layouts/Base.astro';
 import Icon from '../../../components/Icon.astro';
 import RoundMeter from '../../../components/RoundMeter.astro';
+import RoundOutcome from '../../../components/RoundOutcome.astro';
 import { getSeriesCourses, seriesNames, seriesTitles, seriesKey, seriesQuestions, seriesStops, type Series, type SeriesCourseId } from '../../../lib/series';
 import { getLocale, localize } from '../../../lib/locale';
 import { learningContext } from '../../../lib/learning-context';
@@ -47,8 +48,7 @@ const review = [...new Set(questions.map(question => question.lesson))];
           <button class="button quiz-next" type="button" data-advance hidden>{index + 1 === questions.length ? t('See my result', '查看成绩') : t('Next question', '下一题')}<Icon name="right" size={16}/></button>
         </section>)}
         <section class="quiz-result" data-result-screen hidden aria-labelledby="result-title">
-          <span class="quiz-counter">{t('Round result', '本轮成绩')}</span>
-          <h2 tabindex="-1" id="result-title"></h2><p data-result-detail></p>
+          <RoundOutcome/>
           <section class="quiz-review" data-review hidden><h3>{t('Revisit the missed topics', '复习本轮错题')}</h3><ul role="list">
             {review.map(slug => <li data-review-for={questions.flatMap((question, index) => question.lesson === slug ? [index] : []).join(' ')}><a href={href(base + 'learn/' + slug + '/')}><Icon name="book" size={16}/>{lessonTitle(slug)}<Icon name="right" size={14}/></a></li>)}
           </ul></section>
@@ -58,6 +58,7 @@ const review = [...new Set(questions.map(question => question.lesson))];
           </details>
           <p data-save-warning hidden>{t('This browser could not save your score.', '当前浏览器无法保存此次成绩。')}</p>
           <div class="result-actions"><a class="button quiz-next" data-next-round href={href(base + 'challenges/')}><span></span><Icon name="right" size={16}/></a><button class="button" type="button" data-replay>{t('Play again', '再闯一次')}</button></div>
+          <a class="text-link" href={href('/orbit/#quiz-record')}>{t('My challenge record','我的闯关战绩')} <Icon name="right" size={14}/></a>
           <a class="text-link" href={href(base)}>{t('Back to ', '返回 ') + seriesTitles[series]} <Icon name="right" size={14}/></a>
         </section>
       </div>

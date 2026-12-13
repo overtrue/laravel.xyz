@@ -26,7 +26,7 @@ const first = courses.find(course => course.id === 'php-composer')!.lessons[0];
   import { questionCount } from '../lib/quiz-score';
   import { isDone, getSavedChoice } from '../scripts/learning';
   import { lastVisitedLesson } from '../scripts/orbit';
-  import { itinerary, primaryPathFor, belongsToRoute, learningStart } from '../data/roadmap';
+  import { itinerary, primaryPathFor, belongsToRoute, learningStart, learningStarts } from '../data/roadmap';
   import type { CourseId } from '../data/courses';
   import { getLocale, localize } from '../lib/locale';
   type Course = { id:string; series:'php'|'rust'|'go'; title:string; lessons:{id:string;title:string;minutes:number}[] };
@@ -67,6 +67,16 @@ const first = courses.find(course => course.id === 'php-composer')!.lessons[0];
       }
       link.querySelector('span')!.textContent = action;
       if (isHome) {
+        for (const label of document.querySelectorAll<HTMLElement>('[data-path-progress]')) {
+          const series = label.dataset.pathProgress;
+          const start = learningStarts.find(item=>item.track === series);
+          const steps = start
+            ? courses.filter(c=>start.courses.some(id=>id===c.id)).flatMap(c=>c.lessons).filter(l=>belongsToRoute(start.track,start.skill,l.id))
+            : courses.filter(c=>c.series === series).flatMap(c=>c.lessons);
+          const count = steps.filter(step=>isDone(step.id)).length;
+          label.hidden = !count;
+          label.textContent = count === steps.length ? t('✓ Completed','✓ 已完成') : count+' / '+steps.length+t(' done',' 已完成');
+        }
         const other = document.querySelector<HTMLAnchorElement>('[data-home-secondary]')!;
         const browse = (track === 'api' && skill === 'builder') || Boolean(finishedPath);
         other.href = href(native ? base + '/' : browse ? '/courses/#course-library' : learningStart('web','beginner')!.next.url);

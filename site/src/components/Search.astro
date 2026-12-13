@@ -47,6 +47,7 @@ const { t, href } = localize(getLocale(Astro.url.pathname));
 
 <script>
   import { lastVisitedLesson } from '../scripts/orbit';
+  import { isDone } from '../scripts/learning';
   import { pendingQuestion } from '../scripts/quiz-progress';
   import { questionCount } from '../lib/quiz-score';
   import { getLocale, localize } from '../lib/locale';
@@ -133,7 +134,9 @@ const { t, href } = localize(getLocale(Astro.url.pathname));
       }
       const question = unfinished.get(entry.href);
       if (question) link.dataset.resume = '';
-      type.textContent = question ? t('Resume · ','继续 · ')+question+'/'+questionCount : entry === recent ? t('Last lesson','上次学习') : entry.type;
+      const lesson = entry.href.match(/\/learn\/([^/]+)\/$/)?.[1];
+      if (lesson && isDone(lesson)) link.dataset.finished = '';
+      type.textContent = question ? t('Resume · ','继续 · ')+question+'/'+questionCount : link.hasAttribute('data-finished') ? t('✓ Completed','✓ 已完成') : entry === recent ? t('Last lesson','上次学习') : entry.type;
       link.append(symbols.get(symbol(entry.href))!.cloneNode(true), title, type, symbols.get('right')!.cloneNode(true));
       item.append(link);
       list.append(item);
@@ -264,6 +267,7 @@ const { t, href } = localize(getLocale(Astro.url.pathname));
   [data-symbol=right] { opacity:0; }
   .search-results :global(a:is(:hover,:focus-visible)) [data-symbol=right] { opacity:1; color:var(--accent); }
   .search-results :global([data-resume] small),.search-results :global([data-resume]) [data-symbol=flag] { color:var(--accent); }
+  .search-results :global([data-finished] small) { color:#286249; }
   .search-keys { display:flex; gap:22px; padding:13px 20px; font-size:.77rem; color:var(--muted); border-top:1px solid var(--line); background:var(--wash); }
   .search-keys kbd { margin:0 2px 0 0; background:var(--paper); border:1px solid var(--line-strong); padding:1px 4px; }
   @media(prefers-reduced-motion:no-preference) {

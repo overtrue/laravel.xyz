@@ -13,6 +13,8 @@ test('follow a stop, find a lesson and resume a shuffled round from My Orbit', {
     const errors = [];
     page.on('pageerror',error=>errors.push(error.message));
     await open('/courses/');
+    assert.equal(await page.locator('[data-step-id]:visible').count(),3);
+    assert.equal(await page.locator('[data-step-id][aria-current=step]').getAttribute('data-step-id'),'laravel-request-lab');
     await page.locator('[data-next-stop]').click();
     assert.equal(new URL(page.url()).searchParams.get('station'),'taskboard');
     assert.ok(await page.locator('[data-next-stop]').isDisabled());
@@ -29,6 +31,7 @@ test('follow a stop, find a lesson and resume a shuffled round from My Orbit', {
     await page.locator('.article-toc a[aria-current="location"]').waitFor();
     await page.waitForFunction(()=>document.querySelector('.article-toc a[aria-current]')?.hash === location.hash);
     await page.locator('[data-complete]').click();
+    assert.ok(await page.locator('[data-next-checkpoint]').evaluate(el=>document.activeElement===el));
     await open('/challenges/');
     await page.locator('[data-filter=cleared]').click();
     assert.ok(await page.locator('[data-no-rounds]').isVisible());
@@ -65,6 +68,10 @@ test('follow a stop, find a lesson and resume a shuffled round from My Orbit', {
     assert.equal(await page.locator('[data-quiz-row]:visible').count(),1);
     assert.match(await page.locator('[data-pending]').innerText(),/2\/4/);
     await open('/zh/orbit/');
+    assert.equal(await page.locator('[data-earned-count]').innerText(),'1 / 4');
+    assert.ok(await page.locator('[data-goal=lesson][data-earned]').isVisible());
+    await page.locator('[data-goal=clear]').click();
+    assert.equal(new URL(await page.locator('[data-goal-link]').getAttribute('href'),page.url()).pathname,'/zh/challenges/');
     await page.locator('[data-course-log]:visible summary').click();
     assert.equal(await page.locator('[data-log-lesson][data-done]:visible').count(),1);
     await page.locator('[data-resume-round]:visible').click();
@@ -75,6 +82,11 @@ test('follow a stop, find a lesson and resume a shuffled round from My Orbit', {
     assert.equal(await page.locator('[data-quiz-row]:visible').count(),1);
     assert.equal(await page.locator('[data-pending]').count(),0);
     assert.ok(await page.locator('[data-filter=pending]').isHidden());
+    await open('/zh/orbit/');
+    assert.equal(await page.locator('[data-earned-count]').innerText(),'3 / 4');
+    assert.ok(await page.locator('[data-goal=perfect][data-earned]').isVisible());
+    await open('/zh/');
+    assert.match(await page.locator('[data-path-progress=web]').innerText(),/1 \/ 3/);
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 });

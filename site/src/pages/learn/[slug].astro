@@ -195,8 +195,11 @@ const checkpointProps = { lesson:guide.id, course:course.id, prompt:checkpoint }
     const done = !isDone(slug);
     if (markDone(slug, done)) {
       renderCompletion();
-      if (done) trackLesson('lesson_complete');
-      completionStatus.textContent = done ? t('Task saved to your roadmap.', '已在路线图上标记完成。') : t('Task reopened.', '任务已重新开放。');
+      if (done) {
+        trackLesson('lesson_complete');
+        nextCheckpoint.focus({preventScroll:true});
+      }
+      completionStatus.textContent = done ? '' : t('Task reopened.', '任务已重新开放。');
     } else completionStatus.textContent = t('This browser could not save your progress.', '当前浏览器无法保存进度。');
   });
   window.addEventListener('pageshow', () => { rememberLesson(slug); renderCompletion(); });

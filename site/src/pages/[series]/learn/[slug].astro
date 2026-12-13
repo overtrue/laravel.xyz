@@ -117,8 +117,11 @@ const endTitle = t('Take the course challenge', '进入课程闯关');
     const done = !isDone(slug);
     if (markDone(slug, done)) {
       renderCompletion();
-      if (done) trackLesson('lesson_complete');
-      status.textContent = done ? t('Task saved on this device.', '已在这台设备上标记完成。') : t('Task reopened.', '任务已重新开放。');
+      if (done) {
+        trackLesson('lesson_complete');
+        nextCheckpoint.focus({preventScroll:true});
+      }
+      status.textContent = done ? '' : t('Task reopened.', '任务已重新开放。');
     } else status.textContent = t('This browser could not save your progress.', '当前浏览器无法保存进度。');
   });
   window.addEventListener('pageshow', () => { rememberLesson(slug); renderCompletion(); });

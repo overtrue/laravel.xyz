@@ -69,6 +69,11 @@ test('record learner actions once across refreshes and translations, and grade e
     assert.deepEqual(await calls(), expected);
     await finishRound(page, foundation.half);
     result('php-composer', 'failed', 50, 'zh');
+    await page.locator('#corrections summary').click();
+    await page.locator('[data-missed] button[value="0"]').click();
+    await page.locator('[data-missed] [data-more]').click();
+    await page.locator('[data-missed] button[value="1"]').click();
+    assert.equal(await page.locator('[data-practice-count]').innerText(),'2 / 2');
     assert.deepEqual(await calls(), expected);
 
     await open('/courses/?route=api&level=builder');

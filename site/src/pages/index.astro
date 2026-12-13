@@ -48,6 +48,7 @@ const description = communityMission(locale) + ' ' + t('Free lessons for your fi
       {pathsToExplore.map(path => <li>
         <a class="path-row" data-path={path.art==='web'||path.art==='api'?path.art:undefined} href={path.url}>
           <PathPrint art={path.art}/>
+          <small class="path-progress" data-path-progress={path.art} hidden></small>
           <div class="path-copy">
             <h3>{path.title}{(path.art==='rust'||path.art==='go') && <small>{t('Beta','测试版')}</small>}</h3>
             <p>{path.description}</p>
@@ -113,7 +114,8 @@ const description = communityMission(locale) + ' ' + t('Free lessons for your fi
   .path-section ul,.people-inner ul { margin:0; padding:0; list-style:none; }
   .path-section ul { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-bottom:1px solid var(--line); }
   .path-section li+li { border-left:1px solid var(--line); }
-  .path-row { display:flex; flex-direction:column; height:100%; transition:background-color var(--transition); }
+  .path-progress { position:absolute; top:14px; left:14px; background:var(--paper); color:var(--ink); font:500 .76rem var(--mono); padding:7px 10px; }
+  .path-row { position:relative; display:flex; flex-direction:column; height:100%; transition:background-color var(--transition); }
   .path-row:focus-visible { outline-offset:-3px; }
   .path-row:hover { background:var(--wash); }
   .path-copy { flex:1; display:flex; flex-direction:column; padding:clamp(20px,2.25vw,32px); padding-bottom:20px; }

@@ -3,6 +3,7 @@ import { synchronize, syncState } from './account-sync';
 import { bestScore, keepBest, nextStop, type Stop } from './quiz-progress';
 import { getLocale, localize } from '../lib/locale';
 import { encodeDraft, passCount, points, questionCount, type Draft } from '../lib/quiz-score';
+import { prepareCorrections } from './corrections';
 import { trackChallengeResult } from './learning-analytics';
 
 const fresh = (attempt = 1):Draft => ({attempt,index:0, answers:[]});
@@ -107,13 +108,19 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-quiz]')) {
         feedback.dataset.correct = String(right(i));
         feedback.querySelector('h3')!.textContent = right(i) ? t('Correct · +'+points(1)+' points','答对了 · +'+points(1)+' 分') : t('Why this answer missed','错题解析');
       }
-      if (focus) (answered ? feedback.querySelector('h3') : stage.querySelector('h2'))!.focus();
+      if (focus) {
+        (answered ? feedback.querySelector('h3') : stage.querySelector('h2'))!.focus({preventScroll:true});
+        if (answered) stage.querySelector('[data-advance]')!.scrollIntoView({block:'nearest'});
+        else stage.scrollIntoView({block:'start'});
+      }
     }
     if (finished) {
       const passed = hits >= passCount;
       result.dataset.passed = String(passed);
+      result.dataset.perfect = String(hits === questionCount);
+      prepareCorrections(result,stages.filter((_,i)=>!right(i)),key);
       const heading = find('#result-title');
-      heading.textContent = hits === questionCount ? t('A perfect round.','满分通关！') : passed ? t('Round cleared.','闯关成功！') : t('Try another round.','再试一轮。');
+      heading.textContent = hits === questionCount ? t('A perfect round.','满分通关！') : passed ? t('Round cleared.','闯关成功！') : t('Let’s review.','先练练错题');
       const detail = t(hits+' of '+questionCount+' correct · '+points(hits)+'/100.', '答对 '+hits+' / '+questionCount+' 题，本轮 '+points(hits)+' 分。');
       find('[data-result-detail]').textContent = detail + (passed ? '' : t(' Get '+(passCount-hits)+' more right to clear this round.','再答对 '+(passCount-hits)+' 题即可过关。'));
       find('[data-review]').hidden = hits === questionCount;
@@ -141,7 +148,10 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-quiz]')) {
         item.append(answer, stage.querySelector('[data-explanation] p')!.cloneNode(true));
         return item;
       }));
-      if (focus) heading.focus();
+      if (focus) {
+        heading.focus({preventScroll:true});
+        find('.quiz-board').scrollIntoView({block:'start'});
+      }
     }
     refreshRecord();
   }
@@ -194,6 +204,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-quiz]')) {
   }
   find('[data-replay]').addEventListener('click',() => {
     if (actor !== activeAccount()) { sync(); return; }
+    if (location.hash === '#corrections') history.replaceState(null,'',location.pathname+location.search);
     draft = fresh(draft.attempt+1); warning.hidden = true; shuffleOptions(); remember(); render(true);
   });
   function sync() {

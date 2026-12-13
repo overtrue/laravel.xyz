@@ -7,7 +7,7 @@ const l = (en:string, zh:string) => ({en, zh});
 
 export const quizzes:Record<CourseId, Round> = {
   'php-composer': [
-    { lesson:'php-stock-values', prompt:l('Which stock row should the inventory function reject?', '库存函数应该拒绝哪一行？'),
+    { lesson:'php-stock-values', prompt:l('Quantity and price must be non-negative integers. Which row should PHP reject?', '数量和单价都必须是非负整数。PHP 应该拒绝哪一行？'),
       hint:l('Zero items is possible. Look at whether the quantity is a number or text.','库存可以为零。看看数量传进来的是数字还是文字。'),
       choices:[l('2 units at 0 cents','2 件，单价 0 分'),l('The JSON string "2" as the quantity','数量是 JSON 字符串 "2"'),l('0 units at 125 cents','0 件，单价 125 分')], correct:1,
       why:l('Zero is a valid count or price. The function explicitly requires integers, and a JSON string stays a string after decoding.','数量和单价都可以为零。函数要求整数，而 JSON 字符串解码后仍是字符串。') },

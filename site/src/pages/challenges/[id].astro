@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import RoundMeter from '../../components/RoundMeter.astro';
+import RoundOutcome from '../../components/RoundOutcome.astro';
 import { courses, coursePath, type CourseId } from '../../data/courses';
 import { quizzes, quizKey, quizStops } from '../../data/quizzes';
 import { getCourses } from '../../lib/site';
@@ -45,8 +46,7 @@ const review = [...new Set(questions.map(q => q.lesson))];
           <button class="button quiz-next" type="button" data-advance hidden>{index+1 === questions.length ? t('See my result','查看成绩') : t('Next question','下一题')}<Icon name="right" size={16}/></button>
         </section>)}
         <section class="quiz-result" data-result-screen hidden aria-labelledby="result-title">
-          <span class="quiz-counter">{t('Round result','本轮成绩')}</span>
-          <h2 tabindex="-1" id="result-title"></h2><p data-result-detail></p>
+          <RoundOutcome/>
           <section class="quiz-review" data-review hidden><h3>{t('Revisit the missed topics','复习本轮错题')}</h3><ul role="list">
             {review.map(slug => <li data-review-for={questions.flatMap((q,i) => q.lesson === slug ? [i] : []).join(' ')}><a href={href('/learn/'+slug+'/')}><Icon name="book" size={16}/>{lessonTitle(slug)}<Icon name="right" size={14}/></a></li>)}
           </ul></section>

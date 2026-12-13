@@ -1,0 +1,51 @@
+---
+import Merit from './Merit.astro';
+import Icon from './Icon.astro';
+import { getLocale, localize } from '../lib/locale';
+const { t } = localize(getLocale(Astro.url.pathname));
+const goals = [
+  ['lesson',t('First lesson','第一课'), t('Complete any lesson.','完成任意一节课。'), t('You finished your first lesson.','你完成了第一节课。')],
+  ['three',t('Three lessons','三课达成'),t('Finish three lessons across any path.','累计完成三节课，路线不限。'),t('You’ve completed at least three lessons.','你已累计完成至少三节课。')],
+  ['clear',t('First clear','首次通关'),t('Get at least three answers right in one round.','在一轮挑战中答对至少三题。'),t('You cleared a four-question challenge.','你通过了第一场四题挑战。')],
+  ['perfect',t('Perfect round','满分挑战'),t('Get all four answers right in one round.','在同一轮挑战中答对全部四题。'),t('Four out of four. You earned a perfect score.','四题全对，你拿到了满分。')],
+] as const;
+---
+<section id="milestones" aria-labelledby="goals-heading" hidden>
+  <div class="caption">
+    <h2 id="goals-heading">{t('Milestones','成长里程碑')} <small data-earned-count></small></h2>
+    <div aria-live="polite"><p data-goal-info></p><a class="text-link" data-goal-link><span></span><Icon name="right" size={15}/></a></div>
+  </div>
+  <div class="badges">
+    {goals.map(([kind,label,target,success])=><button type="button" data-goal={kind} data-target={target} data-success={success} aria-pressed="false">
+      <Merit {kind}/><span>{label}</span><small></small>
+    </button>)}
+  </div>
+</section>
+<style>
+  section { display:grid; grid-column:1/-1; grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr); align-items:center; gap:18px; padding:20px clamp(22px,2.8vw,40px); border-top:1px solid var(--line); scroll-margin-top:20px; }
+  h2 { display:flex; align-items:center; gap:14px; font:560 clamp(1.28rem,2.1vw,1.8rem)/1.2 var(--display); letter-spacing:var(--section-tracking); }
+  small { color:var(--muted); font:.72rem/1.35 var(--mono); letter-spacing:0; }
+  p { color:var(--muted); font-size:.93rem; margin:10px 0 2px; }
+  a { min-height:36px; font-size:.86rem; }
+  .badges { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
+  button { display:grid; justify-items:center; align-content:start; gap:5px; border:0; background:none; font:540 .86rem/1.25 var(--display); color:var(--ink); padding:8px 2px; cursor:pointer; }
+  button+button { border-left:1px solid var(--line); }
+  button :global(svg) { width:min(72px,82%); margin-bottom:4px; }
+  button:not([data-earned]) :global(svg) { filter:grayscale(1); opacity:.5; }
+  button[aria-pressed=true] { box-shadow:inset 0 -2px var(--signal); background:linear-gradient(transparent,var(--wash)); }
+  button[data-earned] small { color:#286249; }
+  button:hover { color:var(--accent); }
+  @media(prefers-reduced-motion:no-preference) {
+    button :global(svg) { transition:rotate .25s,translate .25s; }
+    button:is(:hover,:focus-visible) :global(svg) { translate:0 -3px; rotate:6deg; }
+  }
+  @media(max-width:760px) {
+    section { grid-template-columns:1fr; gap:10px; padding:20px 12px 13px; border-block:1px solid var(--line); }
+    .caption { padding-inline:5px; }
+    h2 { justify-content:space-between; }
+    p { margin-top:7px; font-size:.85rem; }
+    button { font-size:.75rem; grid-template-rows:auto 2.5em auto; align-items:center; gap:2px; }
+    button :global(svg) { width:min(58px,85%); }
+    button small { font-size:.66rem; }
+  }
+</style>

@@ -1,9 +1,11 @@
-import { draftKey, restore, type Draft, bestScore, keepBest, nextStop, type Stop } from './quiz-progress';
+import { activeAccount, pending, readValue } from './activity';
+import { synchronize, syncState } from './account-sync';
+import { getDraft, saveDraft, bestScore, keepBest, nextStop, type Stop } from './quiz-progress';
 import { getLocale, localize } from '../lib/locale';
-import { passCount, points, questionCount } from '../lib/quiz-score';
+import { encodeDraft, passCount, points, questionCount, type Draft } from '../lib/quiz-score';
 import { trackChallengeResult } from './learning-analytics';
 
-const fresh = ():Draft => ({index:0, answers:[]});
+const fresh = (attempt = 1):Draft => ({attempt,index:0, answers:[]});
 const {t,href} = localize(getLocale(location.pathname));
 for (const root of document.querySelectorAll<HTMLElement>('[data-quiz]')) {
   const id = root.dataset.quiz!, key = root.dataset.key!;
@@ -12,12 +14,38 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-quiz]')) {
   const find = <T extends HTMLElement = HTMLElement>(selector:string) => root.querySelector<T>(selector)!;
   const stages = [...root.querySelectorAll<HTMLElement>('[data-question]')];
   const result = find('[data-result-screen]'), warning = find('[data-save-warning]');
-  const owner = () => draftKey(id);
-  let store = owner(), draft = restore(store) ?? fresh();
+  let actor = activeAccount(), draft = getDraft(id) ?? fresh();
+  const status = find('[data-round-sync]');
+  const retry = find<HTMLButtonElement>('[data-round-retry]');
+  let saveFailed = false;
+  function showSync() {
+    const offline = syncState() === 'offline';
+    const waiting = actor && (syncState() === 'syncing' || pending(actor).has('round:'+id));
+    const state = saveFailed ? 'error' : !actor ? 'guest' : offline ? 'offline' : waiting ? 'saving' : 'saved';
+    const labels = {
+      guest:t('This tab only','仅当前标签页'),
+      error:t('Could not save progress','进度保存失败'),
+      offline:t('Offline · saved locally','离线 · 已保存在本机'),
+      saving:t('Syncing…','同步中…'),
+      saved:t('Synced across devices','已同步到账号'),
+    };
+    status.hidden = false;
+    status.dataset.state = state;
+    status.querySelector('[role=status]')!.textContent = labels[state];
+    retry.hidden = state !== 'offline' && state !== 'error';
+    status.querySelector('a')!.hidden = !!actor || saveFailed;
+  }
+  retry.addEventListener('click',()=>{
+    if (actor !== activeAccount()) { sync(); return; }
+    if (saveFailed) remember();
+    if (actor) void synchronize();
+  });
+  window.addEventListener('orbit:sync-status',showSync);
   const right = (index:number) => draft.answers[index] === Number(key[index]);
   const score = () => draft.answers.filter((_,i) => right(i)).length;
   function remember() {
-    try { sessionStorage.setItem(store,JSON.stringify(draft)); } catch { /* The active round remains usable. */ }
+    saveFailed = !saveDraft(id,draft);
+    showSync();
   }
   function shuffleOptions() {
     for (const field of root.querySelectorAll('fieldset')) {
@@ -118,9 +146,9 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-quiz]')) {
   }
   async function saveRound() {
     if (draft.answers.length !== questionCount) return;
-    const scope = store, sheet = 'v1:' + draft.answers.join('');
+    const scope = actor, sheet = 'v1:' + draft.answers.join('');
     const saved = await keepBest(id,key,sheet).catch(() => false);
-    if (scope === store) { warning.hidden = saved; refreshRecord(); }
+    if (scope === actor) { warning.hidden = saved; refreshRecord(); }
   }
   document.addEventListener('keydown',event => {
     if (event.defaultPrevented || event.repeat || event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
@@ -148,6 +176,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-quiz]')) {
     form.addEventListener('change',() => { button.disabled = !form.querySelector('input:checked'); });
     form.addEventListener('submit',event => {
       event.preventDefault();
+      if (actor !== activeAccount()) { sync(); return; }
       const choice = form.querySelector<HTMLInputElement>('input:checked');
       if (!choice || draft.index !== index || draft.answers.length !== index) return;
       draft.answers.push(Number(choice.value)); remember(); render(true);
@@ -157,25 +186,37 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-quiz]')) {
       }
     });
     stage.querySelector('[data-advance]')!.addEventListener('click',() => {
+      if (actor !== activeAccount()) { sync(); return; }
       if (draft.index !== index || draft.answers.length !== index+1) return;
       draft.index++; remember(); render(true);
     });
   }
   find('[data-replay]').addEventListener('click',() => {
-    draft = fresh(); warning.hidden = true; shuffleOptions(); remember(); render(true);
+    if (actor !== activeAccount()) { sync(); return; }
+    draft = fresh(draft.attempt+1); warning.hidden = true; shuffleOptions(); remember(); render(true);
   });
   function sync() {
-    const next = owner();
-    if (next !== store) {
-      store = next; draft = restore(store) ?? fresh(); warning.hidden = true; shuffleOptions(); render(); void saveRound();
+    const next = activeAccount();
+    const saved = getDraft(id);
+    const changed = next !== actor;
+    if (changed || (saved && encodeDraft(saved) !== encodeDraft(draft) && !saveFailed)) {
+      actor = next;
+      draft = saved ?? fresh();
+      saveFailed = false;
+      warning.hidden = true;
+      shuffleOptions();
+      render();
+      void saveRound();
     } else refreshRecord();
+    showSync();
   }
-  shuffleOptions(); find('[data-play]').hidden = false; render(); void saveRound();
-  window.addEventListener('pageshow',event => {
-    sync();
-    // A visit in the other language may have advanced this tab while the page was cached.
-    const saved = event.persisted && restore(store);
-    if (saved) { draft = saved; render(); void saveRound(); }
-  });
-  window.addEventListener('storage',sync); window.addEventListener('orbit:activity',sync);
+  if (actor && draft.answers.length && !readValue('round:'+id)) remember();
+  shuffleOptions();
+  find('[data-play]').hidden = false;
+  render();
+  showSync();
+  void saveRound();
+  window.addEventListener('pageshow',sync);
+  window.addEventListener('storage',sync);
+  window.addEventListener('orbit:activity',sync);
 }

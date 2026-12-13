@@ -22,6 +22,8 @@ const first = courses.find(course => course.id === 'php-composer')!.lessons[0];
   <script type="application/json" data-learning-index set:html={JSON.stringify(courses).replaceAll('<','\\u003c')}/>
 </div>
 <script>
+  import { pendingQuestion } from '../scripts/quiz-progress';
+  import { questionCount } from '../lib/quiz-score';
   import { isDone, getSavedChoice } from '../scripts/learning';
   import { lastVisitedLesson } from '../scripts/orbit';
   import { itinerary, primaryPathFor, belongsToRoute, learningStart } from '../data/roadmap';
@@ -69,6 +71,15 @@ const first = courses.find(course => course.id === 'php-composer')!.lessons[0];
         const browse = (track === 'api' && skill === 'builder') || Boolean(finishedPath);
         other.href = href(native ? base + '/' : browse ? '/courses/#course-library' : learningStart('web','beginner')!.next.url);
         other.querySelector('span')!.textContent = native ? t('See the learning path','查看学习路线') : browse ? t('All free courses','全部免费课程') : t('Build on the basics','从基础进阶');
+        const rounds = courses.filter(course=>pendingQuestion(course.id));
+        if (rounds.length) {
+          const round = rounds[0];
+          const prefix = round.series === 'php' ? '' : '/'+round.series;
+          const multiple = rounds.length > 1;
+          other.href = multiple ? href('/orbit/#pending-rounds') : href(prefix+'/challenges/'+round.id+'/');
+          other.querySelector('span')!.textContent = multiple ? t('Resume challenges','继续闯关')+' · '+rounds.length :
+            t('Resume challenge','继续闯关')+' · '+pendingQuestion(round.id)+'/'+questionCount;
+        }
         if (active && lesson) link.title = lesson.title; else link.removeAttribute('title');
         const context = document.querySelector<HTMLElement>('[data-home-resume-context]');
         if (context) {

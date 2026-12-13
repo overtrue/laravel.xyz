@@ -7,7 +7,7 @@ const { t } = localize(getLocale(Astro.url.pathname));
   <div class="sync-label" data-sync-label><Icon name="cloud" size={16}/><span></span></div>
   <div class="account-content">
     <h2 id="account-title">{t('Take your progress with you','换台设备，接着学')}</h2>
-    <p data-account-description>{t('Create a free account using your device’s passkey. Your lessons, scores and bookmarks will sync across devices.','用设备的通行密钥免费注册，本机的课时、战绩和收藏会随账号同步。')}</p>
+    <p data-account-description>{t('Create a free account using your device’s passkey. Pick up a lesson or an unfinished challenge on any device. Your scores and bookmarks sync too.','用设备的通行密钥免费注册，换台设备也能接着上课、答题，战绩和收藏会一起同步。')}</p>
     <details class="passkey-help" data-passkey-help>
       <summary>{t('How does sign-in work?','怎么用通行密钥登录？')}</summary>
       <p>{t('Confirm with your fingerprint, face or device PIN. Save the recovery code after registration. On another device, use the same passkey or scan the QR code if your browser offers one.', '通过指纹、面容或设备锁屏密码确认。注册后请保存恢复码。换设备时使用同一通行密钥，或按浏览器提示扫码登录。')}</p>

@@ -3,7 +3,7 @@ import {
   verifyAuthenticationResponse, verifyRegistrationResponse,
 } from '@simplewebauthn/server';
 import { parseProfile } from '../src/lib/profile.ts';
-import { correctCount } from '../src/lib/quiz-score.ts';
+import { advances, correctCount, decodeDraft } from '../src/lib/quiz-score.ts';
 
 const sessionCookie = '__Host-orbit-session';
 const flowCookie = '__Host-orbit-flow';
@@ -80,6 +80,12 @@ async function validateChanges(env, changes, previous = {}) {
     if (key === 'last-lesson') valid = value === null || catalog.lessons.has(value);
     if (kind === 'task' || kind === 'read') valid = catalog.lessons.has(id) && (value === '1' || value === null);
     if (kind === 'stamp') valid = catalog.stamps.has(id) && (value === '1' || value === null);
+    if (kind === 'round' && catalog.quizzes.has(id)) {
+      const draft = decodeDraft(value);
+      if (!draft) fail(400,'invalid_progress');
+      if (advances(draft,decodeDraft(previous[key]))) clean[key] = value;
+      continue;
+    }
     if (kind === 'quiz' && catalog.quizzes.has(id)) {
       const answers = catalog.quizzes.get(id);
       const hits = correctCount(value, answers);

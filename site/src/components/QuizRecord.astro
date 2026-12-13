@@ -72,7 +72,7 @@ const rounds = series === 'php' ? '/challenges/' : `/${series}/challenges/`;
       record.querySelector('[data-total-score]')!.textContent = String(total);
       if (cta) {
         const allCleared = cleared === stops.length;
-        caption = pending ? t('In progress in this tab','本标签页有未完成的挑战') : t('Select a number to play a round','点选右侧编号进入关卡');
+        caption = pending ? t('Question ','第 ')+pendingQuestion(pending.id)+t(' of ',' 题，共 ')+questionCount+t('',' 题') : t('Select a number to play a round','点选右侧编号进入关卡');
         if (preview) preview.textContent = caption;
         document.dispatchEvent(new Event('orbit:rounds'));
         cta.href = next ? href(rounds + next.id + '/') : allCleared ? '#rounds' : '#more-rounds';

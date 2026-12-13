@@ -11,3 +11,24 @@ export function correctCount(sheet:unknown, key:string): number | null {
   if (typeof sheet !== 'string' || !/^v1:[012]{4}$/.test(sheet) || key.length !== questionCount) return null;
   return [...key].filter((answer, index) => sheet[index + 3] === answer).length;
 }
+
+// The index distinguishes reading feedback from moving on to the next question.
+export type Draft = { attempt:number; index:number; answers:number[] };
+
+export function decodeDraft(raw:unknown):Draft | undefined {
+  if (typeof raw !== 'string') return;
+  const match = /^v1:([1-9]\d{0,9}):([0-4]):([012]{0,4})$/.exec(raw);
+  if (!match) return;
+  const index = Number(match[2]), answers = [...match[3]].map(Number);
+  if (answers.length === index || answers.length === index+1) return {attempt:Number(match[1]),index,answers};
+}
+
+export function encodeDraft({attempt,index,answers}:Draft) {
+  return 'v1:'+attempt+':'+index+':'+answers.join('');
+}
+
+// Earlier attempts and delayed edits from another device cannot roll a round back.
+export function advances(next:Draft, previous?:Draft) {
+  if (!previous || previous.attempt !== next.attempt) return !previous || next.attempt > previous.attempt;
+  return next.index + next.answers.length > previous.index + previous.answers.length;
+}

@@ -37,7 +37,7 @@ const review = [...new Set(questions.map(q => q.lesson))];
           {q.hint && <details class="quiz-hint"><summary>{t('Give me a hint','看个提示')}</summary><p>{q.hint[locale]}</p></details>}
           <form>
             <fieldset class="quiz-choices"><legend class="sr-only">{q.prompt[locale]}</legend>
-              {q.choices.map((choice, option) => <label><input type="radio" name={'answer-'+index} value={option}/><span>{choice[locale]}</span><small data-choice-note></small></label>)}
+              {q.choices.map((choice, option) => <label><input type="radio" name={'answer-'+index} value={option}/><span>{choice[locale].split(/(?<=[/\\])/).map((part,i)=><>{i>0 && <wbr/>}{part}</>)}</span><small data-choice-note></small></label>)}
             </fieldset>
             <button class="button quiz-submit" type="submit" disabled>{t('Check answer','确认答案')}<Icon name="check" size={16}/></button>
           </form>

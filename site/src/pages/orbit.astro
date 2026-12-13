@@ -9,6 +9,7 @@ import { seriesStops } from '../lib/series';
 import OrbitStamp from '../components/OrbitStamp.astro';
 import LearningResume from '../components/LearningResume.astro';
 import { challengeIds, getChallenge } from '../data/challenges';
+import { questionCount } from '../lib/quiz-score';
 import { getLocale, localize, withoutLocale } from '../lib/locale';
 import { coursePath } from '../data/courses';
 import { getSeriesCourses, seriesNames } from '../lib/series';
@@ -55,6 +56,14 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
       </div>
       <AccountPanel/>
     </div>
+    <section id="pending-rounds" class="pending-list" hidden aria-labelledby="resume-rounds">
+      <div class="collection-title"><Icon name="flag" size={21}/><h2 id="resume-rounds">{t('Continue a challenge','继续闯关')}</h2></div>
+      {records.flatMap(record=>record.stops.map(stop=><a data-resume-round={stop.id} data-series={record.name} href={href(record.link+stop.id+'/')} hidden>
+        <small>{record.name}</small><strong>{stop.title}</strong>
+        <span class="punches" aria-hidden="true">{Array.from({length:questionCount},(_,i)=><i>{i+1}</i>)}</span>
+        <span data-position></span><Icon name="right" size={17}/>
+      </a>))}
+    </section>
     <section id="course-progress" class="study-log" hidden aria-labelledby="log-title">
       <div class="collection-title"><Icon name="book" size={21}/><h2 id="log-title">{t('Course progress','课程进度')}</h2><span data-log-count></span></div>
       {courses.map(course => <details data-course-log hidden>
@@ -75,12 +84,6 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
     <div class="achievements">
       <section id="quiz-record" class="orbit-quizzes" aria-labelledby="score-title">
         <h2 id="score-title">{t('Challenge record','闯关战绩')}</h2>
-        <div class="pending-list" hidden>
-          <small>{t('Resume in this tab','在当前标签页继续答题')}</small>
-          {records.flatMap(record=>record.stops.map(stop=><a data-resume-round={stop.id} href={href(record.link+stop.id+'/')} hidden>
-            <Icon name="play" size={14}/><strong>{record.name} · {stop.title}</strong><span></span><Icon name="right" size={14}/>
-          </a>))}
-        </div>
         {records.map((record,index)=><a class="record-cta" href={href(record.link)} data-record={JSON.stringify(record.stops)}>
           <strong>Laravel {record.name}</strong>
           <span class="record-track" aria-hidden="true">{record.stops.map(()=><i/>)}</span>
@@ -112,7 +115,7 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
   </div>
 </Base>
 <script>
-  import { bestScore, pendingQuestion, type Stop } from '../scripts/quiz-progress';
+  import { bestScore, getDraft, type Stop } from '../scripts/quiz-progress';
   import { passCount, points, questionCount } from '../lib/quiz-score';
   import { isDone } from '../scripts/learning';
   import { savedAt, hasStamp } from '../scripts/orbit';
@@ -130,9 +133,16 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
     const log = document.querySelector<HTMLElement>('#course-progress')!;
     const pending = document.querySelector<HTMLElement>('.pending-list')!;
     for (const link of pending.querySelectorAll('a')) {
-      const question = pendingQuestion(link.dataset.resumeRound!);
-      link.hidden = !question;
-      link.querySelector('span')!.textContent = question ? question+' / '+questionCount : '';
+      const draft = getDraft(link.dataset.resumeRound!);
+      link.hidden = !draft?.answers.length || draft.index === questionCount;
+      if (!draft || link.hidden) continue;
+      const step = draft.index+1;
+      const feedback = draft.answers.length > draft.index;
+      link.querySelector('[data-position]')!.textContent = (feedback ? t('Review Q','回看第 ') : t('Answer Q','继续第 '))+step+t('',' 题');
+      link.querySelectorAll('i').forEach((mark,i)=>{
+        mark.toggleAttribute('data-answered',i < draft.answers.length);
+        mark.toggleAttribute('data-current',i === draft.index);
+      });
     }
     pending.hidden = !pending.querySelector('a:not([hidden])');
     let lessons = 0;
@@ -261,7 +271,7 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
 .study-log summary { display:grid; align-items:center; gap:16px; grid-template-columns:56px 1fr minmax(90px,20%) 56px 18px; padding:18px 6px; cursor:pointer; list-style:none; }
 .study-log summary::-webkit-details-marker { display:none; }
 .study-log summary:hover,.study-log li a:hover { color:var(--accent); background:var(--wash); }
-.study-log small,.study-log [data-course-count],.step-number,.pending-list :is(small,span) { color:var(--muted); font:var(--caption)/1.4 var(--mono); }
+.study-log small,.study-log [data-course-count],.step-number { color:var(--muted); font:var(--caption)/1.4 var(--mono); }
 .study-log [open] summary> :global(svg) { transform:rotate(180deg); }
 .study-log ul { list-style:none; margin:0; padding:0; }
 .study-log li a { display:grid; grid-template-columns:25px 1fr auto 16px; gap:10px; align-items:center; padding:13px 6px; border-top:1px solid var(--line); font-size:.92rem; }
@@ -271,11 +281,25 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
 .study-log .text-link { margin:10px 0 18px 41px; }
 .study-log .record-track i { height:6px; }
 .study-log strong,.pending-list strong { font-weight:560; }
-.pending-list { padding:12px 16px; background:var(--wash); }
-.pending-list a { display:flex; align-items:center; gap:10px; min-height:42px; font-size:.9rem; }
-.pending-list a:hover { color:var(--accent); }
-.pending-list span { margin-left:auto; flex:none; }
-.pending-list :global(svg) { flex:none; color:var(--accent); }
+.pending-list { scroll-margin-top:18px; margin-top:clamp(28px,4vw,52px); }
+.pending-list a { --ticket:#2846ce; display:grid; grid-template-columns:70px 1fr auto 112px 22px; align-items:center; gap:16px; min-height:76px; border-bottom:1px solid var(--line); padding-right:8px; }
+.pending-list [data-series=Rust] { --ticket:var(--night); }
+.pending-list [data-series=Go] { --ticket:var(--olive); }
+.pending-list small { display:grid; place-items:center; background:var(--ticket); color:white; min-height:40px; font-weight:600; mask:radial-gradient(circle at 0 50%,transparent 4px,black 4.8px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,transparent 4px,black 4.8px) right/51% 100% no-repeat; }
+.pending-list a:hover { color:var(--accent); background:var(--wash); }
+.pending-list strong { font-weight:570; }
+.punches { display:flex; gap:10px; }
+.punches i { display:grid; place-items:center; border-radius:50%; width:26px; height:26px; color:var(--muted); border:1px dashed var(--line-strong); font:normal .73rem var(--mono); }
+.punches [data-answered] { background:var(--ticket); border-color:var(--ticket); color:white; }
+.punches [data-current] { outline:1px solid var(--ticket); outline-offset:2px; }
+[data-position] { font:.78rem var(--mono); color:var(--muted); text-align:right; }
+@media(max-width:640px) {
+  .pending-list a { grid-template-columns:52px 1fr 16px; gap:4px 12px; padding-block:12px; }
+  .punches { display:none; }
+  .pending-list small,.pending-list a> :global(svg) { grid-row:1/3; }
+  .pending-list a> :global(svg) { grid-column:3; }
+  [data-position] { text-align:left; grid-column:2; }
+}
 @media(max-width:640px) {
   .study-log summary { grid-template-columns:1fr auto 16px; gap:6px 10px; }
   .study-log summary small { grid-column:1; }

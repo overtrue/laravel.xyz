@@ -1,7 +1,7 @@
-import { activeAccount, readValue, writeValue } from './activity';
+import { activeAccount, readValue, tabDraft, writeValue } from './activity';
 import { getSavedChoice } from './learning';
 import { itinerary, learningStarts } from '../data/roadmap';
-import { correctCount, passCount, questionCount } from '../lib/quiz-score';
+import { correctCount, decodeDraft, encodeDraft, passCount, questionCount, type Draft } from '../lib/quiz-score';
 import type { CourseId } from '../data/courses';
 
 export type Stop = {id:string; key:string; title:string};
@@ -35,18 +35,25 @@ export function nextStop(stops:Stop[], after?:string) {
   }
 }
 
-export type Draft = { index:number; answers:number[] };
-export const draftKey = (id:string) => 'orbit-quiz:' + (activeAccount() ?? 'guest') + ':v1:' + id;
-export function restore(key:string):Draft | undefined {
-  try {
-    const value = JSON.parse(sessionStorage.getItem(key) ?? 'null');
-    if (value && Number.isInteger(value.index) && value.index >= 0 && value.index <= questionCount &&
-        Array.isArray(value.answers) && value.answers.length <= questionCount &&
-        [value.index,value.index+1].includes(value.answers.length) &&
-        value.answers.every((a:unknown) => a === 0 || a === 1 || a === 2)) return value;
-  } catch { /* An unavailable tab store still permits a round. */ }
+export function getDraft(id:string) {
+  const actor = activeAccount();
+  if (!actor) return tabDraft(id,null);
+  const saved = decodeDraft(readValue('round:'+id));
+  if (saved) return saved;
+  // Accounts created before round sync kept their progress in the current tab.
+  const legacy = tabDraft(id,actor);
+  if (legacy?.answers.length && legacy.index < questionCount) return legacy;
 }
+
+export function saveDraft(id:string, draft:Draft) {
+  if (activeAccount()) return writeValue('round:'+id,encodeDraft(draft));
+  try {
+    sessionStorage.setItem('orbit-quiz:guest:v1:'+id,JSON.stringify(draft));
+    return true;
+  } catch { return false; }
+}
+
 export function pendingQuestion(id:string) {
-  const draft = restore(draftKey(id));
-  return draft && draft.answers.length && draft.index < questionCount ? draft.index+1 : undefined;
+  const draft = getDraft(id);
+  return draft?.answers.length && draft.index < questionCount ? draft.index+1 : undefined;
 }

@@ -47,6 +47,14 @@ test('follow a stop, find a lesson and resume a shuffled round from My Orbit', {
     await page.locator('[data-explanation]:visible').waitFor();
     await page.keyboard.press('Enter');
     await page.locator('[data-question="1"]:visible').waitFor();
+    await open('/');
+    assert.equal(await page.locator('[data-home-secondary]').getAttribute('href'),'/challenges/php-composer/');
+    await page.locator('[data-search-open]').click();
+    await page.locator('#search-results [data-resume]').waitFor();
+    assert.equal(await page.locator('#search-results a').first().getAttribute('href'),'/challenges/php-composer/');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await page.locator('[data-question="1"]:visible').waitFor();
     await open('/zh/challenges/');
     assert.match(await page.locator('[data-pending]').innerText(),/2\/4/);
     await open('/zh/orbit/');

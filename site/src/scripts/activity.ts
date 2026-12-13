@@ -1,5 +1,5 @@
 import { parseProfile } from '../lib/profile';
-import { correctCount } from '../lib/quiz-score';
+import { correctCount, decodeDraft, encodeDraft, questionCount } from '../lib/quiz-score';
 
 // Guest keys retain the site's original format. Each account has a separate cache and pending edits.
 const guest = 'artisan-orbit:';
@@ -102,6 +102,15 @@ export function accountReads(id:string) {
   return new Set(Object.keys(values).filter(key => key.startsWith('read:')).map(key => key.slice(5)));
 }
 
+export function tabDraft(id:string, actor:string | null) {
+  try {
+    const value = JSON.parse(sessionStorage.getItem('orbit-quiz:'+(actor ?? 'guest')+':v1:'+id) ?? 'null');
+    if (!Number.isInteger(value?.index) || !Array.isArray(value.answers) ||
+        !value.answers.every((a:unknown)=>a===0 || a===1 || a===2)) return;
+    return decodeDraft(encodeDraft({attempt:1,index:value.index,answers:value.answers}));
+  } catch { return; }
+}
+
 // Only known learning and collection fields can leave the browser.
 export async function guestProgress(merge = false):Promise<Values> {
   const response = await fetch('/account-catalog.json');
@@ -126,6 +135,10 @@ export async function guestProgress(merge = false):Promise<Values> {
   if (last && catalog.lessons.includes(last)) values['last-lesson'] = last;
   if (merge) for (const key of Object.keys(values)) if (readValue(key) !== null) delete values[key];
   for (const [id, answers] of Object.entries(catalog.quizzes ?? {})) {
+    const draft = tabDraft(id,null);
+    if (draft?.answers.length && draft.index < questionCount && (!merge || !readValue('round:'+id))) {
+      values['round:'+id] = encodeDraft(draft);
+    }
     const key = 'quiz:' + id;
     const sheet = localStorage.getItem(guest + key);
     const hits = correctCount(sheet, answers);

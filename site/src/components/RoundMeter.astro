@@ -4,7 +4,7 @@ import { localize, getLocale } from '../lib/locale';
 import { questionCount } from '../lib/quiz-score';
 interface Props { courseUrl:string }
 const { courseUrl } = Astro.props;
-const { t } = localize(getLocale(Astro.url.pathname));
+const { t,href } = localize(getLocale(Astro.url.pathname));
 ---
 <aside class="quiz-meter" aria-label={t('Round progress','本轮进度')}>
   <div class="meter-heading"><Icon name="flag" size={17}/>{t('Round score','本轮得分')}</div>
@@ -21,4 +21,9 @@ const { t } = localize(getLocale(Astro.url.pathname));
   <p class="meter-target" data-target></p>
   <p class="meter-best"><span>{t('Personal best','个人最高')}</span><b data-personal-best>—</b></p>
   <a class="meter-course" href={courseUrl}>{t('Course lessons','回到课程')} <Icon name="right" size={14}/></a>
+  <div class="round-sync" data-round-sync hidden>
+    <Icon name="cloud" size={15}/><span role="status"></span>
+    <a href={href('/orbit/#account')}>{t('Sync with an account','用账号同步')}</a>
+    <button type="button" data-round-retry hidden>{t('Retry','重试')}</button>
+  </div>
 </aside>

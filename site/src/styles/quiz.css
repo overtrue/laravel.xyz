@@ -106,3 +106,12 @@
   .punch { animation:ink-mark .28s ease-out; transform-box:fill-box; transform-origin:center; }
   @keyframes ink-mark { from { transform:scale(1.45) rotate(-12deg); opacity:0; } }
 }
+
+.round-sync { display:flex; flex-wrap:wrap; align-items:center; gap:5px 8px; width:100%; border-top:1px solid #ffffff50; margin-top:12px; padding-top:14px; font:.76rem/1.5 var(--mono); }
+.round-sync :is(a,button) { border:0; padding:0; background:none; color:inherit; font:inherit; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.round-sync :focus-visible { outline-color:white; }
+.round-sync[data-state=offline],.round-sync[data-state=error] { color:#ffe6ad; }
+@media(max-width:680px) {
+  .round-sync { grid-column:1/-1; padding-top:9px; margin-top:0; }
+  .round-sync :is(a,button) { margin-left:auto; min-height:30px; display:grid; align-items:center; }
+}

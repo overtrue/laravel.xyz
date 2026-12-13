@@ -77,6 +77,10 @@ const readingMinutes = guides.reduce((sum, guide) => sum + guide.data.minutes, 0
     progress.value = lessons.length - remaining.length;
     document.querySelector('[data-progress-count]')!.textContent = String(progress.value);
     document.querySelector<HTMLElement>('[data-guide-progress]')!.hidden = false;
+    for (const link of lessons) {
+      if (link === remaining[0]) link.setAttribute('aria-current','step');
+      else link.removeAttribute('aria-current');
+    }
     start.href = (remaining[0] ?? lessons[0]).href;
     start.querySelector('span')!.textContent = !remaining.length ? t('Revisit course','复习课程') : progress.value ? t('Continue course','继续学习') : t('Start free course','开始免费学习');
   }
@@ -87,7 +91,7 @@ const readingMinutes = guides.reduce((sum, guide) => sum + guide.data.minutes, 0
 
 <style>
   .task-heading, .project-overview h2 { display:flex; align-items:center; gap:9px; }
-  .task-heading { font:400 clamp(2rem,3.5vw,3rem)/1.06 var(--display); margin-bottom:17px; letter-spacing:-.028em; }
+  .task-heading { font:560 var(--section-title)/1.14 var(--display); margin-bottom:20px; letter-spacing:var(--section-tracking); }
   .task-heading :global(svg),.project-overview h2 :global(svg) { color:var(--accent); }
   .curriculum { display: grid; grid-template-columns: minmax(240px, .48fr) 1fr; align-items: start; gap: 20px; margin-top: clamp(24px, 3.2vw, 44px); }
   .project-overview { color: var(--accent); padding: 0 clamp(12px, 3vw, 44px) 18px 0; border-right: 1px solid var(--line-strong); }
@@ -108,6 +112,8 @@ const readingMinutes = guides.reduce((sum, guide) => sum + guide.data.minutes, 0
   .curriculum-guide-list li:first-child a { border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
   .curriculum-guide-list li:last-child a { border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
   .curriculum-guide-list a:hover { background: var(--wash); }
+  [aria-current=step] .lesson-number { color:white; border-color:var(--accent); background:var(--accent); }
+  [aria-current=step] { box-shadow:inset 2px 0 var(--signal); background:var(--accent-wash); }
   .lesson-number { position:relative; display:grid; place-items:center; width:31px; height:31px; flex:none; border:1px solid var(--line-strong); border-radius:50%; background:var(--paper); color:var(--muted); font:.76rem var(--mono); }
   li:not(:last-child) .lesson-number::after { content:''; position:absolute; top:100%; height:42px; left:50%; border-left:1px solid var(--line-strong); }
   .lesson-number :global(svg), [data-done] .lesson-number span { display:none; }

@@ -5,7 +5,7 @@ export class AccountError extends Error {
 }
 export async function api<T>(path:string, method = 'GET', data?:unknown):Promise<T> {
   const response = await fetch('/api/' + path,{
-    method,mode:'same-origin',credentials:'same-origin',cache:'no-store',
+    method,keepalive:method === 'PATCH',mode:'same-origin',credentials:'same-origin',cache:'no-store',
     signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(20000) : undefined,
     ...(data === undefined ? {} : {headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}),
   });
@@ -100,7 +100,10 @@ window.addEventListener('storage',event => {
   if (event.key?.startsWith('orbit-cloud:') && event.key.includes(':change:') && activeAccount() && event.newValue) schedule();
 });
 document.addEventListener('visibilitychange',() => {
-  if (document.visibilityState === 'visible' && activeAccount() && Date.now()-lastPull > 30000) schedule();
+  const id = activeAccount();
+  if (!id) return;
+  if (document.visibilityState === 'hidden' && pending(id).size) void synchronize();
+  if (document.visibilityState === 'visible' && (document.querySelector('[data-quiz], [data-quiz-record], #quiz-record') || Date.now()-lastPull > 30000)) schedule();
 });
 window.addEventListener('pageshow',event => { if (event.persisted && activeAccount()) schedule(); });
 if (activeAccount()) void synchronize();

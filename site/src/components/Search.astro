@@ -30,14 +30,25 @@ const { t, href } = localize(getLocale(Astro.url.pathname));
       [t('People','人物'), t('Person|Developer','人物|开发者')],
     ].map(([label,types])=><button type="button" data-types={types} aria-pressed={!types}>{label}</button>)}
   </div>
+  <div class="search-symbols" hidden>
+    {(['book','flag','terminal','package','users','orbit','globe','right'] as const).map(name=><span data-symbol={name}><Icon {name} size={17}/></span>)}
+  </div>
   <div class="search-panel">
     <p class="search-status" aria-live="polite">{t('Popular pages', '常用入口')}</p>
     <ul class="search-results" id="search-results"></ul>
     <button type="button" class="text-link" data-more-results hidden>{t('Show more results','显示更多结果')}</button>
   </div>
+  <div class="search-keys" aria-hidden="true">
+    <span><kbd>↑</kbd><kbd>↓</kbd> {t('Navigate','选择')}</span>
+    <span><kbd>↵</kbd> {t('Open','打开')}</span>
+    <span><kbd>Esc</kbd> {t('Close','关闭')}</span>
+  </div>
 </dialog>
 
 <script>
+  import { lastVisitedLesson } from '../scripts/orbit';
+  import { pendingQuestion } from '../scripts/quiz-progress';
+  import { questionCount } from '../lib/quiz-score';
   import { getLocale, localize } from '../lib/locale';
 
   interface Entry { title: string; description: string; href: string; type: string; keywords: string }
@@ -55,14 +66,26 @@ const { t, href } = localize(getLocale(Astro.url.pathname));
   let loading = false;
   let failed = false;
 
+  const symbols = new Map([...dialog.querySelectorAll<HTMLElement>('[data-symbol]')].map(el=>[el.dataset.symbol!,el]));
+  function symbol(path:string) {
+    if (path.includes('/challenges/')) return 'flag';
+    if (path.includes('/tools/')) return 'terminal';
+    if (path.includes('/packages/')) return 'package';
+    if (path.includes('/stars/')) return 'users';
+    if (path.includes('/orbit/')) return 'orbit';
+    if (/\/(learn|courses|go|rust|reading)\//.test(path)) return 'book';
+    return 'globe';
+  }
   function render() {
     list.replaceChildren();
+    list.parentElement!.scrollTop = 0;
     if (!entries) {
       status.textContent = failed ? t('Search is unavailable. You can still browse the resource directory.', '搜索暂时不可用，可以到资源库浏览。') : t('Loading search index…', '正在加载搜索索引…');
       if (failed) {
         const item = document.createElement('li');
         const link = document.createElement('a');
         link.href = href('/resources/');
+        link.className = 'text-link';
         link.textContent = t('Browse resources', '打开资源库');
         item.append(link);
         list.append(item);
@@ -74,13 +97,25 @@ const { t, href } = localize(getLocale(Astro.url.pathname));
     const words = query.split(/\s+/);
     const popular = !query && !types.length;
     const pool = types.length ? entries.filter(entry=>types.includes(entry.type)) : entries;
+    const unfinished = new Map<string,number>();
+    for (const entry of pool) {
+      const id = entry.href.match(/\/challenges\/([^/]+)\/$/)?.[1];
+      const question = id && pendingQuestion(id);
+      if (question) unfinished.set(entry.href,question);
+    }
+    const last = lastVisitedLesson();
+    const recent = last && pool.find(entry=>entry.href.endsWith('/learn/'+last+'/'));
+    const inProgress = pool.filter(entry=>unfinished.has(entry.href));
+    const shortcuts = ['/courses/','/challenges/','/tools/artisan/','/ecosystem/','/orbit/']
+      .flatMap(path=>pool.filter(entry=>entry.href===href(path)));
+    const suggested = [...new Set([...inProgress,...(recent ? [recent] : []),...shortcuts])].slice(0,5);
     const matches = query ? pool.filter(({ title, description, keywords, type }) => {
       const text = `${title} ${description} ${keywords} ${type}`.normalize('NFKC').toLowerCase();
       return words.every((word) => text.includes(word));
-    }).sort((a, b) => Number(b.title.toLowerCase().includes(query)) - Number(a.title.toLowerCase().includes(query))) : popular ? entries.slice(0, 5) : pool;
+    }).sort((a, b) => Number(b.title.toLowerCase().includes(query)) - Number(a.title.toLowerCase().includes(query))) : popular ? suggested : [...new Set([...inProgress,...pool])];
 
     more.hidden = matches.length <= limit;
-    status.textContent = popular ? t('Popular pages', '常用入口') : matches.length
+    status.textContent = popular ? unfinished.size || recent ? t('Continue & explore','继续学习与探索') : t('Popular pages', '常用入口') : matches.length
       ? t(`${matches.length} ${matches.length === 1 ? 'result' : 'results'}`, `找到 ${matches.length} 项`)
       : t('No matches. Try “queues” or “validation”.', '没有匹配项，试试「队列」或「验证」。');
     for (const entry of matches.slice(0, limit)) {
@@ -89,9 +124,17 @@ const { t, href } = localize(getLocale(Astro.url.pathname));
       const title = document.createElement('strong');
       const type = document.createElement('small');
       link.href = entry.href;
-      title.textContent = entry.title;
-      type.textContent = entry.type;
-      link.append(title, type);
+      const at = query ? entry.title.toLowerCase().indexOf(query) : -1;
+      if (at < 0) title.textContent = entry.title;
+      else {
+        const mark = document.createElement('mark');
+        mark.textContent = entry.title.slice(at,at+query.length);
+        title.append(entry.title.slice(0,at),mark,entry.title.slice(at+query.length));
+      }
+      const question = unfinished.get(entry.href);
+      if (question) link.dataset.resume = '';
+      type.textContent = question ? t('Resume · ','继续 · ')+question+'/'+questionCount : entry === recent ? t('Last lesson','上次学习') : entry.type;
+      link.append(symbols.get(symbol(entry.href))!.cloneNode(true), title, type, symbols.get('right')!.cloneNode(true));
       item.append(link);
       list.append(item);
     }
@@ -100,7 +143,8 @@ const { t, href } = localize(getLocale(Astro.url.pathname));
   async function openSearch() {
     if (!dialog.open) dialog.showModal();
     input.focus();
-    if (entries || loading) return;
+    if (entries) { refreshResults(); return; }
+    if (loading) return;
 
     loading = true;
     failed = false;
@@ -117,6 +161,11 @@ const { t, href } = localize(getLocale(Astro.url.pathname));
     }
   }
 
+  function updateResume() {
+    if (dialog.open && entries && !list.contains(document.activeElement)) render();
+  }
+  window.addEventListener('orbit:activity', updateResume);
+  window.addEventListener('storage', updateResume);
   document.querySelector('[data-search-open]')?.addEventListener('click', (event) => {
     if (!(event instanceof MouseEvent) || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
@@ -189,24 +238,46 @@ const { t, href } = localize(getLocale(Astro.url.pathname));
   .search-trigger:focus-visible { outline: none; }
   .search-trigger:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 4px; }
   kbd { pointer-events:none; margin-inline:15px 9px; font:400 .72rem var(--mono); white-space:nowrap; }
-  .site-search { width: min(590px, calc(100% - 32px)); margin: min(17vh, 126px) auto auto; max-height: min(65vh, 670px); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); padding: 0; box-shadow: 0 24px 70px #271a1538; }
+  .site-search { width:min(640px, calc(100% - 26px)); margin:min(12vh, 98px) auto auto; max-height:min(78dvh,720px); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); color: var(--ink); padding: 0; box-shadow: 0 24px 70px #271a1538; }
+  .site-search[open] { display:flex; flex-direction:column; }
   .site-search::backdrop { background: #241c1980; backdrop-filter: blur(3px); }
   .search-form { display: flex; align-items: center; gap: 10px; padding: 12px 14px 12px 18px; border-bottom: 1px solid var(--line); }
   .search-form input { flex: 1; width: 0; border: 0; background: transparent; color: var(--ink); padding: 8px 0; }
   .search-form input:focus { outline: none; }
   .search-form:focus-within { box-shadow: inset 0 -2px var(--accent); }
-  .search-filters { display:flex; flex-wrap:wrap; gap:4px; padding:12px 15px; border-bottom:1px solid var(--line); }
-  .search-filters button { cursor:pointer; padding:7px 10px; border:0; color:var(--muted); background:transparent; font:550 .82rem var(--sans); }
-  .search-filters button:hover { background:var(--wash); }
-  .search-filters button[aria-pressed=true] { color:white; background:var(--night); }
+  .search-filters { display:flex; flex-wrap:wrap; gap:0 16px; padding:0 18px; border-bottom:1px solid var(--line); }
+  .search-filters button { cursor:pointer; padding:12px 1px; border:0; border-bottom:2px solid transparent; color:var(--muted); background:transparent; font:550 .82rem var(--sans); }
+  .search-filters button:hover { color:var(--accent); }
+  .search-filters button[aria-pressed=true] { color:var(--ink); border-color:var(--signal); }
   [data-more-results] { margin:10px; }
   .search-results :global(strong) { font-size:.93rem; font-weight:550; overflow-wrap:anywhere; }
-  .search-panel { padding: 10px 13px 14px; }
-  .search-status { font-size: .82rem; color: var(--muted); margin: 6px 7px 8px; }
+  .search-panel { overflow:auto; overscroll-behavior:contain; padding: 10px 13px 14px; }
+  .search-status { font:.74rem/1.5 var(--mono); color: var(--muted); margin: 6px 7px 8px; }
   .search-results { list-style: none; padding: 0; margin: 0; }
-  .search-results :global(a) { display:flex; align-items:baseline; justify-content:space-between; gap:10px; padding:11px 9px; }
+  .search-results :global(a) { display:grid; grid-template-columns:20px minmax(0,1fr) auto 18px; align-items:center; gap:12px; padding:13px 10px; border-left:2px solid transparent; }
+  .search-results :global(a.text-link) { display:flex; }
   .search-results :global(a:hover), .search-results :global(a:focus-visible) { background: var(--wash); }
-  .search-results :global(small) { color: var(--muted); text-align:right; flex:none; max-width:34%; }
+  .search-results :global(small) { color:var(--muted); text-align:right; font-size:.77rem; }
+  .search-results :global(a:focus-visible) { outline:none; border-left-color:var(--signal); }
+  .search-results :global(mark) { color:var(--accent); background:var(--accent-wash); }
+  [data-symbol] { display:flex; color:var(--muted); }
+  [data-symbol=right] { opacity:0; }
+  .search-results :global(a:is(:hover,:focus-visible)) [data-symbol=right] { opacity:1; color:var(--accent); }
+  .search-results :global([data-resume] small),.search-results :global([data-resume]) [data-symbol=flag] { color:var(--accent); }
+  .search-keys { display:flex; gap:22px; padding:13px 20px; font-size:.77rem; color:var(--muted); border-top:1px solid var(--line); background:var(--wash); }
+  .search-keys kbd { margin:0 2px 0 0; background:var(--paper); border:1px solid var(--line-strong); padding:1px 4px; }
+  @media(prefers-reduced-motion:no-preference) {
+    .site-search[open] { animation:search-in .2s ease-out; }
+    @keyframes search-in { from { opacity:0; transform:translateY(-7px); } }
+    [data-symbol=right] { transition:opacity var(--transition); }
+  }
+  @media(max-width:600px) {
+    .site-search { margin-top:12px; max-height:calc(100dvh - 24px); }
+    .search-keys,[data-symbol=right] { display:none; }
+    .search-results :global(a) { grid-template-columns:auto minmax(0,1fr); gap:3px 10px; padding:10px 5px; }
+    .search-results :global(small) { grid-column:2; text-align:left; }
+    .search-filters { gap:0 12px; }
+  }
   @media (max-width: 600px) { .search-entry { border-color:transparent; } kbd { display: none; } }
   @media (max-width: 520px) { .search-trigger > span { display: none; } }
 </style>

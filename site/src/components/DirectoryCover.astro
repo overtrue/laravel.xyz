@@ -19,8 +19,13 @@ const scenic = ['web','api','ship'].includes(art);
   .directory-copy h1 { max-width:21ch; }
   .directory-copy p { max-width:52ch; margin:var(--space-3) 0 0; color:var(--muted); font-size:var(--lead); line-height:1.6; text-wrap:pretty; }
   .directory-action { margin-top:16px; }
-  .directory-art { height:clamp(124px,14vw,194px); background:var(--olive-field); overflow:hidden; }
+  .directory-art { isolation:isolate; position:relative; height:clamp(124px,14vw,194px); background:var(--olive-field); overflow:hidden; }
   .directory-art :global(svg) { height:100%; }
+  .directory-art::after { content:""; pointer-events:none; position:absolute; inset:0; background:radial-gradient(#fff9 0.55px,transparent .9px) 0 0/3px 3px; opacity:.21; }
+  @media(prefers-reduced-motion:no-preference) {
+    .directory-art :global(svg) { transition:scale var(--art-transition); }
+    .directory-cover:is(:hover,:focus-within) .directory-art :global(svg) { scale:1.035; }
+  }
   .bookshelf { grid-template-columns:minmax(0,1fr) minmax(0,.85fr); }
   .scenic { grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); }
   .scenic .directory-art { height:clamp(185px,19vw,290px); }

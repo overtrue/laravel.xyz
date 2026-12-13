@@ -136,14 +136,15 @@ const checkpointProps = { lesson:guide.id, course:course.id, prompt:checkpoint }
 </Base>
 
 <script>
-  import { itinerary, isTrack, isSkill } from '../../data/roadmap';
+  import { nextPathAction } from '../../scripts/quiz-progress';
+  import { itinerary, isTrack, isSkill, learningStarts } from '../../data/roadmap';
   import { rememberLesson } from '../../scripts/orbit';
   import { getSavedChoice, isDone, markDone } from '../../scripts/learning';
   import { trackLesson } from '../../scripts/learning-analytics';
   import { getReadGuides, markRead } from '../../scripts/reading';
   import { getLocale, localize } from '../../lib/locale';
 
-  const { t } = localize(getLocale(location.pathname));
+  const { t,href,locale } = localize(getLocale(location.pathname));
 
   const complete = document.querySelector<HTMLButtonElement>('[data-complete]')!;
   const completionStatus = document.querySelector<HTMLElement>('[data-completion-status]')!;
@@ -172,18 +173,19 @@ const checkpointProps = { lesson:guide.id, course:course.id, prompt:checkpoint }
     receipt.hidden = !done;
     const at = steps.findIndex(step => step.dataset.rail === slug);
     const next = done ? [...steps.slice(at+1),...steps.slice(0,at)].find(step => !isDone(step.dataset.rail!)) : steps[at+1];
-    const nextHref = next?.getAttribute('href') ?? trail.dataset.end!;
-    const nextTitle = next?.title ?? trail.dataset.endTitle!;
+    const end = trail.dataset.trail === 'web/beginner' ? nextPathAction(learningStarts[0]) : null;
+    const nextHref = next?.getAttribute('href') ?? (end ? href(end.url) : trail.dataset.end!);
+    const nextTitle = next?.title ?? end?.[locale] ?? trail.dataset.endTitle!;
     const pager = document.querySelector<HTMLAnchorElement>('.article-paging:not([hidden]) [data-paging-next]')!;
     pager.setAttribute('href',nextHref);
     pager.querySelector('strong')!.textContent = nextTitle;
     pager.querySelector('[data-paging-label]')!.firstChild!.textContent = (next ? t('Next lesson','下一课') : t('Up next','接下来'))+' ';
     if (done) {
       const count = steps.filter(step => isDone(step.dataset.rail!)).length;
-      const finished = trail.dataset.trail === 'course' ? t('Course complete!', '这门课完成了！') : t('Learning path complete!', '这条学习路线完成了！');
+      const finished = trail.dataset.trail === 'course' ? t('Course complete!', '这门课完成了！') : t('Learning path complete!', '路线已完成！');
       receipt.querySelector('[data-receipt-label]')!.textContent = next ? t(count+' of '+steps.length+' tasks complete','已完成 '+count+' / '+steps.length+' 个任务') : finished;
       nextCheckpoint.setAttribute('href',nextHref);
-      nextCheckpoint.textContent = t('Up next · ', '接下来 · ')+nextTitle+' →';
+      nextCheckpoint.textContent = t('Next · ', '下一步 · ')+nextTitle+'\u00a0→';
     }
     complete.setAttribute('aria-pressed', String(done));
     complete.querySelector('span')!.textContent = done ? t('Completed · undo', '已完成 · 撤销') : t('Complete task', '完成任务');
@@ -302,6 +304,15 @@ const checkpointProps = { lesson:guide.id, course:course.id, prompt:checkpoint }
     .article-layout.has-practice { grid-template-areas:"toc" "activity" "reading"; row-gap:12px; padding-top:12px; }
     .article-intro { padding-block:clamp(19px,5vw,32px) 14px; }
     .article-intro p { margin-top:10px; }
-    .lesson-tools { margin-top:12px; }
+    .lesson-tools { margin-top:12px; gap:6px 12px; }
+    .step-rail a { width:40px; height:42px; }
+  }
+  @media(max-width:600px) {
+    .article-intro:has(+ .has-practice) { padding-bottom:10px; }
+    .article-intro:has(+ .has-practice) .article-meta { gap:6px; }
+    .article-intro:has(+ .has-practice) .article-meta .free-tag { display:none; }
+    .article-intro:has(+ .has-practice) .step-rail small { display:none; }
+    .article-intro:has(+ .has-practice) .step-rail:has(a:nth-of-type(5)) a { width:36px; }
+
   }
 </style>

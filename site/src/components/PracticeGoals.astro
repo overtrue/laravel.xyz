@@ -1,0 +1,60 @@
+---
+import Icon from './Icon.astro';
+import { getLocale, localize } from '../lib/locale';
+const { t } = localize(getLocale(Astro.url.pathname));
+interface Props { lesson:'laravel-request-lab'|'first-project'|'form-validation' }
+const { lesson } = Astro.props;
+const steps = {
+  'laravel-request-lab': [[1,t('Try 2 notebooks','试试买两本')],[2,t('Omit the quantity','不填数量')]],
+  'first-project': [[0,t('Show an empty list','查看空清单')],[2,t('Show a completed task','查看已完成的任务')]],
+  'form-validation': [[0,t('Submit a blank title','提交空标题')],[1,t('Add a task','添加一条任务')]],
+};
+const recap = {
+  'laravel-request-lab': t('Same route, two outcomes. Valid units get 200. Missing units get 422.','同一条路由，数量有效时返回 200，缺少数量时返回 422。'),
+  'first-project': t('Blade’s @forelse shows each task. With no tasks, it shows the @empty message instead.','Blade 用 @forelse 逐条显示任务，清单为空时就显示 @empty 下的提示。'),
+  'form-validation': t('The required rule rejects a blank title, even if you typed spaces.','required 会拦住空标题，只填空格也无法通过。'),
+};
+---
+<div class="goals" data-goals={lesson} hidden>
+  {steps[lesson].map(([value,title])=><span data-goal={value}><Icon name="station" size={16}/><Icon name="check" size={16}/>{title}</span>)}
+  <strong role="status" hidden>{recap[lesson]}</strong>
+</div>
+<script>
+  for (const goals of document.querySelectorAll<HTMLElement>('[data-goals]')) {
+    const practice = goals.closest('#try-it')!;
+    const key = 'orbit:goals:'+goals.dataset.goals;
+    const steps = [...goals.querySelectorAll<HTMLElement>('[data-goal]')];
+    const recap = goals.querySelector('strong')!;
+    goals.hidden = false;
+    function mark(value:string) {
+      const step = steps.find(item => item.dataset.goal === value);
+      if (!step || step.hasAttribute('data-done')) return;
+      step.setAttribute('data-done','');
+      recap.hidden = !steps.every(item=>item.hasAttribute('data-done'));
+      try { sessionStorage.setItem(key,steps.filter(item=>item.hasAttribute('data-done')).map(item=>item.dataset.goal).join('')); }
+      catch { /* Practice works without storage. */ }
+    }
+    try { for (const value of sessionStorage.getItem(key) || '') mark(value); } catch { /* Optional. */ }
+    const selected = practice.querySelector<HTMLInputElement>('input[type=radio]:checked');
+    if (selected) mark(selected.value);
+    practice.addEventListener('change',event=>{
+      if (event.target instanceof HTMLInputElement && event.target.type==='radio') mark(event.target.value);
+    });
+    practice.addEventListener('submit',()=>{
+      const input = practice.querySelector<HTMLInputElement>('[name=title]')!;
+      if (input.getAttribute('aria-invalid') === 'false') mark('1');
+      else if (!input.value.trim()) mark('0');
+    });
+  }
+</script>
+<style>
+  .goals { display:flex; flex-wrap:wrap; gap:5px 16px; margin:12px 0; font-size:.87rem; line-height:1.45; }
+  .goals span { display:flex; gap:6px; align-items:center; }
+  .goals [data-done],.goals strong { color:#226241; }
+  .goals span:not([data-done]) :global(svg:last-child),.goals [data-done] :global(svg:first-child) { display:none; }
+  .goals strong { width:100%; margin-top:3px; font-weight:510; }
+  @media(prefers-reduced-motion:no-preference) {
+    [data-done] :global(svg:last-child) { animation:tick .24s ease-out; }
+    @keyframes tick { from { scale:.65; opacity:0; } }
+  }
+</style>

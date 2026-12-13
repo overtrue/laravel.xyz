@@ -15,9 +15,12 @@ export function learningContext(series: 'php' | Series, courses: Curriculum, cou
     if (index >= 0) positions[path] = index + 1;
   }
 
-  add('course', byId.get(courseId)!);
+  add('course', byId.get(courseId) ?? []);
   let defaultPath: string = series;
-  if (series === 'php') {
+  if (courseId === 'starter') {
+    defaultPath = 'web/beginner';
+    positions[defaultPath] = null;
+  } else if (series === 'php') {
     const primary = lessonId && primaryPathFor(courseId as CourseId, lessonId);
     defaultPath = primary ? primary.track + '/' + primary.skill : 'course';
     for (const track of Object.keys(tracks) as Track[]) {

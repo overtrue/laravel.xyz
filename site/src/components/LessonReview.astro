@@ -10,6 +10,16 @@ const { lesson, course } = Astro.props;
 const { locale,t } = localize(getLocale(Astro.url.pathname));
 const all:Record<string,Round> = {...quizzes,...goQuizzes,...rustQuizzes};
 const extra:Record<string,Round[number]> = {
+  'first-project': {
+    lesson, prompt:{en:'You change $task->done to true. What changes on the page?',zh:'把 $task->done 改成 true 后，页面会发生什么变化？'},
+    choices:[{en:'The task disappears',zh:'任务消失'},{en:'The same title appears with a check mark',zh:'标题没变，旁边多了一个对勾'},{en:'A second task appears',zh:'清单里多了一条任务'}],
+    correct:1, why:{en:'Blade uses the done value to choose how to display the task. Its title stays the same.',zh:'Blade 根据 done 的值决定如何显示任务，标题本身没有改变。'}
+  },
+  'form-validation': {
+    lesson, prompt:{en:'You add one task, then submit an empty title. How many tasks are on the list?',zh:'先添加一条任务，再提交一个空标题。清单里还有几条任务？'},
+    choices:[{en:'One',zh:'一条'},{en:'None',zh:'零条'},{en:'Two',zh:'两条'}],
+    correct:0, why:{en:'Validation stops the second submission. It leaves your first task in place.',zh:'第二次提交没有通过验证，第一条任务仍然保留。'}
+  },
   'rust-greeting': {
     lesson, prompt:{en:'Where should the greeting handler live after you move it out of web.rs?',zh:'把问候逻辑从 web.rs 移出后，处理函数应该放在哪里？'},
     choices:['src/http/handlers/greeting.rs','resources/views/greeting.rs','routes/greeting.html'].map(path=>({en:path,zh:path})) as Round[number]['choices'],
@@ -26,11 +36,10 @@ const extra:Record<string,Round[number]> = {
     correct:2, why:{en:'public/index.php is the HTTP entry point. Keep the rest of the project outside the web root.', zh:'HTTP 请求从 public/index.php 进入应用，其他项目文件应保留在站点根目录之外。'}
   }
 };
-const questions = all[course].filter(q=>q.lesson===lesson);
-if (!questions.length && extra[lesson]) questions.push(extra[lesson]);
+const questions = extra[lesson] ? [extra[lesson]] : all[course].filter(q=>q.lesson===lesson);
 ---
 {questions.length>0 && <details class="review" data-lesson-review>
-  <summary><Icon name="test" size={18}/>{t('Test your understanding','随堂自测')}<span data-review-progress>{t('Practice only','练习不计分')}</span><Icon name="down" size={16}/></summary>
+  <summary><Icon name="test" size={18}/>{t('Quick check','随堂自测')}<span data-review-progress>{t('Practice only','练习不计分')}</span><Icon name="down" size={16}/></summary>
   {questions.map(q=><div data-drill data-correct={q.correct}>
     <h3>{q.prompt[locale]}</h3>
     {q.code && <pre><code>{q.code}</code></pre>}
@@ -89,7 +98,7 @@ if (!questions.length && extra[lesson]) questions.push(extra[lesson]);
 .review { margin-top:24px; border-block:1px solid var(--line-strong); }
 .review>summary { display:flex; gap:10px; align-items:center; padding:17px 0; font-size:1.04rem; font-weight:600; cursor:pointer; list-style:none; }
 .review>summary::-webkit-details-marker { display:none; }
-summary span { margin-left:auto; font:400 .75rem/1.5 var(--mono); color:var(--muted); }
+summary span { margin-left:auto; white-space:nowrap; font:400 .75rem/1.5 var(--mono); color:var(--muted); }
 .review[open]>summary :global(svg:last-child) { rotate:180deg; }
 [data-drill] { padding:18px 0; border-top:1px dashed var(--line-strong); }
 h3 { font-size:1.12rem; font-weight:560; line-height:1.45; }
@@ -105,4 +114,5 @@ p:empty { display:none; }
 [data-solved] p { color:#23634a; }
 .why { font-size:.96rem; line-height:1.6; }
 .reset { margin:0 0 18px; }
+@media(max-width:375px) { .review>summary { gap:6px; font-size:.94rem; } summary span { font-size:.7rem; } }
 </style>

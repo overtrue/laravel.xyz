@@ -30,17 +30,21 @@ const analyticsEnabled = import.meta.env.PROD && Astro.site?.origin === 'https:/
 const pageTitle = home ? `${siteName} · ${t('Free Laravel courses and ecosystem guide', '免费 Laravel 课程与生态选型')}` : `${title} · ${siteName}`;
 const sharedAnchors = ['/go/', '/courses/', '/challenges/', '/ecosystem/', '/stars/', '/orbit/'].includes(englishPath);
 const navigation = [
-  { title: t('Free courses', '免费课程'), path: '/courses/' },
-  { title: 'Rust', path: '/rust/' },
-  { title: 'Go', path: '/go/' },
-  { title: t('Ecosystem', '生态'), path: '/ecosystem/' },
-  { title: t('Docs', '文档'), path: '/docs/' },
-  { title: t('Packages', '扩展包'), path: '/packages/' },
-  { title: t('Tools', '工具'), path: '/tools/' },
-  { title: t('People', '人物'), path: '/stars/' },
+  { title: t('Free courses', '免费课程'), path: '/courses/', icon: 'route' },
+  { title: 'Rust', path: '/rust/', icon: 'terminal' },
+  { title: 'Go', path: '/go/', icon: 'code' },
+  { title: t('Ecosystem', '生态'), path: '/ecosystem/', icon: 'boxes' },
+  { title: t('Docs', '文档'), path: '/docs/', icon: 'book' },
+  { title: t('Packages', '扩展包'), path: '/packages/', icon: 'package' },
+  { title: t('Tools', '工具'), path: '/tools/', icon: 'tools' },
+  { title: t('People', '人物'), path: '/stars/', icon: 'users' },
 ] as const;
-const mobileMore = navigation.filter(item => ['/ecosystem/','/docs/','/packages/','/stars/'].includes(item.path));
-const currentMore = mobileMore.find(item => englishPath.startsWith(item.path));
+const mobileNavigation = [
+  navigation[0],
+  { title:t('Challenges','闯关'), path:'/challenges/', icon:'flag' },
+  ...navigation.slice(1),
+  { title:t('My Orbit','我的小宇宙'), path:'/orbit/', icon:'orbit' },
+] as const;
 ---
 
 <!doctype html>
@@ -110,23 +114,28 @@ const currentMore = mobileMore.find(item => englishPath.startsWith(item.path));
           {navigation.map((item) => {
             const inCourses = item.path === '/courses/' && (englishPath.startsWith('/learn/') || englishPath.startsWith('/challenges/'));
             const active = englishPath.startsWith(item.path) || inCourses;
-            return <a href={href(item.path)} class:list={{active}} data-mobile-more={mobileMore.includes(item) || undefined}
+            return <a href={href(item.path)} class:list={{active}}
               aria-current={englishPath === item.path ? 'page' : active ? 'location' : undefined}>{item.title}</a>;
           })}
           <details class="nav-more">
-            <summary class:list={{active:Boolean(currentMore)}}>{t('More','更多')} <Icon name="down" size={13}/></summary>
-            <div>{mobileMore.map(item => <a href={href(item.path)} aria-current={currentMore===item ? 'page' : undefined}>{item.title}</a>)}</div>
+            <summary aria-label={t('Main menu','站点导航')}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 8h20"/><path d="M2 16h20"/></svg>
+            </summary>
+            <div>{mobileNavigation.map(item => {
+              const active = englishPath.startsWith(item.path) || (item.path === '/courses/' && englishPath.startsWith('/learn/'));
+              return <a href={href(item.path)} aria-current={active ? 'location' : undefined}><Icon name={item.icon} size={18}/>{item.title}</a>;
+            })}</div>
           </details>
         </nav>
         <div class="header-actions">
           <Search />
           <a class="language-link" data-preserve-fragment={noIndex ? undefined : sharedAnchors ? 'all' : 'lab'} href={noIndex ? t('/zh/', '/') : t(chinesePath, englishPath)} hreflang={t('zh-CN', 'en')} lang={t('zh-CN', 'en')}>
-            <Icon name="language" size={16} />{t('中文', 'English')}
+            <Icon name="language" size={16} /><span>{t('中文', 'English')}</span><b>{t('中文','EN')}</b>
           </a>
           <a class="orbit-link" href={href('/orbit/')} aria-current={englishPath === '/orbit/' ? 'page' : undefined} aria-label={t('My Orbit','我的小宇宙')} title={t('My Orbit','我的小宇宙')}>
             <Icon name="orbit" size={16}/>
             {avatars.map(avatar=><i data-header-avatar={avatar} hidden><OrbitAvatar {avatar}/></i>)}
-            <span>{t('My Orbit','我的小宇宙')}</span><span class="orbit-short" aria-hidden="true">{t('My Orbit','我的')}</span></a>
+            <span>{t('My Orbit','我的小宇宙')}</span></a>
           <ResumeMenu/>
         </div>
       </div>

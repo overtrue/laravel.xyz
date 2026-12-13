@@ -1,4 +1,5 @@
 ---
+import PracticeGoals from './PracticeGoals.astro';
 import Icon from './Icon.astro';
 import { getLocale, localize } from '../lib/locale';
 interface Props { lesson:'first-project'|'form-validation'|'api-validated-writes' }
@@ -46,6 +47,7 @@ const states = [
       <details><summary>{t('Submit “Read the next chapter”','提交「读下一章」')}</summary><p>{api ? t('201 · The response includes the new title and done: false.','201 · 响应包含新标题，done 为 false。') : t('The list now shows one task, “Read the next chapter”.','清单出现一条名为「读下一章」的任务。')}</p></details>
     </div></noscript>
   </>}
+  {lesson !== 'api-validated-writes' && <PracticeGoals {lesson}/>}
 </section>
 <script>
   import { getLocale, localize } from '../lib/locale';
@@ -119,7 +121,7 @@ const states = [
   .sample-row :global(svg) { color:#655383; flex:none; }.empty { color:var(--muted); }
   .entry { margin:14px 0; }.entry>label:first-child { font-size:.85rem; font-weight:600; }
   .entry-row { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
-  .entry-row input { flex:1 1 9rem; min-width:0; width:100%; min-height:44px; border:1px solid var(--control-border); background:white; color:var(--ink); padding:8px 10px; font:inherit; }
+  .entry-row input { flex:1 1 9rem; min-width:0; width:100%; min-height:44px; border:1px solid var(--control-border); background:white; color:var(--ink); padding:8px 10px; font:inherit; font-size:1rem; }
   .entry-row input[aria-invalid=true] { border-color:var(--accent); }
   .entry-row button { flex:none; }.include-done { display:flex; align-items:center; gap:6px; margin-top:8px; font-size:.83rem; cursor:pointer; width:fit-content; }.include-done input { accent-color:var(--accent); }
   #practice-error { margin:5px 0 0; color:var(--accent); font-size:.85rem; }
@@ -127,4 +129,8 @@ const states = [
   .console strong { margin-left:auto; color:#b5e5ba; }.console [data-error] { color:var(--flare); }
   .console pre { max-height:19rem; overflow:auto; margin:8px 0 0; padding-top:8px; border-top:1px solid var(--night-raised); color:var(--night-ink); font:inherit; white-space:pre-wrap; overflow-wrap:anywhere; }
   .console details { margin-top:7px; color:var(--night-muted); }.console summary,.paper summary { cursor:pointer; padding-block:4px; }
+  @media(max-width:540px) {
+    .options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; }
+    .options span { width:100%; height:100%; justify-content:center; text-align:center; min-height:46px; font-size:.82rem; line-height:1.25; padding:6px 3px; }
+  }
 </style>

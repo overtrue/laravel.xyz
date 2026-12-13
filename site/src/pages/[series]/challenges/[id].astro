@@ -34,7 +34,7 @@ const review = [...new Set(questions.map(question => question.lesson))];
       <RoundMeter courseUrl={href(base + id + '/')}/>
       <div class="quiz-play" data-play hidden>
         {questions.map((question, index) => <section class="quiz-question" data-question={index} hidden aria-labelledby={'question-' + index}>
-          <span class="quiz-counter">{t('Question', '第')} {index + 1} / {questions.length} {t('', '题')}</span>
+          <div class="quiz-counter"><span>{t('Question', '第')} {index + 1} / {questions.length} {t('', '题')}</span><span class="answer-track" aria-hidden="true">{questions.map(()=><i/>)}</span></div>
           <h2 tabindex="-1" id={'question-' + index}>{question.prompt[locale]}</h2>
           {question.code && <pre class="quiz-code" tabindex="0" role="region" aria-label={t('Code example', '代码示例')}><code>{question.code}</code></pre>}
           {question.hint && <details class="quiz-hint"><summary>{t('Give me a hint', '看个提示')}</summary><p>{question.hint[locale]}</p></details>}

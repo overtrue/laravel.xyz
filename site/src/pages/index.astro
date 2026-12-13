@@ -165,18 +165,14 @@ const description = communityMission(locale) + ' ' + t('Free lessons for your fi
     .path-row :global(.print) { height:auto; aspect-ratio:1.45; object-fit:cover; }
     .path-copy { padding:18px 0 28px; }
     .path-copy p { margin:7px 0 12px; }
-    .hero-actions { gap:8px; }
-    .hero-actions :global(.button),.hero-actions .inline-link { font-size:.83rem; padding-inline:11px; }
+    .hero-actions { display:grid; grid-template-columns:1fr; gap:8px; }
+    .hero-actions :global(.button),.hero-actions .inline-link { width:100%; min-height:48px; justify-content:center; font-size:.94rem; }
     .people-inner ul { column-gap:10px; }.person-link small { font-size:.77rem; }
   }
   @media(max-width:385px) {
     .hero-copy p+p { font-size:.83rem; gap:3px 13px; }
     .hero-copy p a+a::before { left:-8px; }
     .hero-inner h1 { font-size:1.7rem; }
-  }
-  @media(max-width:355px) {
-    .hero-actions .inline-link { padding-inline:4px; border-color:transparent; }
-    .hero-actions .inline-link :global(svg) { display:none; }
   }
   @media(prefers-reduced-motion:reduce) { .person-link:hover .face :global(img) { transform:none; } }
 </style>

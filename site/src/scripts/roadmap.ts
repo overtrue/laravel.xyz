@@ -1,4 +1,5 @@
 import { getLocale, localize } from '../lib/locale';
+import { nextPathAction } from './quiz-progress';
 import { getChoice, isDone, saveChoice } from './learning';
 import { isTrack, isSkill, tracks, itinerary, learningStart, belongsToRoute, stationLayout, trailPoints, type Track, type Skill } from '../data/roadmap';
 import { coursePath, type CourseId } from '../data/courses';
@@ -115,16 +116,16 @@ function render() {
   progress.max = routeTasks.length;
   progress.value = done;
   query('[data-progress-label]').textContent = done + ' / ' + routeTasks.length;
-  const minutes = remaining.reduce((sum,lesson)=>sum + Number(lesson.dataset.minutes),0);
+  const starter = track === 'web' && skill === 'beginner';
+  const minutes = starter ? remaining.length * 2 : remaining.reduce((sum,lesson)=>sum + Number(lesson.dataset.minutes),0);
   const time = query('[data-time-left]');
   time.hidden = !minutes;
-  time.textContent = t(minutes+' min left','还需约 '+minutes+' 分钟');
+  time.textContent = starter ? t(minutes+' min in browser','浏览器练习 '+minutes+' 分钟') : t(minutes+' min left','还需约 '+minutes+' 分钟');
   const link = query<HTMLAnchorElement>('[data-next-task]');
   const selectedTasks = tasks.get(selected)!;
   const nextHere = selectedTasks.find(task => !isDone(task.dataset.task!));
   const nextStop = currentStops.slice(selectedIndex + 1).flatMap(id => tasks.get(id)!).find(a => !isDone(a.dataset.task!));
   const next = nextHere ?? nextStop ?? remaining[0];
-  const starter = track === 'web' && skill === 'beginner';
   query('[data-starter-steps]').hidden = !starter;
   query('.map-key').hidden = starter;
   for (const step of root.querySelectorAll<HTMLAnchorElement>('[data-step-id]')) {
@@ -141,14 +142,15 @@ function render() {
     link.href = next.href;
     link.firstChild!.textContent = done ? t('Continue ', '继续学习 ') : t('Start lesson ', '开始学习 ');
   } else if (finishedPath) {
-    link.href = href(finishedPath.next.url);
-    link.firstChild!.textContent = finishedPath.next[locale]+' ';
+    const action = nextPathAction(finishedPath);
+    link.href = href(action.url);
+    link.firstChild!.textContent = action[locale]+' ';
   } else {
     link.href = href('/challenges/' + currentStops.at(-1) + '/');
     link.firstChild!.textContent = t('Take the challenge ', '去闯关 ');
   }
   query('[data-resume-label]').textContent = next ? next.querySelector('strong')!.textContent : t('All '+routeTasks.length+' tasks complete','已完成全部 '+routeTasks.length+' 个任务');
-  query('[data-next-label]').textContent = next ? (done ? t('Up next','下一课') : t('Start here','从这里开始'))+' · '+next.dataset.minutes+t(' min',' 分钟') : t('Path complete','路线已完成');
+  query('[data-next-label]').textContent = next ? (done ? t('Up next','下一课') : t('Start here','从这里开始'))+' · '+(starter ? 2 : next.dataset.minutes)+t(' min',' 分钟') : t('Path complete','路线已完成');
 }
 
 function load(remember = false) {

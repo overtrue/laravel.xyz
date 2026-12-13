@@ -4,7 +4,7 @@ import Learn from '../learn/index.astro';
 import CourseList from '../courses/index.astro';
 import Challenges from '../challenges/index.astro';
 import Challenge from '../challenges/[id].astro';
-import type { CourseId } from '../../data/courses';
+import { quizStops, type QuizId } from '../../data/quizzes';
 import CoursePage from '../courses/[course].astro';
 import Chapter from '../learn/[slug].astro';
 import Toolbox from '../tools/index.astro';
@@ -27,7 +27,7 @@ import { getSeriesCourses, getSeriesChapters, seriesNames, type Series, type Ser
 type Page = {
   kind: 'home' | 'learn' | 'courses' | 'challenges' | 'tools' | 'ecosystem' | 'about' | 'privacy' | 'orbit' | 'rust' | 'go';
 } | { kind: 'chapter'; chapter: Awaited<ReturnType<typeof getGuidePages>>[number] }
-  | { kind: 'challenge'; id:CourseId }
+  | { kind: 'challenge'; id:QuizId }
   | { kind: 'course'; course: Course }
   | { kind: 'series-course'; series: Series; course: Awaited<ReturnType<typeof getSeriesCourses>>[number] }
   | { kind: 'series-chapter'; series: Series; chapter: Awaited<ReturnType<typeof getSeriesChapters>>[number] }
@@ -54,8 +54,10 @@ export async function getStaticPaths() {
   for (const chapter of await getGuidePages('zh')) {
     pages.push({ params: { path: `learn/${chapter.guide.id}` }, props: { kind: 'chapter', chapter } });
   }
+  for (const {id} of quizStops('zh')) {
+    pages.push({ params: { path: 'challenges/' + id }, props: { kind:'challenge', id } });
+  }
   for (const course of await getCourses('zh')) {
-    pages.push({ params: { path: 'challenges/' + course.id }, props: { kind:'challenge', id:course.id } });
     if (course.id !== 'taskboard') pages.push({ params: { path: `courses/${course.id}` }, props: { kind: 'course', course } });
   }
   for (const series of seriesNames) {

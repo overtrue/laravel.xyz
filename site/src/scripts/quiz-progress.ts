@@ -2,7 +2,7 @@ import { activeAccount, readValue, getDraft, writeValue } from './activity';
 import { getSavedChoice } from './learning';
 import { itinerary, learningStarts } from '../data/roadmap';
 import { correctCount, passCount, questionCount } from '../lib/quiz-score';
-import type { CourseId } from '../data/courses';
+import { starterKey, starterLink } from '../data/starter';
 
 export type Stop = {id:string; key:string; title:string};
 export const bestScore = (id:string, key:string) => correctCount(readValue('quiz:' + id), key);
@@ -20,10 +20,19 @@ export async function keepBest(id:string, key:string, sheet:string) {
   return navigator.locks ? navigator.locks.request('orbit-quiz:' + (actor ?? 'guest') + ':' + id, save) : save();
 }
 
+export function nextPathAction(path:typeof learningStarts[number]) {
+  if (path.track === 'web' && (bestScore('starter',starterKey) ?? -1) < passCount) return starterLink;
+  return path.next;
+}
+
 export function nextStop(stops:Stop[], after?:string) {
   const choice = getSavedChoice();
   const preferred = choice ? itinerary(choice.track, choice.skill) : [];
-  const core:CourseId[] = learningStarts.flatMap(start => [...start.courses]);
+  const core = ['starter',...learningStarts.flatMap(start => [...start.courses])];
+  if (!after && (!choice || (choice.track === 'web' && choice.skill === 'beginner'))) {
+    const starter = stops.find(item=>item.id==='starter');
+    if (starter && (bestScore(starter.id,starter.key) ?? -1)<passCount) return starter;
+  }
   const options = after && !core.some(id => id === after) ? stops.map(stop => stop.id) : core;
   const path = preferred.length && (!after || preferred.some(id => id === after)) ? preferred : options;
   const offset = path.findIndex(id => id === after) + 1;

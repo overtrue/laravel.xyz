@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { chromium } from 'playwright-core';
-import { finishRound, foundation } from './quiz-round.mjs';
+import { finishRound, starter } from './quiz-round.mjs';
 
 const origin = process.env.ORBIT_TEST_URL || 'http://localhost:4379';
 
@@ -36,14 +36,14 @@ test('follow a stop, find a lesson and resume a shuffled round from My Orbit', {
     await page.locator('[data-filter=cleared]').click();
     assert.ok(await page.locator('[data-no-rounds]').isVisible());
     await page.locator('[data-filter=open]').click();
-    assert.equal(await page.locator('[data-quiz-row]:visible').count(),10);
+    assert.equal(await page.locator('[data-quiz-row]:visible').count(),11);
     await page.locator('[data-filter=all]').click();
-    assert.equal(await page.locator('[data-quiz-row]:visible').count(),4);
+    assert.equal(await page.locator('[data-quiz-row]:visible').count(),5);
     await page.locator('[data-recommend]').click();
     await page.locator('[data-play]:visible').waitFor();
     const choices = page.locator('[data-question="0"] input');
     const values = await choices.evaluateAll(inputs=>inputs.map(input=>Number(input.value)));
-    const chosen = values.indexOf(foundation.perfect[0]);
+    const chosen = values.indexOf(starter[0]);
     await page.keyboard.press(String(chosen+1));
     assert.ok(await choices.nth(chosen).isChecked());
     await page.keyboard.press('Enter');
@@ -51,15 +51,15 @@ test('follow a stop, find a lesson and resume a shuffled round from My Orbit', {
     await page.keyboard.press('Enter');
     await page.locator('[data-question="1"]:visible').waitFor();
     await open('/');
-    assert.equal(await page.locator('[data-home-secondary]').getAttribute('href'),'/challenges/php-composer/');
+    assert.equal(await page.locator('[data-home-secondary]').getAttribute('href'),'/challenges/starter/');
     const resume = page.locator('[data-round-menu] summary');
     await resume.click();
-    assert.equal(await page.locator('[data-round-list] a').getAttribute('href'),'/challenges/php-composer/');
+    assert.equal(await page.locator('[data-round-list] a').getAttribute('href'),'/challenges/starter/');
     await page.keyboard.press('Escape');
     assert.ok(await resume.evaluate(el=>document.activeElement === el));
     await page.locator('[data-search-open]').click();
     await page.locator('#search-results [data-resume]').waitFor();
-    assert.equal(await page.locator('#search-results a').first().getAttribute('href'),'/challenges/php-composer/');
+    assert.equal(await page.locator('#search-results a').first().getAttribute('href'),'/challenges/starter/');
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('Enter');
     await page.locator('[data-question="1"]:visible').waitFor();
@@ -75,8 +75,8 @@ test('follow a stop, find a lesson and resume a shuffled round from My Orbit', {
     await page.locator('[data-course-log]:visible summary').click();
     assert.equal(await page.locator('[data-log-lesson][data-done]:visible').count(),1);
     await page.locator('[data-resume-round]:visible').click();
-    assert.equal(new URL(page.url()).pathname,'/zh/challenges/php-composer/');
-    await finishRound(page,foundation.perfect,1);
+    assert.equal(new URL(page.url()).pathname,'/zh/challenges/starter/');
+    await finishRound(page,starter,1);
     await open('/zh/challenges/');
     await page.locator('[data-filter=cleared]').click();
     assert.equal(await page.locator('[data-quiz-row]:visible').count(),1);

@@ -26,6 +26,7 @@
 .meter-best b { color:#fff4df; font-weight:500; } .meter-course { min-height:38px; color:#ffffffdf; font-size:.81rem; }
 .meter-course:hover { text-decoration:underline; } .meter-course:focus-visible { outline-color:#fff; }
 .quiz-play,.quiz-paper { min-width:0; background:var(--surface); padding:clamp(20px,3.3vw,48px); }
+.answer-track { display:none; }
 .quiz-counter { color:var(--muted); font:var(--caption)/1.5 var(--mono); }
 .quiz-play h2,.quiz-paper h2 { margin:11px 0 19px; font:560 clamp(1.4rem,2.5vw,2.35rem)/1.15 var(--display); letter-spacing:-.035em; overflow-wrap:anywhere; text-wrap:pretty; }
 .quiz-play h2:lang(zh-CN) { line-height:1.32; } .quiz-play [tabindex="-1"]:focus { outline:none; }
@@ -127,11 +128,21 @@
 .quiz-result>.text-link+.text-link { margin-left:16px; }
 @media(max-width:680px) {
   .quiz-page { padding-top:18px; }
-  .quiz-heading { margin:16px 0; }
-  .quiz-heading p { margin-top:5px; font-size:.94rem; }
+  .quiz-question .quiz-counter { position:sticky; top:0; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:16px; background:var(--surface); padding:12px 0; margin-top:-12px; }
+  .answer-track { width:42%; display:flex; gap:4px; }
+  .answer-track i { flex:1; height:4px; background:var(--line); }
+  .answer-track [data-state=active] { background:var(--meter-field,#253fbb); }
+  .answer-track [data-state=correct] { background:#368158; }
+  .answer-track [data-state=wrong] { background:#d54f26; }
+  .quiz-question h2 { margin-top:2px; }
+  .quiz-question :is([type=submit],[data-advance]),.quiz-result .button { width:100%; min-height:48px; justify-content:center; }
+  .quiz-question .quiz-choices label { scroll-margin-top:52px; }
+  .quiz-heading { margin:14px 0; }
+  .quiz-heading p { display:none; }
   .quiz-meter { padding:12px 14px 7px; }
   .meter-target { margin:2px 0; }
   .meter-number b { font-size:2.05rem; }
   .round-sync { padding-top:4px; }
+  .quiz-question [type=submit] { scroll-margin-bottom:12px; }
 }
 @media(prefers-reduced-motion:reduce) { .quiz-feedback { animation:none; } }

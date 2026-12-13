@@ -22,11 +22,11 @@ const first = courses.find(course => course.id === 'php-composer')!.lessons[0];
   <script type="application/json" data-learning-index set:html={JSON.stringify(courses).replaceAll('<','\\u003c')}/>
 </div>
 <script>
-  import { pendingQuestion } from '../scripts/quiz-progress';
+  import { nextPathAction, pendingQuestion } from '../scripts/quiz-progress';
   import { questionCount } from '../lib/quiz-score';
   import { isDone, getSavedChoice } from '../scripts/learning';
   import { lastVisitedLesson } from '../scripts/orbit';
-  import { itinerary, primaryPathFor, belongsToRoute, learningStart, learningStarts } from '../data/roadmap';
+  import { itinerary, primaryPathFor, belongsToRoute, learningStart, learningStarts, starterTasks } from '../data/roadmap';
   import type { CourseId } from '../data/courses';
   import { getLocale, localize } from '../lib/locale';
   type Course = { id:string; series:'php'|'rust'|'go'; title:string; lessons:{id:string;title:string;minutes:number}[] };
@@ -57,12 +57,19 @@ const first = courses.find(course => course.id === 'php-composer')!.lessons[0];
       const lessons = course ? lessonsFor(course) : [];
       const at = Math.max(0,lessons.findIndex(lesson => lesson.id === last));
       const lesson = [...lessons.slice(at), ...lessons.slice(0,at)].find(lesson => !isDone(lesson.id));
+      const duration = lesson && starterTasks.includes(lesson.id)
+        ? t('2 min in browser','浏览器练习 2 分钟')
+        : (lesson?.minutes ?? 0) + t(' min',' 分钟');
       const finishedPath = !lesson && followPath ? learningStart(track,skill) : undefined;
-      const destination = lesson ? base + '/learn/' + lesson.id + '/' : native ? base + '/challenges/' : finishedPath?.next.url ?? '/courses/#course-library';
+      const nextAction = finishedPath && nextPathAction(finishedPath);
+      const destination = lesson ? base + '/learn/' + lesson.id + '/' : native ? base + '/challenges/' : nextAction?.url ?? '/courses/#course-library';
       link.href = !active && isHome ? initialHref : href(destination);
       let action = initialLabel;
       if (active) {
-        action = lesson ? t('Continue learning','继续学习') : native ? t('Try the course challenges','去试试课程闯关') : finishedPath?.next[locale] ?? t('Explore other courses','探索其他课程');
+        action = lesson ? t('Continue learning','继续学习') : native ? t('Try the course challenges','去试试课程闯关') : nextAction?.[locale] ?? t('Explore other courses','探索其他课程');
+        if (destination === '/challenges/starter/' && pendingQuestion('starter')) {
+          action = t('Resume challenge','继续闯关')+' · '+pendingQuestion('starter')+'/'+questionCount;
+        }
         if (lesson && !visited && !started && choice) action = t('Start this route','开始这条路线');
       }
       link.querySelector('span')!.textContent = action;
@@ -81,7 +88,7 @@ const first = courses.find(course => course.id === 'php-composer')!.lessons[0];
         const browse = (track === 'api' && skill === 'builder') || Boolean(finishedPath);
         other.href = href(native ? base + '/' : browse ? '/courses/#course-library' : learningStart('web','beginner')!.next.url);
         other.querySelector('span')!.textContent = native ? t('See the learning path','查看学习路线') : browse ? t('All free courses','全部免费课程') : t('Build on the basics','从基础进阶');
-        const rounds = courses.filter(course=>pendingQuestion(course.id));
+        const rounds = [{id:'starter',series:'php'},...courses].filter(course=>pendingQuestion(course.id) && destination !== '/challenges/'+course.id+'/');
         if (rounds.length) {
           const round = rounds[0];
           const prefix = round.series === 'php' ? '' : '/'+round.series;
@@ -94,7 +101,7 @@ const first = courses.find(course => course.id === 'php-composer')!.lessons[0];
         const context = document.querySelector<HTMLElement>('[data-home-resume-context]');
         if (context) {
           context.hidden = !active || !lesson;
-          if (active && lesson) context.textContent = lesson.title + ' · ' + lesson.minutes + t(' min',' 分钟');
+          if (active && lesson) context.textContent = lesson.title + ' · ' + duration;
         }
       } else {
         const progress = block.querySelector<HTMLElement>('[data-resume-progress]')!;
@@ -108,7 +115,7 @@ const first = courses.find(course => course.id === 'php-composer')!.lessons[0];
         }
         block.querySelector('[data-resume-kicker]')!.textContent = active ? t('Continue your route','继续你的路线') : t('Your next lesson','下一课');
         block.querySelector('[data-resume-title]')!.textContent = lesson?.title ?? t('Route complete','这条路线已完成');
-        block.querySelector('[data-resume-meta]')!.textContent = course && lesson ? course.title + ' · ' + lesson.minutes + t(' min',' 分钟') : native ? t('Test what you learned in the course challenges.','到课程闯关中检验所学。') : finishedPath ? t('You’ve finished every task on this path.','这条路线上的每个任务你都完成了。') : t('Choose your next project from the course library.','去课程库挑选下一个项目。');
+        block.querySelector('[data-resume-meta]')!.textContent = course && lesson ? course.title + ' · ' + duration : native ? t('Test what you learned in the course challenges.','到课程闯关中检验所学。') : finishedPath ? t('You’ve finished every task on this path.','这条路线上的每个任务你都完成了。') : t('Choose your next project from the course library.','去课程库挑选下一个项目。');
       }
     }
     update(); window.addEventListener('pageshow',update); window.addEventListener('storage',update); window.addEventListener('orbit:activity',update);

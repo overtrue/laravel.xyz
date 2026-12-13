@@ -3,25 +3,26 @@ import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import RoundMeter from '../../components/RoundMeter.astro';
 import RoundOutcome from '../../components/RoundOutcome.astro';
-import { courses, coursePath, type CourseId } from '../../data/courses';
-import { quizzes, quizKey, quizStops } from '../../data/quizzes';
+import { coursePath } from '../../data/courses';
+import { quizzes, quizKey, quizStops, type QuizId } from '../../data/quizzes';
 import { getCourses } from '../../lib/site';
 import { learningContext } from '../../lib/learning-context';
 import { getLocale, localize } from '../../lib/locale';
 import { passCount, points, questionCount } from '../../lib/quiz-score';
 import '../../styles/quiz.css';
 
-export function getStaticPaths() { return courses.map(({id}) => ({params:{id},props:{id}})); }
-interface Props { id:CourseId }
+export function getStaticPaths() { return quizStops('en').map(({id}) => ({params:{id},props:{id}})); }
+interface Props { id:QuizId }
 const {id} = Astro.props;
 const {locale,t,href} = localize(getLocale(Astro.url.pathname));
 const curriculum = await getCourses(locale);
-const course = curriculum.find(course => course.id === id)!;
+const course = id === 'starter' ? null : curriculum.find(course => course.id === id)!;
 const questions = quizzes[id];
 const stops = quizStops(locale);
 const title = t('Challenge · ','闯关 · ') + stops.find(stop => stop.id === id)!.title;
-const description = t('Test what you learned in ', '用实战题检验所学 · ') + course.title;
-const lessonTitle = (slug:string) => course.lessons.find(lesson => lesson.id === slug)!.data.title;
+const description = course ? t('Test what you learned in ', '用实战题检验所学 · ') + course.title :
+  t('Four questions on routes, Blade and form validation.','用四道题检验路由、Blade 和表单验证。');
+const lessonTitle = (slug:string) => curriculum.flatMap(item=>item.lessons).find(lesson => lesson.id === slug)!.data.title;
 const review = [...new Set(questions.map(q => q.lesson))];
 ---
 <Base {title} {description}>
@@ -29,10 +30,10 @@ const review = [...new Set(questions.map(q => q.lesson))];
     <nav class="breadcrumbs" aria-label={t('Breadcrumb','面包屑')}><a href={href('/courses/')}>{t('Free courses','免费课程')}</a><Icon name="chevron" size={15}/><a href={href('/challenges/')}>{t('Course challenges','课程闯关')}</a></nav>
     <header class="quiz-heading"><h1>{stops.find(stop => stop.id === id)!.title}<em>.</em></h1><p>{t('Answer '+passCount+' of '+questionCount+' correctly to clear this round.','共 '+questionCount+' 题，答对 '+passCount+' 题即可过关。')}</p></header>
     <div class="quiz-board">
-      <RoundMeter courseUrl={href(coursePath(id))}/>
+      <RoundMeter courseUrl={href(id==='starter' ? '/courses/?route=web&level=beginner' : coursePath(id))}/>
       <div class="quiz-play" data-play hidden>
         {questions.map((q,index) => <section class="quiz-question" data-question={index} hidden aria-labelledby={'question-'+index}>
-          <span class="quiz-counter">{t('Question','第')} {index+1} / {questions.length} {t('','题')}</span>
+          <div class="quiz-counter"><span>{t('Question','第')} {index+1} / {questions.length} {t('','题')}</span><span class="answer-track" aria-hidden="true">{questions.map(()=><i/>)}</span></div>
           <h2 tabindex="-1" id={'question-'+index}>{q.prompt[locale]}</h2>
           {q.code && <pre class="quiz-code" tabindex="0" role="region" aria-label={t('Code example','代码示例')}><code>{q.code}</code></pre>}
           {q.hint && <details class="quiz-hint"><summary>{t('Give me a hint','看个提示')}</summary><p>{q.hint[locale]}</p></details>}

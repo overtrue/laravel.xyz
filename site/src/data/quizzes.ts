@@ -1,3 +1,4 @@
+import { starterRound, starterTitle } from './starter';
 import type { Round } from '../lib/quiz-score';
 import { courses, type CourseId } from './courses';
 import { stops } from './roadmap';
@@ -5,7 +6,9 @@ import type { Locale } from '../lib/locale';
 
 const l = (en:string, zh:string) => ({en, zh});
 
-export const quizzes:Record<CourseId, Round> = {
+export type QuizId = CourseId | 'starter';
+export const quizzes:Record<QuizId, Round> = {
+  starter:starterRound,
   'php-composer': [
     { lesson:'php-stock-values', prompt:l('Quantity and price must be non-negative integers. Which row should PHP reject?', '数量和单价都必须是非负整数。PHP 应该拒绝哪一行？'),
       hint:l('Zero items is possible. Look at whether the quantity is a number or text.','库存可以为零。看看数量传进来的是数字还是文字。'),
@@ -172,8 +175,11 @@ export const quizzes:Record<CourseId, Round> = {
   ],
 };
 
-export function quizKey(id:CourseId) { return quizzes[id].map(question => question.correct).join(''); }
-export function quizPath(id:CourseId) { return '/challenges/' + id + '/'; }
+export function quizKey(id:QuizId) { return quizzes[id].map(question => question.correct).join(''); }
+export function quizPath(id:QuizId) { return '/challenges/' + id + '/'; }
 export function quizStops(locale:Locale) {
-  return courses.map(({id}) => ({id, key:quizKey(id), title:stops[id][locale]}));
+  return [
+    {id:'starter' as const, key:quizKey('starter'), title:starterTitle[locale]},
+    ...courses.map(({id}) => ({id, key:quizKey(id), title:stops[id][locale]})),
+  ];
 }

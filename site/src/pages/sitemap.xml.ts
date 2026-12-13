@@ -3,7 +3,7 @@ import { sections, tools } from '../data/catalog';
 import { getGuides } from '../lib/site';
 import { coursePath, courses } from '../data/courses';
 import { getSeriesCourses, seriesNames } from '../lib/series';
-import { quizPath } from '../data/quizzes';
+import { quizPath, quizStops } from '../data/quizzes';
 import { localize } from '../lib/locale';
 
 export const GET: APIRoute = async ({ site }) => {
@@ -16,7 +16,7 @@ export const GET: APIRoute = async ({ site }) => {
       ]),
     ]))).flat(),
     ...courses.map(({ id }) => coursePath(id)),
-    ...courses.map(({ id }) => quizPath(id)),
+    ...quizStops('en').map(({ id }) => quizPath(id)),
     ...Object.keys(sections).map((section) => `/${section}/`),
     ...(await getGuides('en')).map(({ id }) => `/learn/${id}/`),
     ...tools.map(({ id }) => `/tools/${id}/`),

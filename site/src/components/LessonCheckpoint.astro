@@ -44,4 +44,10 @@ const { t, href } = localize(getLocale(Astro.url.pathname));
   .checkpoint-receipt div a { display:inline-flex; align-items:center; gap:4px; font-size:.84rem; margin-top:5px; }
   .checkpoint-receipt div a:hover { text-decoration:underline; }
   .checkpoint-receipt .button { grid-column:1/-1; justify-self:start; height:auto; white-space:normal; line-height:1.4; text-align:start; }
+  @media(max-width:540px) {
+    .checkpoint-receipt strong,.checkpoint-receipt .button { text-wrap:balance; }
+    .checkpoint-receipt .button,.checkpoint-actions button[aria-pressed=false] { width:100%; min-height:48px; text-align:center; justify-content:center; }
+    .checkpoint-actions { justify-content:space-between; }
+    .checkpoint-actions a { min-height:44px; }
+  }
 </style>

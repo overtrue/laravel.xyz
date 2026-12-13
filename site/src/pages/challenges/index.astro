@@ -7,6 +7,7 @@ import QuizRecord from '../../components/QuizRecord.astro';
 import '../../styles/challenges.css';
 import { courses, type CourseId } from '../../data/courses';
 import { learningStarts, stops } from '../../data/roadmap';
+import { starterTitle } from '../../data/starter';
 import { quizPath } from '../../data/quizzes';
 import { getLocale, localize } from '../../lib/locale';
 import { questionCount, passCount } from '../../lib/quiz-score';
@@ -33,7 +34,11 @@ const groups = [
         const Group = group.lesson ? 'section' : 'details';
         return <Group class="round-group" id={group.lesson ? undefined : 'more-rounds'}>
         {group.lesson ? <header><h2>{group.title}</h2><a class="text-link" href={href('/learn/'+group.lesson+'/')}>{group.link} <Icon name="right" size={14}/></a></header> : <summary>{group.title}<small>{t('Databases, queues, testing and deployment','数据库、队列、测试与部署')}</small></summary>}
-        <ul role="list">{group.ids.map(id => {
+        <ul role="list">
+          {group.lesson==='laravel-request-lab' && <li><a class="round-row" data-quiz-row="starter" href={href(quizPath('starter'))}>
+            <span class="round-icon"><Icon name="route" size={20}/></span><strong>{starterTitle[locale]}</strong><small data-row-score>{t('Start here','从这里开始')}</small><Icon name="right" size={16}/>
+          </a></li>}
+          {group.ids.map(id => {
           const course = courses.find(c => c.id === id)!;
           return <li id={courses.find(c => c.level === course.level)?.id === id ? 'level-'+course.level : undefined}><a class="round-row" data-quiz-row={course.id} href={href(quizPath(course.id))}>
           <span class="round-icon"><Icon name={stops[course.id].icon} size={20}/></span><strong>{course[locale].title}</strong><small data-row-score>{t('Try this round','开始挑战')}</small><Icon name="right" size={16}/>

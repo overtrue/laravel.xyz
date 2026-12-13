@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 
+export const starter = [1,0,2,1];
+
 // Canonical choice IDs for the four PHP / Composer scenarios. Display order is shuffled.
 export const foundation = { half:[1,2,1,2], pass:[1,2,0,0], perfect:[1,2,0,1] };
 

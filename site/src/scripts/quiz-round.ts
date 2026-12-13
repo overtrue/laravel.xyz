@@ -4,6 +4,8 @@ import { bestScore, keepBest, nextStop, type Stop } from './quiz-progress';
 import { getLocale, localize } from '../lib/locale';
 import { encodeDraft, passCount, points, questionCount, type Draft } from '../lib/quiz-score';
 import { prepareCorrections } from './corrections';
+import { isDone } from './learning';
+import { learningStarts, starterTasks } from '../data/roadmap';
 import { trackChallengeResult } from './learning-analytics';
 
 const fresh = (attempt = 1):Draft => ({attempt,index:0, answers:[]});
@@ -67,6 +69,13 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-quiz]')) {
     const link = find<HTMLAnchorElement>('[data-next-round]');
     link.hidden = score() < passCount;
     if (!link.hidden) {
+      if (id === 'starter') {
+        const task = starterTasks.find(slug=>!isDone(slug));
+        const api = learningStarts[0].next;
+        link.href = href(task ? '/learn/'+task+'/' : api.url);
+        link.querySelector('span')!.textContent = task ? t('Continue the starter path','继续入门路线') : api[getLocale(location.pathname)];
+        return;
+      }
       const next = nextStop(stops,id);
       link.href = next ? href(quizBase+next.id+'/') : href(quizBase);
       link.querySelector('span')!.textContent = next ? t('Next round · ','下一关 · ') + next.title : t('View challenge trail','查看闯关全程');
@@ -82,6 +91,9 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-quiz]')) {
       needed > left ? t(hits+' correct · '+left+' left', '已答对 '+hits+' 题 · 还剩 '+left+' 题') :
       t(needed+' more correct to pass','再答对 '+needed+' 题即可过关');
     result.hidden = !finished;
+    stages[draft.index]?.querySelectorAll<HTMLElement>('.answer-track i').forEach((bar,i)=>{
+      bar.dataset.state = i < draft.answers.length ? (right(i) ? 'correct' : 'wrong') : i === draft.index ? 'active' : 'waiting';
+    });
     for (const [i,stage] of stages.entries()) {
       const answered = i < draft.answers.length;
       const signal = root.querySelector<HTMLElement>('[data-signal="'+i+'"]');
@@ -184,7 +196,12 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-quiz]')) {
   for (const [index,stage] of stages.entries()) {
     const form = stage.querySelector('form')!;
     const button = form.querySelector('button')!;
-    form.addEventListener('change',() => { button.disabled = !form.querySelector('input:checked'); });
+    form.addEventListener('change',() => {
+      button.disabled = !form.querySelector('input:checked');
+      if (!button.disabled && matchMedia('(max-width:680px)').matches && button.getBoundingClientRect().bottom > innerHeight) {
+        button.scrollIntoView({block:'nearest'});
+      }
+    });
     form.addEventListener('submit',event => {
       event.preventDefault();
       if (actor !== activeAccount()) { sync(); return; }

@@ -73,6 +73,7 @@ test('passkeys, guest import, two-device sync, recovery and sponsorship', {timeo
     await a.open('/learn/first-project/');
     await p.locator('[data-complete]').click(); await p.locator('[data-read-button]').click();
     await a.open('/challenges/php-composer/'); await finishRound(p,foundation.half);
+    await a.open('/challenges/starter/'); await answerQuestion(p,0,1);
     await a.open('/challenges/taskboard/');
     await answerQuestion(p,0,2);
     assert.equal(guestAPI.length,0,'guest learning pages stay static');
@@ -85,6 +86,7 @@ test('passkeys, guest import, two-device sync, recovery and sponsorship', {timeo
     await p.locator('[data-hide-code]').click();
     const data = (await profile(p)).values;
     for (const key of ['read:first-project','task:first-project','stamp:blade','saved:/tools/artisan/']) assert.ok(data[key],key);
+    assert.equal(data['round:starter'],'v1:1:0:1');
     assert.equal(data['round:taskboard'],'v1:1:0:2','registration brings over the active guest round');
     assert.equal(data['round:php-composer'],undefined,'finished guest rounds only contribute their best score');
     assert.equal(data['last-lesson'],'first-project');
@@ -108,6 +110,7 @@ test('passkeys, guest import, two-device sync, recovery and sponsorship', {timeo
     await editProfile(q,'Nova',1);
     await waitForCloud(q,values=>JSON.parse(values.profile).name === 'Nova');
     const syncedGo = (await profile(q)).values;
+    assert.equal(syncedGo['round:starter'],'v1:1:0:1','second device received the starter challenge');
     assert.equal(syncedGo['round:rust-start'],undefined,'guest round stays local on login');
     assert.ok(syncedGo['task:go-create-app'] && syncedGo['saved:/go/learn/go-create-app/']);
     assert.equal(syncedGo['quiz:go-start'],'v1:1201','second device received the Go round');

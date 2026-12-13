@@ -1,4 +1,5 @@
 ---
+import PracticeGoals from './PracticeGoals.astro';
 import Icon from './Icon.astro';
 import { getLocale, localize } from '../lib/locale';
 
@@ -46,6 +47,7 @@ function excerpt(body:object) {
       <p class="explain" id={'response-note-'+i}>{item.why}</p>
     </div>)}
   </fieldset>
+  {lesson === 'laravel-request-lab' && <PracticeGoals {lesson}/>}
 </section>
 <style>
   .practice { min-width:0; padding:clamp(14px,3vw,28px); border:1px solid var(--line); border-top:3px solid var(--signal); background:var(--surface); }
@@ -68,5 +70,9 @@ function excerpt(body:object) {
   .reply-head strong { color:#bce8be; }.reply-head .invalid { color:#ffb59c; }
   pre { margin:7px 0 3px; white-space:pre-wrap; overflow-wrap:anywhere; font:.81rem/1.5 var(--mono); }
   .explain { margin-top:9px; color:var(--ink); }
-  @media (max-width:495px) { .options span { padding-inline:8px; } }
+
+  @media(max-width:540px) {
+    .options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; }
+    .options span { width:100%; height:100%; justify-content:center; text-align:center; min-height:46px; font-size:.82rem; line-height:1.25; padding:6px 3px; }
+  }
 </style>

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { chromium } from 'playwright-core';
-import { answerQuestion, finishRound, foundation } from './quiz-round.mjs';
+import { answerQuestion, finishRound, foundation, starter } from './quiz-round.mjs';
 
 const origin = process.env.ORBIT_TEST_URL || 'http://localhost:4379';
 
@@ -35,6 +35,9 @@ test('beginner and builder paths take readers from a browser exercise to the nex
       await page.locator('[data-roadmap][data-ready]').waitFor();
       assert.equal(await page.locator('[data-progress-label]').innerText(),'3 / 3');
       await page.locator('[data-next-task]').click();
+      assert.equal(path(),prefix+'/challenges/starter/');
+      await finishRound(page,starter);
+      await page.locator('[data-next-round]').click();
       await page.locator('[data-roadmap][data-track=api][data-ready]').waitFor();
       assert.equal(await page.locator('#skill').inputValue(),'builder');
       assert.deepEqual(await page.locator('[data-stop]:visible').evaluateAll(links=>links.map(a=>a.dataset.stop)),['rest-api','api-access']);
@@ -52,10 +55,10 @@ test('beginner and builder paths take readers from a browser exercise to the nex
       await open('/');
       assert.equal(await page.locator('[data-resume-link]').getAttribute('href'),prefix+'/learn/api-validated-writes/');
       await open('/challenges/');
-      assert.equal(await page.locator('[data-quiz-row]:visible').count(),4);
+      assert.equal(await page.locator('[data-quiz-row]:visible').count(),5);
       assert.equal(await page.locator('[data-recommend]').getAttribute('href'),prefix+'/challenges/rest-api/');
       await page.locator('#more-rounds summary').click();
-      assert.equal(await page.locator('[data-quiz-row]:visible').count(),10);
+      assert.equal(await page.locator('[data-quiz-row]:visible').count(),11);
       await page.locator('[data-recommend]').click();
       const hint = page.locator('[data-question="0"] .quiz-hint');
       await hint.locator('summary').click();
@@ -71,10 +74,10 @@ test('beginner and builder paths take readers from a browser exercise to the nex
           await finishRound(page,[...catalog.quizzes[course]].map(Number));
         }
         await open('/challenges/');
-        assert.equal(await page.locator('[data-clears]').innerText(),'4');
+        assert.equal(await page.locator('[data-clears]').innerText(),'5');
         assert.equal(await page.locator('[data-recommend]').getAttribute('href'),'#more-rounds');
         await page.locator('[data-recommend]').click();
-        assert.equal(await page.locator('[data-quiz-row]:visible').count(),10);
+        assert.equal(await page.locator('[data-quiz-row]:visible').count(),11);
       }
       await open('/courses/?route=web&level=beginner&station=eloquent');
       await page.waitForURL(origin+prefix+'/courses/eloquent/');
@@ -99,8 +102,9 @@ test('course challenges grade locked answers, resume bilingually and keep person
     await open('/');
     await page.locator('.home-lab a[href="/challenges/"]').click();
     await page.waitForURL(origin+'/challenges/');
-    assert.equal(await page.locator('[data-quiz-row]').count(),10);
-    await page.locator('[data-recommend]').click();
+    assert.equal(await page.locator('[data-quiz-row]').count(),11);
+    assert.equal(await page.locator('[data-recommend]').getAttribute('href'),'/challenges/starter/');
+    await page.locator('[data-quiz-row="php-composer"]').click();
     assert.equal(new URL(page.url()).pathname,'/challenges/php-composer/');
     assert.ok(await page.locator('[data-question="0"] [type=submit]').isDisabled());
     await answerQuestion(page,0,foundation.half[0]);
@@ -158,7 +162,7 @@ test('course challenges grade locked answers, resume bilingually and keep person
     await page.locator('#quiz-record a[href="/zh/challenges/"]').click();
     await page.locator('[data-quiz-row="php-composer"][data-result="perfect"]').waitFor();
     assert.equal(await page.locator('[data-quiz-row="php-composer"]').getAttribute('data-result'),'perfect');
-    assert.equal(await page.locator('[data-recommend]').getAttribute('href'),'/zh/challenges/taskboard/');
+    assert.equal(await page.locator('[data-recommend]').getAttribute('href'),'/zh/challenges/starter/');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     assert.deepEqual(errors,[]);
 
@@ -186,8 +190,8 @@ test('course challenges grade locked answers, resume bilingually and keep person
       await finishRound(page,[...catalog.quizzes[id]].map(Number));
     }
     await open('/zh/challenges/');
-    assert.equal(await page.locator('[data-clears]').innerText(),'10');
-    assert.equal(await page.locator('[data-total-score]').innerText(),'1000');
+    assert.equal(await page.locator('[data-clears]').innerText(),'11');
+    assert.equal(await page.locator('[data-total-score]').innerText(),'1100');
     assert.equal(await page.locator('[data-recommend]').getAttribute('href'),'#rounds');
 
     const privateTab = await browser.newContext();
@@ -224,7 +228,7 @@ test('rust challenges stay off the PHP scoreboard', async () => {
   const home = await (await fetch(origin + '/')).text();
   assert.equal((home.match(/data-path=/g) || []).length, 2);
   const phpChallenges = await (await fetch(origin + '/challenges/')).text();
-  assert.equal((phpChallenges.match(/data-quiz-row=/g) || []).length, 10);
+  assert.equal((phpChallenges.match(/data-quiz-row=/g) || []).length, 11);
   const browser = await chromium.launch({channel:process.env.ORBIT_CHROME_CHANNEL || 'chrome'});
   try {
     const page = await browser.newPage({reducedMotion:'reduce'});
@@ -239,6 +243,6 @@ test('rust challenges stay off the PHP scoreboard', async () => {
     assert.equal(await page.locator('[data-up-next]').getAttribute('href'),await page.locator('[data-recommend]').getAttribute('href'));
     await page.goto(origin+'/zh/challenges/');
     assert.equal(await page.locator('[data-clears]').innerText(),'0');
-    assert.equal(await page.locator('[data-score-stop]').count(),10);
+    assert.equal(await page.locator('[data-score-stop]').count(),11);
   } finally { await browser.close(); }
 });

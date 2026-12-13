@@ -10,7 +10,7 @@ const {t} = localize(getLocale(Astro.url.pathname));
   <Merit kind="clear"/><Merit kind="perfect"/>
 </header>
 <details id="corrections" data-corrections hidden>
-  <summary><Icon name="test" size={18}/>{t('Practice missed questions','只练错题')}<span data-practice-count></span><Icon name="down" size={16}/></summary>
+  <summary><Icon name="test" size={18}/>{t('Retry mistakes','只练错题')}<span data-practice-count></span><Icon name="down" size={16}/></summary>
   <p>{t('Practice only. Your score stays the same.','这里随便练，不改变闯关成绩。')}</p>
   <div data-missed></div>
 </details>
@@ -24,7 +24,7 @@ const {t} = localize(getLocale(Astro.url.pathname));
   summary { min-height:50px; display:flex; align-items:center; gap:9px; font-weight:560; cursor:pointer; list-style:none; }
   summary::-webkit-details-marker { display:none; }
   summary:hover,summary :global(svg:first-child) { color:var(--accent); }
-  summary span { margin-left:auto; font:.78rem var(--mono); color:var(--muted); }
+  summary span { margin-left:auto; white-space:nowrap; font:.78rem var(--mono); color:var(--muted); }
   [open] summary :global(svg:last-child) { rotate:180deg; }
   details p { margin-top:0; font-size:.84rem; }
   [data-missed] { padding-block:12px 16px; }

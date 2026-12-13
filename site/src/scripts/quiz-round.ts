@@ -1,6 +1,6 @@
-import { activeAccount, pending, readValue } from './activity';
+import { activeAccount, getDraft, pending, readValue, writeValue } from './activity';
 import { synchronize, syncState } from './account-sync';
-import { getDraft, saveDraft, bestScore, keepBest, nextStop, type Stop } from './quiz-progress';
+import { bestScore, keepBest, nextStop, type Stop } from './quiz-progress';
 import { getLocale, localize } from '../lib/locale';
 import { encodeDraft, passCount, points, questionCount, type Draft } from '../lib/quiz-score';
 import { trackChallengeResult } from './learning-analytics';
@@ -23,7 +23,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-quiz]')) {
     const waiting = actor && (syncState() === 'syncing' || pending(actor).has('round:'+id));
     const state = saveFailed ? 'error' : !actor ? 'guest' : offline ? 'offline' : waiting ? 'saving' : 'saved';
     const labels = {
-      guest:t('This tab only','仅当前标签页'),
+      guest:draft.answers.length ? t('Saved in this browser','已保存到本机') : t('Saves in this browser','自动保存在本机'),
       error:t('Could not save progress','进度保存失败'),
       offline:t('Offline · saved locally','离线 · 已保存在本机'),
       saving:t('Syncing…','同步中…'),
@@ -44,7 +44,8 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-quiz]')) {
   const right = (index:number) => draft.answers[index] === Number(key[index]);
   const score = () => draft.answers.filter((_,i) => right(i)).length;
   function remember() {
-    saveFailed = !saveDraft(id,draft);
+    saveFailed = !writeValue('round:'+id,encodeDraft(draft));
+    if (!saveFailed) window.dispatchEvent(new Event('orbit:round-progress'));
     showSync();
   }
   function shuffleOptions() {

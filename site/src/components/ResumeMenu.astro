@@ -1,0 +1,94 @@
+---
+import Icon from './Icon.astro';
+import { quizStops } from '../data/quizzes';
+import { seriesNames, seriesStops } from '../lib/series';
+import { getLocale, localize } from '../lib/locale';
+const {locale,t,href} = localize(getLocale(Astro.url.pathname));
+const rounds = [
+  ...quizStops(locale).map(({id,title})=>({id,title,series:'PHP',url:href('/challenges/'+id+'/')})),
+  ...seriesNames.flatMap(series=>seriesStops(series,locale).map(({id,title})=>({
+    id,title,series:series==='rust'?'Rust':'Go',url:href('/'+series+'/challenges/'+id+'/'),
+  }))),
+];
+---
+<details class="resume-menu" data-round-menu hidden>
+  <summary aria-label={t('Resume a challenge','继续闯关')} title={t('Resume a challenge','继续闯关')}>
+    <Icon name="flag" size={15}/><span data-round-count></span><Icon name="down" size={12}/>
+  </summary>
+  <nav aria-label={t('Unfinished challenges','未完成的闯关')}>
+    <strong>{t('Continue a challenge','继续闯关')}</strong>
+    <div data-round-list></div>
+    <a class="all-rounds" href={href('/orbit/#pending-rounds')}>{t('My progress','学习进度')}<Icon name="right" size={15}/></a>
+  </nav>
+  <template><a class="jump"><small></small><span></span><b></b><Icon name="chevron" size={15}/></a></template>
+  <script type="application/json" set:html={JSON.stringify(rounds).replaceAll('<','\\u003c')}/>
+</details>
+<script>
+  import { pendingQuestion } from '../scripts/quiz-progress';
+  import { questionCount } from '../lib/quiz-score';
+  const menu = document.querySelector<HTMLDetailsElement>('[data-round-menu]')!;
+  const trigger = menu.querySelector('summary')!;
+  const list = menu.querySelector<HTMLElement>('[data-round-list]')!;
+  const template = menu.querySelector('template')!;
+  const rounds:{id:string; title:string; series:string; url:string}[] = JSON.parse(menu.querySelector('script')!.textContent!);
+  function update() {
+    const items = rounds.filter(round=>pendingQuestion(round.id));
+    menu.hidden = items.length === 0;
+    if (menu.hidden) menu.open = false;
+    menu.querySelector('[data-round-count]')!.textContent = String(items.length);
+    if (!menu.open) return;
+    const focused = document.activeElement;
+    const fragment = document.createDocumentFragment();
+    for (const round of items) {
+      const link = template.content.firstElementChild!.cloneNode(true) as HTMLAnchorElement;
+      link.href = round.url;
+      link.dataset.series = round.series;
+      link.querySelector('small')!.textContent = round.series;
+      link.querySelector('span')!.textContent = round.title;
+      link.querySelector('b')!.textContent = pendingQuestion(round.id)+' / '+questionCount;
+      fragment.append(link);
+    }
+    const selected = focused instanceof HTMLAnchorElement && list.contains(focused) ? focused.href : null;
+    list.replaceChildren(fragment);
+    if (selected) ([...list.querySelectorAll('a')].find(a=>a.href===selected) ?? trigger).focus();
+  }
+  menu.addEventListener('toggle',()=>{ if (menu.open) update(); });
+  menu.addEventListener('keydown',event=>{
+    if (event.key==='Escape' && menu.open) { menu.open=false; trigger.focus(); }
+  });
+  function dismiss(event:Event) {
+    if (menu.open && event.target instanceof Node && !menu.contains(event.target)) menu.open=false;
+  }
+  document.addEventListener('pointerdown',dismiss);
+  document.addEventListener('focusin',dismiss);
+  menu.querySelector('nav')!.addEventListener('click',()=>{ menu.open=false; });
+  update();
+  for (const event of ['pageshow','storage','orbit:activity','orbit:round-progress']) window.addEventListener(event,update);
+</script>
+<style>
+  .resume-menu { position:relative; }
+  summary,.jump,.all-rounds { display:flex; align-items:center; }
+  summary { cursor:pointer; gap:5px; padding:0 9px; min-height:36px; list-style:none; font:500 .76rem var(--mono); color:var(--accent); background:var(--accent-wash); }
+  summary::-webkit-details-marker { display:none; }
+  summary:hover,[open] summary { box-shadow:inset 0 -2px var(--signal); }
+  [open] summary :global(svg:last-child) { rotate:180deg; }
+  nav { position:absolute; z-index:5; right:0; top:calc(100% + 8px); border:1px solid var(--line-strong); width:min(338px,calc(100vw - 2 * var(--page-gutter))); background:var(--paper); box-shadow:0 12px 25px #24201610,0 4px 8px #24201608; }
+  strong { display:block; padding:16px; font-size:1rem; letter-spacing:-.02em; }
+  [data-round-list] { max-height:min(48dvh,340px); overflow:auto; overscroll-behavior:contain; }
+  .jump,.all-rounds { gap:10px; padding:13px 14px; border-top:1px solid var(--line); font-size:.9rem; }
+  .jump small { flex:none; display:grid; place-items:center; width:40px; height:27px; color:white; background:#2846ce; font:500 .71rem var(--mono); }
+  [data-series=Rust] small { background:var(--night); }
+  [data-series=Go] small { background:var(--olive); }
+  .jump b { margin-left:auto; color:var(--muted); font:normal .74rem var(--mono); white-space:nowrap; }
+  .jump :global(svg) { flex:none; }
+  .all-rounds { color:var(--accent); justify-content:space-between; }
+  nav a:is(:focus-visible,:hover) { background:var(--wash); color:var(--accent); outline-offset:-2px; }
+  @media(max-width:600px) {
+    summary { padding:0 6px; min-height:42px; background:transparent; }
+    summary :global(svg:last-child) { display:none; }
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    [open] nav { animation:open-tray .18s ease-out; }
+    @keyframes open-tray { from { opacity:0; transform:translateY(-5px); } }
+  }
+</style>

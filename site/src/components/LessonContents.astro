@@ -1,0 +1,55 @@
+---
+import Icon from './Icon.astro';
+import { getLocale, localize } from '../lib/locale';
+interface Props { headings:{depth:number;slug:string;text:string}[]; practice?:boolean }
+const { headings, practice } = Astro.props;
+const { t } = localize(getLocale(Astro.url.pathname));
+const sections = [
+  ...(practice ? [
+    {slug:'try-it',text:t('Try it in your browser','在浏览器里试试')},
+    {slug:'local-guide',text:t('Build it locally','在本地跟练')},
+  ] : []),
+  ...headings.filter(heading=>heading.depth===2),
+];
+const label = t('On this page','本篇目录');
+---
+<aside class="article-toc" hidden={!sections.length}>
+  <nav aria-label={label}>
+    <details>
+      <summary><Icon name="list" size={16}/><span>{label}</span><small hidden></small><Icon name="down" size={14}/></summary>
+      <ul role="list">{sections.map(section=><li><a href={'#'+section.slug}>{section.text}</a></li>)}</ul>
+    </details>
+  </nav>
+</aside>
+<script>
+  import '../scripts/lesson-contents';
+</script>
+<style>
+  .article-toc { position:sticky; top:calc(20px + var(--sticky-offset)); grid-area:toc; min-width:0; }
+  nav { max-height:calc(100svh - var(--sticky-offset) - 60px); overflow:auto; }
+  summary { display:flex; align-items:center; gap:8px; min-height:38px; cursor:pointer; font-size:.93rem; font-weight:580; list-style:none; }
+  summary::-webkit-details-marker { display:none; }
+  summary span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  summary :global(svg) { flex:none; }
+  [open] summary :global(svg:last-child) { rotate:180deg; }
+  small { margin-left:auto; white-space:nowrap; color:var(--muted); font:.7rem var(--mono); }
+  ul { border-left:1px solid var(--line-strong); margin:6px 0 0; list-style:none; padding:0; }
+  a { display:block; padding:7px 13px; line-height:1.4; color:var(--muted); font-size:.87rem; }
+  a:hover { background:var(--wash); color:var(--ink); }
+  a[aria-current] { color:var(--accent); font-weight:560; box-shadow:inset 2px 0 var(--signal); margin-left:-1px; }
+  a:focus-visible,summary:focus-visible { outline-offset:-2px; }
+  @media(min-width:1024px) { :global(.with-rail-ad) .article-toc { position:static; } }
+  @media(max-width:800px) {
+    .article-toc { top:0; z-index:3; background:var(--paper); align-self:start; }
+    nav { overflow:visible; max-height:none; }
+    summary { border-block:1px solid var(--line); min-height:44px; font-size:.86rem; }
+    summary :global(svg:first-child) { color:var(--accent); }
+    ul { position:absolute; inset:100% 0 auto; background:var(--paper); max-height:55dvh; overflow:auto; overscroll-behavior:contain; border:1px solid var(--line-strong); margin:0; box-shadow:0 8px 18px #2019070d; }
+    a { padding-block:12px; }
+    :global(html:has(.article-toc)) { scroll-padding-top:54px; }
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    summary :global(svg:last-child) { transition:rotate var(--transition); }
+    a { transition:color var(--transition),background var(--transition); }
+  }
+</style>

@@ -49,6 +49,11 @@ test('follow a stop, find a lesson and resume a shuffled round from My Orbit', {
     await page.locator('[data-question="1"]:visible').waitFor();
     await open('/');
     assert.equal(await page.locator('[data-home-secondary]').getAttribute('href'),'/challenges/php-composer/');
+    const resume = page.locator('[data-round-menu] summary');
+    await resume.click();
+    assert.equal(await page.locator('[data-round-list] a').getAttribute('href'),'/challenges/php-composer/');
+    await page.keyboard.press('Escape');
+    assert.ok(await resume.evaluate(el=>document.activeElement === el));
     await page.locator('[data-search-open]').click();
     await page.locator('#search-results [data-resume]').waitFor();
     assert.equal(await page.locator('#search-results a').first().getAttribute('href'),'/challenges/php-composer/');
@@ -56,6 +61,8 @@ test('follow a stop, find a lesson and resume a shuffled round from My Orbit', {
     await page.keyboard.press('Enter');
     await page.locator('[data-question="1"]:visible').waitFor();
     await open('/zh/challenges/');
+    await page.locator('[data-filter=pending]').click();
+    assert.equal(await page.locator('[data-quiz-row]:visible').count(),1);
     assert.match(await page.locator('[data-pending]').innerText(),/2\/4/);
     await open('/zh/orbit/');
     await page.locator('[data-course-log]:visible summary').click();
@@ -67,6 +74,7 @@ test('follow a stop, find a lesson and resume a shuffled round from My Orbit', {
     await page.locator('[data-filter=cleared]').click();
     assert.equal(await page.locator('[data-quiz-row]:visible').count(),1);
     assert.equal(await page.locator('[data-pending]').count(),0);
+    assert.ok(await page.locator('[data-filter=pending]').isHidden());
     assert.deepEqual(errors,[]);
   } finally { await browser.close(); }
 });

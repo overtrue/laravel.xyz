@@ -108,6 +108,7 @@
 }
 
 .round-sync { display:flex; flex-wrap:wrap; align-items:center; gap:5px 8px; width:100%; border-top:1px solid #ffffff50; margin-top:12px; padding-top:14px; font:.76rem/1.5 var(--mono); }
+.round-sync[data-state=guest] svg:first-child,.round-sync:not([data-state=guest]) svg:nth-child(2) { display:none; }
 .round-sync :is(a,button) { border:0; padding:0; background:none; color:inherit; font:inherit; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 .round-sync :focus-visible { outline-color:white; }
 .round-sync[data-state=offline],.round-sync[data-state=error] { color:#ffe6ad; }

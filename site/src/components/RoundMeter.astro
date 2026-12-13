@@ -22,7 +22,7 @@ const { t,href } = localize(getLocale(Astro.url.pathname));
   <p class="meter-best"><span>{t('Personal best','个人最高')}</span><b data-personal-best>—</b></p>
   <a class="meter-course" href={courseUrl}>{t('Course lessons','回到课程')} <Icon name="right" size={14}/></a>
   <div class="round-sync" data-round-sync hidden>
-    <Icon name="cloud" size={15}/><span role="status"></span>
+    <Icon name="cloud" size={15}/><Icon name="mark" size={15}/><span role="status"></span>
     <a href={href('/orbit/#account')}>{t('Sync with an account','用账号同步')}</a>
     <button type="button" data-round-retry hidden>{t('Retry','重试')}</button>
   </div>

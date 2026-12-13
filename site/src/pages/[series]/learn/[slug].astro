@@ -1,5 +1,6 @@
 ---
 import { render } from 'astro:content';
+import LessonContents from '../../../components/LessonContents.astro';
 import Base from '../../../layouts/Base.astro';
 import Icon from '../../../components/Icon.astro';
 import LessonCheckpoint from '../../../components/LessonCheckpoint.astro';
@@ -48,12 +49,7 @@ const endTitle = t('Take the course challenge', '进入课程闯关');
       </div>
     </header>
     <article class="article-layout">
-      <aside class="article-toc">
-        <nav aria-label={t('On this page', '本篇目录')}>
-          <h2><Icon name="list" size={16}/>{t('On this page', '本篇目录')}</h2>
-          <ul>{headings.filter(heading => heading.depth === 2).map(heading => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ul>
-        </nav>
-      </aside>
+      <LessonContents {headings}/>
       <div class="guide-body">
         <div class="guide-content"><div class="prose" data-guide-text><Content /></div></div>
         <LessonCheckpoint lesson={guide.id} course={course.id} prompt={checkpoint} backHref={base}/>
@@ -74,7 +70,6 @@ const endTitle = t('Take the course challenge', '进入课程闯关');
   </div>
 </Base>
 <script>
-  import '../../../scripts/lesson-contents';
   import { rememberLesson } from '../../../scripts/orbit';
   import { isDone, markDone } from '../../../scripts/learning';
   import { trackLesson } from '../../../scripts/learning-analytics';
@@ -182,11 +177,6 @@ const endTitle = t('Take the course challenge', '进入课程闯关');
   .step-rail a :global(svg), .step-rail [data-done] span { display:none; }
   .step-rail [data-done] :global(svg) { display:block; }
   .article-layout { display:grid; grid-template-columns:minmax(0,1fr) clamp(185px,22%,280px); grid-template-areas:"reading toc"; column-gap:clamp(20px,5vw,72px); align-items:start; padding-top:20px; }
-  .article-toc { position:sticky; top:calc(20px + var(--sticky-offset)); grid-area:toc; border-left:1px solid var(--line-strong); padding:3px 0 4px 18px; }
-  .article-toc h2 { display:flex; align-items:center; gap:7px; font-size:.97rem; font-weight:620; }
-  .article-toc ul { list-style:none; margin:9px 0 0; padding:0; }
-  .article-toc a { display:block; font-size:.87rem; padding:6px 0; color:var(--muted); }
-  .article-toc a:hover { text-decoration:underline; }
   .guide-body { min-width:0; grid-area:reading; }
   .guide-content > .prose { max-width:76ch; }
   .guide-content { display:contents; }
@@ -205,7 +195,6 @@ const endTitle = t('Take the course challenge', '进入课程闯关');
   .guide-body :global(.guide-code button) { position:absolute; top:5px; right:7px; padding:4px 9px; border-radius:var(--radius); border:1px solid var(--line-strong); background:var(--surface); color:var(--ink); font-size:.77rem; }
   @media (max-width:800px) {
     .article-layout { grid-template-columns:minmax(0,1fr); grid-template-areas:"toc" "reading"; row-gap:16px; padding-top:0; }
-    .article-toc { position:static; padding:11px 14px; border:1px solid var(--line); }
     .article-intro { padding-block:clamp(19px,5vw,32px) 14px; }
   }
 </style>

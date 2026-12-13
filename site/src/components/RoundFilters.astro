@@ -4,6 +4,7 @@ const {t} = localize(getLocale(Astro.url.pathname));
 ---
 <div class="round-filters" role="group" aria-label={t('Filter rounds','筛选关卡')} hidden>
   <button type="button" data-filter="all" aria-pressed="true">{t('All','全部')} <span/></button>
+  <button type="button" data-filter="pending" aria-pressed="false" hidden>{t('In progress','进行中')} <span/></button>
   <button type="button" data-filter="open" aria-pressed="false">{t('To clear','未通关')} <span/></button>
   <button type="button" data-filter="cleared" aria-pressed="false">{t('Cleared','已通关')} <span/></button>
 </div>
@@ -17,6 +18,8 @@ const {t} = localize(getLocale(Astro.url.pathname));
   const empty = document.querySelector<HTMLElement>('[data-no-rounds]')!;
   let filter = 'all', expanded = false;
   function apply(next:string) {
+    const pending = rows.filter(row=>row.hasAttribute('data-pending')).length;
+    if (!pending && next === 'pending') next = 'all';
     if (extra && filter !== next) {
       if (filter === 'all') expanded = extra.open;
       extra.open = next === 'all' ? expanded : true;
@@ -26,11 +29,14 @@ const {t} = localize(getLocale(Astro.url.pathname));
     for (const row of rows) {
       const passed = ['passed','perfect'].includes(row.dataset.result!);
       if (passed) cleared++;
-      row.closest('li')!.hidden = filter !== 'all' && (filter === 'cleared') !== passed;
+      row.closest('li')!.hidden = filter === 'pending'
+        ? !row.hasAttribute('data-pending')
+        : filter !== 'all' && (filter === 'cleared') !== passed;
     }
     for (const group of document.querySelectorAll<HTMLElement>('.round-group')) group.hidden = !group.querySelector('li:not([hidden])');
-    const counts = new Map([['all',rows.length],['cleared',cleared],['open',rows.length-cleared]]);
+    const counts = new Map([['all',rows.length],['pending',pending],['cleared',cleared],['open',rows.length-cleared]]);
     for (const tab of bar.querySelectorAll('button')) {
+      tab.hidden = tab.dataset.filter === 'pending' && !pending;
       tab.setAttribute('aria-pressed',String(tab.dataset.filter === filter));
       tab.querySelector('span')!.textContent = String(counts.get(tab.dataset.filter!));
     }
@@ -53,4 +59,9 @@ const {t} = localize(getLocale(Astro.url.pathname));
   button:hover,button[aria-pressed=true] { color:var(--ink); border-color:var(--signal); }
   span { font:.73rem var(--mono); color:var(--muted); }
   [data-no-rounds] { padding:24px; margin:0; background:var(--wash); }
+  @media(max-width:440px) {
+    .round-filters:has([data-filter=pending]:not([hidden])) { display:grid; grid-template-columns:1fr 1fr; gap:0; }
+    .round-filters:has([data-filter=pending]:not([hidden])) button { justify-content:center; min-height:44px; }
+    button[aria-pressed=true] { background:var(--wash); }
+  }
 </style>

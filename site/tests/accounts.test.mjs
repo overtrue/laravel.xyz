@@ -99,6 +99,7 @@ test('passkeys, guest import, two-device sync, recovery and sponsorship', {timeo
     await b.cdp.send('WebAuthn.addCredential',{authenticatorId:b.authenticatorId,credential:credentials[0]});
     await b.open('/tools/');await q.locator('[data-save="/tools/schedule/"]').click();
     await b.open('/challenges/php-composer/'); await finishRound(q,foundation.perfect);
+    await b.open('/rust/challenges/rust-start/'); await answerQuestion(q,0,0);
     await b.open('/orbit/#account');
     await pressAuth(q,'login',()=>q.locator('[data-auth=login]').click());
     assert.equal((await profile(q)).id,ownId);
@@ -107,6 +108,7 @@ test('passkeys, guest import, two-device sync, recovery and sponsorship', {timeo
     await editProfile(q,'Nova',1);
     await waitForCloud(q,values=>JSON.parse(values.profile).name === 'Nova');
     const syncedGo = (await profile(q)).values;
+    assert.equal(syncedGo['round:rust-start'],undefined,'guest round stays local on login');
     assert.ok(syncedGo['task:go-create-app'] && syncedGo['saved:/go/learn/go-create-app/']);
     assert.equal(syncedGo['quiz:go-start'],'v1:1201','second device received the Go round');
     assert.equal((await profile(q)).values['quiz:php-composer'],'v1:1212','second device received the account score');
@@ -147,6 +149,7 @@ test('passkeys, guest import, two-device sync, recovery and sponsorship', {timeo
     await q.locator('[data-manage] summary').click(); await q.locator('[data-import]').click();
     await hasCloudValue(q,'task:first-project','1');
     await waitForCloud(q,values=>Boolean(values['saved:/tools/schedule/']));
+    await hasCloudValue(q,'round:rust-start','v1:1:0:0');
     await hasCloudValue(q,'quiz:php-composer','v1:1201');
     await a.context.setOffline(false);
     await p.waitForFunction(()=>document.querySelector('[data-personal-best]')?.textContent === '100 / 100');
@@ -183,6 +186,9 @@ test('passkeys, guest import, two-device sync, recovery and sponsorship', {timeo
     assert.equal(await profile(p),null);
     assert.equal(await p.locator('[data-collection] [data-save="/tools/artisan/"]').count(),1,'original guest activity is preserved');
     assert.equal(await p.locator('[data-collection] [data-save="/tools/validation/"]').count(),0);
+    assert.ok(await p.locator('[data-resume-round="rust-start"]').isHidden());
+    await p.locator('[data-resume-round="taskboard"]').click();
+    assert.ok(await p.locator('[data-question="0"] input[value="2"]').isChecked(),'sign-out restores the original guest answer');
     assert.equal((await profile(q)).id,ownId,'one device signing out leaves other sessions intact');
 
     await replacement.open('/orbit/#account');await z.locator('[data-recover] summary').click();

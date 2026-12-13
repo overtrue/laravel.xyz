@@ -7,6 +7,7 @@ import { avatars } from '../lib/profile';
 import OrbitAvatar from '../components/OrbitAvatar.astro';
 import Brand from '../components/Brand.astro';
 import Icon from '../components/Icon.astro';
+import ResumeMenu from '../components/ResumeMenu.astro';
 import Search from '../components/Search.astro';
 import { adsEnabled, communityMission, publisher, repository, sponsor } from '../lib/site';
 import { getLocale, localize, siteNames, withoutLocale } from '../lib/locale';
@@ -126,6 +127,7 @@ const currentMore = mobileMore.find(item => englishPath.startsWith(item.path));
             <Icon name="orbit" size={16}/>
             {avatars.map(avatar=><i data-header-avatar={avatar} hidden><OrbitAvatar {avatar}/></i>)}
             <span>{t('My Orbit','我的小宇宙')}</span><span class="orbit-short" aria-hidden="true">{t('My Orbit','我的')}</span></a>
+          <ResumeMenu/>
         </div>
       </div>
     </header>

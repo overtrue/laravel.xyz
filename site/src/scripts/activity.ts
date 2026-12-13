@@ -102,13 +102,40 @@ export function accountReads(id:string) {
   return new Set(Object.keys(values).filter(key => key.startsWith('read:')).map(key => key.slice(5)));
 }
 
-export function tabDraft(id:string, actor:string | null) {
+function tabDraft(id:string, actor:string | null) {
   try {
     const value = JSON.parse(sessionStorage.getItem('orbit-quiz:'+(actor ?? 'guest')+':v1:'+id) ?? 'null');
     if (!Number.isInteger(value?.index) || !Array.isArray(value.answers) ||
         !value.answers.every((a:unknown)=>a===0 || a===1 || a===2)) return;
-    return decodeDraft(encodeDraft({attempt:1,index:value.index,answers:value.answers}));
+    const attempt = Number.isSafeInteger(value.attempt) ? value.attempt : 1;
+    return decodeDraft(encodeDraft({attempt,index:value.index,answers:value.answers}));
   } catch { return; }
+}
+
+// Guest import must read the browser's guest namespace even while an account is active.
+function guestDraft(id:string) {
+  const key = guest+'round:'+id;
+  try {
+    const saved = decodeDraft(localStorage.getItem(key));
+    if (saved) return saved;
+  } catch { return tabDraft(id,null); }
+  const old = tabDraft(id,null);
+  if (old) {
+    try {
+      localStorage.setItem(key,encodeDraft(old));
+      sessionStorage.removeItem('orbit-quiz:guest:v1:'+id);
+    } catch { /* Keep the tab copy if persistent storage isn't available. */ }
+  }
+  return old;
+}
+
+export function getDraft(id:string) {
+  const actor = activeAccount();
+  if (!actor) return guestDraft(id);
+  const saved = decodeDraft(readValue('round:'+id));
+  if (saved) return saved;
+  const legacy = tabDraft(id,actor);
+  if (legacy?.answers.length && legacy.index < questionCount) return legacy;
 }
 
 // Only known learning and collection fields can leave the browser.
@@ -135,7 +162,7 @@ export async function guestProgress(merge = false):Promise<Values> {
   if (last && catalog.lessons.includes(last)) values['last-lesson'] = last;
   if (merge) for (const key of Object.keys(values)) if (readValue(key) !== null) delete values[key];
   for (const [id, answers] of Object.entries(catalog.quizzes ?? {})) {
-    const draft = tabDraft(id,null);
+    const draft = guestDraft(id);
     if (draft?.answers.length && draft.index < questionCount && (!merge || !readValue('round:'+id))) {
       values['round:'+id] = encodeDraft(draft);
     }

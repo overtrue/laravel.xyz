@@ -1,5 +1,6 @@
 ---
 import { render } from 'astro:content';
+import LessonContents from '../../components/LessonContents.astro';
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import SaveButton from '../../components/SaveButton.astro';
@@ -42,7 +43,6 @@ const requestPractice = guide.id === 'laravel-request-lab' || guide.id === 'api-
 const taskPractice = guide.id === 'first-project' || guide.id === 'form-validation' || guide.id === 'api-validated-writes' ? guide.id : undefined;
 const bladePractice = course.id === 'blade-components';
 const practice = requestPractice ?? taskPractice ?? bladePractice;
-const Contents = practice ? 'details' : 'div';
 const { title, description, minutes, sources, checkpoint } = guide.data;
 const path = primaryPathFor(course.id,guide.id);
 const courses = await getCourses(locale);
@@ -105,14 +105,7 @@ const checkpointProps = { lesson:guide.id, course:course.id, prompt:checkpoint }
         </script>}
         <LessonCheckpoint {...checkpointProps}/>
       </div>}
-      <aside class="article-toc">
-        <nav aria-label={t('On this page', '本篇目录')}>
-          <Contents>
-          {practice ? <summary>{t('On this page', '本篇目录')}</summary> : <h2><Icon name="list" size={16}/>{t('On this page', '本篇目录')}</h2>}
-          <ul>{practice && <><li><a href="#try-it">{t('Try it in your browser','在浏览器里试试')}</a></li><li><a href="#local-guide">{t('Build it locally','在本地跟练')}</a></li></>}{headings.filter((heading) => heading.depth === 2).map((heading) => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ul>
-          </Contents>
-        </nav>
-      </aside>
+      <LessonContents {headings} practice={Boolean(practice)}/>
       <div class="guide-body">
         <div class="guide-content">
           {practice && <header class="local-guide" id="local-guide"><h2><Icon name="code" size={18}/>{t('Build it locally','在本地跟练')}</h2><small>Laravel 13 · {minutes}{t(' min',' 分钟')}</small></header>}
@@ -143,7 +136,6 @@ const checkpointProps = { lesson:guide.id, course:course.id, prompt:checkpoint }
 </Base>
 
 <script>
-  import '../../scripts/lesson-contents';
   import { itinerary, isTrack, isSkill } from '../../data/roadmap';
   import { rememberLesson } from '../../scripts/orbit';
   import { getSavedChoice, isDone, markDone } from '../../scripts/learning';
@@ -258,8 +250,6 @@ const checkpointProps = { lesson:guide.id, course:course.id, prompt:checkpoint }
   .local-guide { display:flex; align-items:baseline; flex-wrap:wrap; gap:5px 16px; justify-content:space-between; padding-top:17px; margin:10px 0 12px; border-top:1px solid var(--line-strong); }
   .local-guide h2 { display:flex; gap:8px; align-items:center; font:570 1.35rem/1.24 var(--display); }
   .local-guide small,.step-rail small { font:var(--caption)/1.45 var(--mono); color:var(--muted); }.back-check { margin-top:12px; }
-  .article-toc h2 { display:flex; align-items:center; gap:7px; }
-  .article-toc summary { width:fit-content; cursor:pointer; font-weight:600; }
   .article-paging { border-block:1px solid var(--line); }
   .lesson-tools { display:flex; flex-wrap:wrap; align-items:center; gap:9px 24px; justify-content:space-between; margin-top:18px; }
   .step-rail { display:flex; align-items:center; flex-wrap:wrap; row-gap:5px; }
@@ -275,11 +265,6 @@ const checkpointProps = { lesson:guide.id, course:course.id, prompt:checkpoint }
   .article-layout { display:grid; grid-template-columns:minmax(0,1fr) clamp(185px,22%,280px); grid-template-areas:"reading toc"; column-gap:clamp(20px,5vw,72px); align-items:start; padding-top:20px; }
   .article-layout.has-practice { grid-template-areas:"activity toc" "reading toc"; }
   .lesson-activity { grid-area:activity; min-width:0; }
-  .article-toc { position:sticky; top:calc(20px + var(--sticky-offset)); grid-area:toc; border-left:1px solid var(--line-strong); padding:3px 0 4px 18px; }
-  .article-toc h2 { font-size: .97rem; font-weight: 620; }
-  .article-toc ul { list-style: none; margin: 9px 0 0; padding: 0; }
-  .article-toc a { display: block; font-size: .87rem; padding: 6px 0; color: var(--muted); }
-  .article-toc a:hover { text-decoration: underline; }
   .guide-body { min-width:0; grid-area:reading; }
   .guide-content > .prose { max-width:76ch; }
   .guide-content { display:contents; }
@@ -288,7 +273,6 @@ const checkpointProps = { lesson:guide.id, course:course.id, prompt:checkpoint }
       grid-template-areas:"activity toc" "activity ad" "reading ." "controls ." "paging .";
       grid-template-rows:max-content 1fr auto auto auto;
     }
-    .with-rail-ad .article-toc { position:static; }
     .with-rail-ad .guide-body { display:contents; }
     .with-rail-ad .guide-content { display:block; grid-area:reading; min-width:0; }
     .with-rail-ad :global(.guide-ad) { grid-area:ad; justify-self:center; width:200px; margin:32px 0 0; }
@@ -312,9 +296,7 @@ const checkpointProps = { lesson:guide.id, course:course.id, prompt:checkpoint }
   .guide-body :global(.guide-code button:hover) { background: var(--wash); }
   @media (max-width: 800px) {
     .article-layout { grid-template-columns:minmax(0,1fr); grid-template-areas:"toc" "reading"; row-gap:16px; padding-top:0; }
-    .article-layout.has-practice { grid-template-areas:"activity" "toc" "reading"; row-gap:0; padding-top:12px; }
-    .article-toc { position:static; padding:11px 14px; border:1px solid var(--line); border-radius:0; }
-    .article-toc:has(details) { border:0; padding:0; }.article-toc summary { padding-block:8px; color:var(--muted); font-size:.86rem; }
+    .article-layout.has-practice { grid-template-areas:"toc" "activity" "reading"; row-gap:12px; padding-top:12px; }
     .article-intro { padding-block:clamp(19px,5vw,32px) 14px; }
     .article-intro p { margin-top:10px; }
     .lesson-tools { margin-top:12px; }

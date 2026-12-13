@@ -57,7 +57,7 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
       <AccountPanel/>
     </div>
     <section id="pending-rounds" class="pending-list" hidden aria-labelledby="resume-rounds">
-      <div class="collection-title"><Icon name="flag" size={21}/><h2 id="resume-rounds">{t('Continue a challenge','继续闯关')}</h2></div>
+      <div class="collection-title"><Icon name="flag" size={21}/><h2 id="resume-rounds">{t('Continue a challenge','继续闯关')}</h2><span data-round-local hidden>{t('Saved in this browser','已保存在此浏览器')}</span></div>
       {records.flatMap(record=>record.stops.map(stop=><a data-resume-round={stop.id} data-series={record.name} href={href(record.link+stop.id+'/')} hidden>
         <small>{record.name}</small><strong>{stop.title}</strong>
         <span class="punches" aria-hidden="true">{Array.from({length:questionCount},(_,i)=><i>{i+1}</i>)}</span>
@@ -115,7 +115,8 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
   </div>
 </Base>
 <script>
-  import { bestScore, getDraft, type Stop } from '../scripts/quiz-progress';
+  import { activeAccount, getDraft } from '../scripts/activity';
+  import { bestScore, type Stop } from '../scripts/quiz-progress';
   import { passCount, points, questionCount } from '../lib/quiz-score';
   import { isDone } from '../scripts/learning';
   import { savedAt, hasStamp } from '../scripts/orbit';
@@ -144,6 +145,7 @@ const manifest = [...new Map(items.map(entry => [entry.key,entry])).values()];
         mark.toggleAttribute('data-current',i === draft.index);
       });
     }
+    pending.querySelector<HTMLElement>('[data-round-local]')!.hidden = !!activeAccount();
     pending.hidden = !pending.querySelector('a:not([hidden])');
     let lessons = 0;
     let wins = 0;

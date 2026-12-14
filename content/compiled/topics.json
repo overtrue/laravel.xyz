@@ -5,7 +5,7 @@
   },
   {
     "name": "laravel",
-    "packages_count": 21
+    "packages_count": 20
   },
   {
     "name": "hacktoberfest",
@@ -469,18 +469,6 @@
   },
   {
     "name": "token-cache",
-    "packages_count": 1
-  },
-  {
-    "name": "laravel-api",
-    "packages_count": 1
-  },
-  {
-    "name": "laravel-stateless",
-    "packages_count": 1
-  },
-  {
-    "name": "session",
     "packages_count": 1
   },
   {

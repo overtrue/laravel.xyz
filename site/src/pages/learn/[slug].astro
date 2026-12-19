@@ -5,6 +5,8 @@ import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import SaveButton from '../../components/SaveButton.astro';
 import QuickLab from '../../components/QuickLab.astro';
+import LessonLab from '../../components/LessonLab.astro';
+import { labs } from '../../data/labs';
 import RequestPractice from '../../components/RequestPractice.astro';
 import TaskPractice from '../../components/TaskPractice.astro';
 import LessonCheckpoint from '../../components/LessonCheckpoint.astro';
@@ -42,7 +44,8 @@ const challenge = lessonChallenges[guide.id];
 const requestPractice = guide.id === 'laravel-request-lab' || guide.id === 'api-resource-pagination' ? guide.id : undefined;
 const taskPractice = guide.id === 'first-project' || guide.id === 'form-validation' || guide.id === 'api-validated-writes' ? guide.id : undefined;
 const bladePractice = course.id === 'blade-components';
-const practice = requestPractice ?? taskPractice ?? bladePractice;
+const lab = labs.find(item=>item.lesson===guide.id);
+const practice = Boolean(requestPractice || taskPractice || bladePractice || lab);
 const { title, description, minutes, sources, checkpoint } = guide.data;
 const path = primaryPathFor(course.id,guide.id);
 const courses = await getCourses(locale);
@@ -79,6 +82,7 @@ const checkpointProps = { lesson:guide.id, course:course.id, prompt:checkpoint }
     </header>
     <article class:list={['article-layout',{'has-practice':practice,'with-rail-ad':requestLabSlot}]}>
       {practice && <div class="lesson-activity" data-example-lesson={guide.id}>
+        {lab && !requestPractice && <LessonLab {lab}/>}
         {bladePractice && <BladeStudio lesson={guide.id}/>}
         {requestPractice && <RequestPractice lesson={requestPractice}/>}
         {taskPractice && <TaskPractice lesson={taskPractice}/>}
@@ -105,9 +109,10 @@ const checkpointProps = { lesson:guide.id, course:course.id, prompt:checkpoint }
         </script>}
         <LessonCheckpoint {...checkpointProps}/>
       </div>}
-      <LessonContents {headings} practice={Boolean(practice)}/>
+      <LessonContents {headings} {practice} debuggerLabel={lab?.id==='route' ? lab[locale] : undefined}/>
       <div class="guide-body">
         <div class="guide-content">
+          {lab?.id==='route' && <LessonLab {lab}/>}
           {practice && <header class="local-guide" id="local-guide"><h2><Icon name="code" size={18}/>{t('Build it locally','在本地跟练')}</h2><small>Laravel 13 · {minutes}{t(' min',' 分钟')}</small></header>}
           <div class="prose" data-guide-text><Content /></div>
           {challenge && <div class="lesson-lab"><QuickLab id={challenge}/></div>}

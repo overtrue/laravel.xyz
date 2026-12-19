@@ -2,7 +2,7 @@
 title: Test the task form through HTTP
 description: Verify that good input is stored, bad input is rejected, and users land on the right page.
 order: 5
-checkpoint: "Both form tests pass. Changing the success redirect makes the relevant assertion fail."
+checkpoint: "Catch the wrong redirect, a changed title and a duplicate insert. Which check catches only the duplicate?"
 minutes: 8
 keywords: [tests, testing, PHPUnit, Pest, RefreshDatabase, HTTP, assertDatabaseHas, form]
 sources:
@@ -62,3 +62,9 @@ The first test checks the redirect, the saved row, and the contents of the list.
 Temporarily change the redirect after a successful submission to `/`. Run the tests and look for the expected redirect failure. Then restore the route. If you expose the same data through an API, add a `postJson()` test for the `422` response and its field errors.
 
 For a deployment on a database other than SQLite, run tests on that driver in CI as well. Cover schema constraints, transactions, and the queries the production application depends on.
+
+## Make a passing test reveal a duplicate
+
+Start with an empty test table. In a disposable local copy of the task route, repeat the line `Task::create($request->validated());` once. Run only the valid submission test. The redirect, title lookup and rendered text can all still pass with two copies of the same task.
+
+Add `$this->assertDatabaseCount('tasks', 1);` immediately after the database title check. Rerun `php artisan test --filter=test_it_stores_a_valid_task_and_redirects`. The new assertion should report two rows where you expected one. Remove the extra insert, keep the assertion and rerun the full class. If your fixture starts with existing rows, compare against the initial count plus one.

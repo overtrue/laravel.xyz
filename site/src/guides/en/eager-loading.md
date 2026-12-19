@@ -2,7 +2,7 @@
 title: Prevent N+1 queries with eager loading
 description: Group tasks by project and measure the queries needed to render the list.
 order: 3
-checkpoint: "Compare SQL logs before and after eager loading. Related projects load together instead of once per task."
+checkpoint: "Compare eight linked tasks with eight ungrouped tasks. When does with() save seven queries and when does it save none?"
 minutes: 10
 keywords: [Eloquent, SQL, N+1, performance, database, with, belongsTo, eager loading]
 sources:
@@ -11,6 +11,12 @@ sources:
 ---
 
 Group the tasks by project. If the page asks the database for a project on every row, the query count grows with the number of tasks. A small `belongsTo` relation makes the difference easy to measure.
+
+## Check the count without changing your app
+
+Save [QueryLab.php](/examples/QueryLab.php.txt) next to `artisan` as `QueryLab.php`. Run `php QueryLab.php` with PDO SQLite installed. It uses your project's Eloquent library and a fresh in-memory database. Your application and its migrations do not run.
+
+Read the SQL above the pagination results. With eight tasks pointing at the same project, the project lookup appears eight times under `lazy`, once under `with`. Set `$linked = 0` and run again. Both counts fall to one because all foreign keys are null. Restore eight links and set `$showNames = false`. This time eager loading costs one extra query. Count statements here, not milliseconds. The cheaper strategy on a real page also depends on payload and latency.
 
 ## Add a project relationship
 

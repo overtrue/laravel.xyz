@@ -1,3 +1,4 @@
+import { labs } from '../data/labs';
 import { categories, getResources, getTools, sections } from '../data/catalog';
 import { getCourses, getGuides } from './site';
 import { getSeriesCourses, seriesNames, seriesStops, seriesTitles } from './series';
@@ -10,7 +11,7 @@ import { getEcosystem, getOpenSourceProjects } from '../data/ecosystem';
 export async function searchEntries(locale: Locale) {
   const { t, href } = localize(locale);
   const guides = (await getGuides(locale)).map(({ id, data }) => ({
-    title: data.title, description: data.description, href: href(`/learn/${id}/`), type: t('Free lesson', '免费课时'), keywords: data.keywords.join(' '),
+    title: data.title, description: data.description, href: href(`/learn/${id}/`), type: t('Free lesson', '免费课时'), keywords: [...data.keywords, labs.find(lab=>lab.lesson===id)?.[locale] ?? ''].join(' '),
   }));
   const courses = (await getCourses(locale)).map(({ id, title, description, outcome }) => ({
     title, description, href: href(coursePath(id)), type: t('Free course', '免费课程'), keywords: outcome,

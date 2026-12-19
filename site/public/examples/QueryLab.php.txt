@@ -1,0 +1,81 @@
+<?php
+
+// Save as QueryLab.php beside artisan in a Laravel 13 project.
+// Run php QueryLab.php. This uses a disposable in-memory SQLite database.
+use Illuminate\Database\Capsule\Manager;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+require __DIR__.'/vendor/autoload.php';
+
+$db = new Manager();
+$db->addConnection(['driver' => 'sqlite', 'database' => ':memory:']);
+$db->bootEloquent();
+$sql = $db->getConnection();
+$sql->statement('create table projects (id integer primary key, name text)');
+$sql->statement('create table tasks (id integer primary key, project_id integer null)');
+$sql->table('projects')->insert(['id' => 1, 'name' => 'Release']);
+
+class LabProject extends Model
+{
+    protected $table = 'projects';
+}
+
+class LabTask extends Model
+{
+    protected $table = 'tasks';
+
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(LabProject::class, 'project_id');
+    }
+}
+
+// Query count. Change the number of rows, linked rows and fields rendered.
+$count = 8;
+$linked = 8;
+$showNames = true;
+for ($id = 1; $id <= $count; $id++) {
+    $sql->table('tasks')->insert(['id' => $id, 'project_id' => $id <= $linked ? 1 : null]);
+}
+
+foreach (['lazy', 'with'] as $mode) {
+    $sql->flushQueryLog();
+    $sql->enableQueryLog();
+    $query = LabTask::query()->orderBy('id');
+    if ($mode === 'with') {
+        $query->with('project:id,name');
+    }
+    foreach ($query->get() as $task) {
+        if ($showNames) {
+            $name = $task->project?->name;
+        }
+    }
+    $sql->disableQueryLog();
+    echo $mode, ': ', count($sql->getQueryLog()), PHP_EOL;
+    foreach ($sql->getQueryLog() as $entry) {
+        echo '  ', $entry['query'], PHP_EOL;
+    }
+}
+
+// Pagination. Recreate the same eight rows before each independent run.
+$size = 2;
+foreach (['unchanged', 'insert', 'delete'] as $change) {
+    $sql->table('tasks')->delete();
+    for ($id = 1; $id <= 8; $id++) {
+        $sql->table('tasks')->insert(['id' => $id]);
+    }
+    $query = LabTask::query()->orderByDesc('id');
+    $first = (clone $query)->cursorPaginate($size);
+    $cursor = $first->nextCursor();
+    if ($change === 'insert') {
+        $sql->table('tasks')->insert(['id' => 9]);
+    } elseif ($change === 'delete') {
+        $sql->table('tasks')->where('id', 8)->delete();
+    }
+    $offset = (clone $query)->forPage(2, $size)->get();
+    $next = (clone $query)->cursorPaginate($size, ['*'], 'cursor', $cursor);
+    echo $change, ' | first: ', $first->pluck('id')->implode(','),
+        ' | offset: ', $offset->pluck('id')->implode(','),
+        ' | cursor: ', $next->pluck('id')->implode(','), PHP_EOL;
+}

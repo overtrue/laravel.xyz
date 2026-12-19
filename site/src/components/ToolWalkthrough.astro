@@ -1,0 +1,45 @@
+---
+import type { Tool } from '../data/catalog';
+import { getLocale, localize } from '../lib/locale';
+interface Props { id:Exclude<Tool['id'],'form-lab'> }
+const { id } = Astro.props;
+const { t } = localize(getLocale(Astro.url.pathname));
+const lessons = {
+  artisan: {
+    title:t('Where did the tasks table go?', '为什么生成了模型，却没有任务表？'),
+    command:'php artisan make:model Task --migration\nphp artisan migrate:status',
+    before:t('In a new local app, generate a model with the migration option. Look for app/Models/Task.php and a timestamped create_tasks_table migration. One file describes the PHP object. The other describes a future change to the database.', '在新的本地应用里选中模型和迁移。找到 app/Models/Task.php 和带时间戳的 create_tasks_table 迁移。前者定义 PHP 对象，后者描述即将执行的数据库变更。'),
+    after:t('Look for Pending. Add the title column in the new migration before running php artisan migrate on your practice database. Check the status again and inspect the columns with php artisan db:table tasks. If the migration already ran, editing that file alone will have no effect. Add a new migration for the change.', '查看迁移是否为 Pending。先在新迁移里加上 title 列，再对练习库执行 php artisan migrate。重新检查状态，用 php artisan db:table tasks 核对列。如果迁移已经执行过，单改原文件不会生效，应为这次变更新建迁移。'),
+  },
+  validation: {
+    title:t('Does an optional date accept an empty string?', '可选日期能留空吗？'),
+    before:t('Use the task preset. A form often sends a blank due_at as an empty string. Laravel’s default HTTP middleware converts it to null. The nullable rule lets that null skip the date check. Test the value after conversion in php artisan tinker.', '选择任务表单。日期留空时，浏览器通常把 due_at 作为空字符串发出。Laravel 默认的 HTTP 中间件会将它转换成 null。nullable 允许 null 跳过日期检查。在 php artisan tinker 里试试转换后的值。'),
+    command:"$rules = ['due_at' => ['nullable', 'date']];\nvalidator(['due_at' => null], $rules)->passes();\nvalidator(['due_at' => 'tomorrow-ish'], $rules)->passes();",
+    after:t('Expect true, then false. Remove nullable and try null again. The field is present, so the date check now fails. Try validator([], $rules)->passes() as a separate case. A missing key can skip date even without nullable. Use required if every request must supply a value.', '预期依次是 true 和 false。删掉 nullable，再试 null。这次字段存在，日期检查会失败。另试 validator([], $rules)->passes()。完全缺失的字段即使没有 nullable 也能跳过日期检查。每次都要填写时应选 required。'),
+  },
+  schedule: {
+    title:t('It is 09:00. Why did the report not run?', '到了早上九点，报表为什么没跑？'),
+    before:t('Try a daily 09:00 report in Asia/Shanghai. That is 01:00 UTC. The numeric expression still reads 0 9 * * * because it carries no time zone. The generated PHP tells Laravel which clock to use. Copy that PHP to routes/console.php in a practice app with a registered reports:daily command.', '试试每天上海时间 09:00 执行的报表，对应 UTC 01:00。数字表达式仍是 0 9 * * *，它本身没有时区。生成的 PHP 会指定 Laravel 用哪个时钟。请在注册了 reports:daily 命令的练习项目中，把 PHP 放进 routes/console.php。'),
+    command:'php artisan help reports:daily\nphp artisan schedule:list',
+    after:t('If help cannot find the command, fix registration first. If the schedule is missing, check where you defined it. A listed schedule still needs a runner. In a local practice app use php artisan schedule:work. On a server the usual single cron entry invokes schedule:run every minute. Scheduling the report separately as well can produce duplicate deliveries.', 'help 找不到命令时，先修复命令注册。调度列表为空时，检查定义位置。列表里有记录还需要执行器。本地练习可用 php artisan schedule:work。服务器通常只需一条每分钟调用 schedule:run 的 cron 任务。如果再单独安排同一报表，可能发出两份。'),
+  },
+  'env-check': {
+    title:t('The file changed. Did Laravel notice?', '文件改了，Laravel 读到了吗？'),
+    before:t('Use the built-in example with dummy values. Change APP_ENV to production and APP_DEBUG to false. Run the check again. Only those two findings should disappear. The remaining findings are independent. Leave real credentials out of this exercise.', '用内置的示例值练习。把 APP_ENV 改为 production，APP_DEBUG 改为 false，再检查一次。应该只消失两条提示，其他项需要分别核对。练习时不要输入真实凭据。'),
+    command:'php artisan about --only=environment',
+    after:t('In a local app compare the environment, debug mode and URL with the values you expected. The checker reads text only. A cached configuration or a variable set by the process can explain a mismatch. On your development machine, try php artisan config:clear and repeat the check from a new terminal process. Web and queue workers may have different environments.', '在本地项目中核对环境、调试模式和 URL。检查器只读取文本，配置缓存或进程注入的变量都可能让结果不一致。在自己的开发环境中执行 php artisan config:clear，再启动新的命令行进程核对。网页和队列进程读到的环境也可能不同。'),
+  },
+}[id];
+---
+<article class="walkthrough">
+  <h2>{lessons.title}</h2>
+  <p>{lessons.before}</p>
+  <pre><code>{lessons.command}</code></pre>
+  <p>{lessons.after}</p>
+</article>
+<style>
+  article { margin:32px 0 18px; padding-top:26px; border-top:1px solid var(--line); }
+  h2 { font:550 clamp(1.35rem,2.7vw,2rem)/1.2 var(--display); letter-spacing:-.03em; }
+  p { max-width:73ch; line-height:1.65; margin-top:12px; overflow-wrap:anywhere; }
+  pre { background:var(--wash); font:.9rem/1.65 var(--mono); padding:16px; margin-top:16px; max-width:80ch; white-space:pre-wrap; overflow-wrap:anywhere; }
+</style>

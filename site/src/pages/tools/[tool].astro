@@ -1,4 +1,5 @@
 ---
+import ToolWalkthrough from '../../components/ToolWalkthrough.astro';
 import FormLab from '../../components/FormLab.astro';
 import SaveButton from '../../components/SaveButton.astro';
 import QuickLab from '../../components/QuickLab.astro';
@@ -108,8 +109,8 @@ const copy = t('Copy', '复制');
 
         {isEnv && (
           <div class="fields">
-            <label><span class="sr-only">{t('.env contents', '.env 内容')}</span><textarea id="env-content" rows="11" maxlength="120000" placeholder={t('Paste your configuration here…', '把要检查的配置粘贴到这里…')} autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="env-hint"></textarea></label>
-            <p id="env-hint" class="hint"><Icon name="shield" size={15} /> {t('Your input stays in this browser.', '输入留在本机，检查后可以一键清空。')}</p>
+            <label><span class="sr-only">{t('.env contents', '.env 内容')}</span><textarea id="env-content" rows="11" maxlength="120000" placeholder={t('Use sample values only…', '仅填入示例配置…')} autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="env-hint"></textarea></label>
+            <p id="env-hint" class="hint"><Icon name="shield" size={15} /> {t('Use dummy values. Do not paste secrets.', '用示例值练习，请勿粘贴真实密钥。')}</p>
             <div class="field-actions"><button class="button primary" type="button" data-run-check>{t('Check configuration', '检查配置')}</button><button class="button" type="button" data-env-demo>{t('Try an example', '填入示例')}</button><button class="button" type="button" data-env-clear>{t('Clear', '清空')}</button></div>
           </div>
         )}
@@ -141,6 +142,7 @@ const copy = t('Copy', '复制');
       </section>
     </div>
     <noscript><p>{t('Enable JavaScript to use this tool locally.', '启用 JavaScript 后即可在本机使用此工具。')}</p></noscript>
+    <ToolWalkthrough id={tool.id}/>
     </>}
 
     {tool.id === 'validation' && <a class="text-link" href={href('/tools/form-lab/')}>{t('Test a title with 120 or 121 characters','试试 120 和 121 个字符的标题')} <Icon name="right" size={16}/></a>}

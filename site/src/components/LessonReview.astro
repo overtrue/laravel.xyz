@@ -12,7 +12,7 @@ const all:Record<string,Round> = {...quizzes,...goQuizzes,...rustQuizzes};
 const extra:Record<string,Round[number]> = {
   'first-project': {
     lesson, prompt:{en:'You change $task->done to true. What changes on the page?',zh:'把 $task->done 改成 true 后，页面会发生什么变化？'},
-    choices:[{en:'The task disappears',zh:'任务消失'},{en:'The same title appears with a check mark',zh:'标题没变，旁边多了一个对勾'},{en:'A second task appears',zh:'清单里多了一条任务'}],
+    choices:[{en:'The task disappears',zh:'任务消失'},{en:'The same title gets a (done) suffix',zh:'标题没变，后面多了「已完成」'},{en:'A second task appears',zh:'清单里多了一条任务'}],
     correct:1, why:{en:'Blade uses the done value to choose how to display the task. Its title stays the same.',zh:'Blade 根据 done 的值决定如何显示任务，标题本身没有改变。'}
   },
   'form-validation': {

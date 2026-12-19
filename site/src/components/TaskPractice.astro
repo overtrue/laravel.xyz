@@ -25,15 +25,22 @@ const states = [
     {states.map((state,i) => <div class="board-result" id={'view-'+i} data-board-state={i}>
       <div class="line"><Icon name="code" size={16}/><code>{state.code}</code></div>
       <div class="paper"><div class="address"><Icon name="globe" size={14}/><code>/tasks</code></div>
-        <strong>{t('Task list','任务清单')}</strong><p id={'output-'+i} class:list={['sample-row', {empty:i===0}]}><Icon name={i===2?'check':i===1?'station':'list'} size={16}/>{state.output}</p>
+        <strong>{t('Task list','任务清单')}</strong><p id={'output-'+i} class:list={['sample-row', {empty:i===0}]}><Icon name={i===2?'check':i===1?'station':'list'} size={16}/><span>{state.output}</span></p>
       </div>
     </div>)}
+    <div class="escape" hidden>
+      <label>{t('Try a title containing HTML','试试含有 HTML 的标题')}<input type="text" name="blade-title" value={task} maxlength="120" autocomplete="off"/></label>
+      <button type="button" class="button" data-markup>{t('Try <b>Blade</b>','试试 <b>Blade</b>')}</button>
+      <div class="encoded"><span>{t('Blade output in the HTML source','Blade 输出的 HTML 源码')}</span><code></code></div>
+      <p>{t('Double braces escape the title. The browser displays the angle brackets as text. Switch to the empty list and the title is never rendered.', '双花括号会转义标题。浏览器会把尖括号显示成文字。切换到空清单后，这段标题不会渲染。')}</p>
+    </div>
   </fieldset> : <>
     <form class="entry" data-task-form hidden>
       <label for="practice-input">{t('Task title','任务标题')}</label>
-      <div class="entry-row"><input id="practice-input" name="title" type="text" maxlength={api ? undefined : 120} autocomplete="off" placeholder={t('Read the next chapter','读下一章')} aria-describedby="practice-error"/>
+      <div class="entry-row"><input id="practice-input" name="title" type="text" maxlength="500" autocomplete="off" placeholder={t('Read the next chapter','读下一章')} aria-describedby="practice-error"/>
         <button class="button primary" type="submit">{api ? t('Send request','发送请求') : t('Add task','添加任务')}<Icon name="right" size={15}/></button>
       </div>
+      <div class="limits"><span data-title-length>0 / 120</span>{[120,121].map(size=><button type="button" data-size={size}>{t('Try '+size,'试试 '+size)}</button>)}</div>
       {api && <label class="include-done"><input type="checkbox" name="done"/><code>{'"done": true'}</code></label>}
       <p id="practice-error" hidden></p>
     </form>
@@ -52,6 +59,30 @@ const states = [
 <script>
   import { getLocale, localize } from '../lib/locale';
   const {t} = localize(getLocale(location.pathname));
+  const board = document.querySelector<HTMLFieldSetElement>('.board-states');
+  if (board) {
+    const editor = board.querySelector<HTMLElement>('.escape')!;
+    const title = editor.querySelector('input')!;
+    const entities:Record<string,string> = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'};
+    const renderTitle = () => {
+      const state = board.querySelector<HTMLInputElement>('input:checked')!.value;
+      const suffix = t(' (done)','（已完成）');
+      board.querySelector('#output-1 span')!.textContent = title.value;
+      board.querySelector('#output-2 span')!.textContent = title.value+suffix;
+      const content = state==='0' ? t('No tasks yet.','还没有任务。') :
+        title.value.replace(/[&<>"']/g,c=>entities[c])+(state==='2' ? suffix : '');
+      editor.querySelector('code')!.textContent = '<li>'+content+'</li>';
+    };
+    editor.querySelector('button')!.addEventListener('click',()=>{
+      title.value = '<b>Blade</b>';
+      if (board.querySelector<HTMLInputElement>('input:checked')!.value==='0') board.querySelector<HTMLInputElement>('input[value="1"]')!.click();
+      renderTitle();
+    });
+    editor.hidden = false;
+    board.addEventListener('input',renderTitle);
+    window.addEventListener('pageshow',renderTitle);
+    renderTitle();
+  }
   const form = document.querySelector<HTMLFormElement>('[data-task-form]');
   if (form) {
     const practice = form.closest<HTMLElement>('[data-task-practice]')!;
@@ -59,6 +90,22 @@ const states = [
     const error = form.querySelector<HTMLElement>('#practice-error')!;
     const status = practice.querySelector<HTMLElement>('[data-practice-status]')!;
     const body = practice.querySelector<HTMLElement>('[data-api-body]');
+    const counter = form.querySelector('[data-title-length]')!;
+    function countTitle() {
+      counter.textContent = Array.from(input.value.trim()).length+' / 120';
+    }
+    input.addEventListener('input',()=>{
+      countTitle();
+      error.hidden = true;
+      input.removeAttribute('aria-invalid');
+    });
+    for (const sample of form.querySelectorAll<HTMLButtonElement>('[data-size]')) {
+      sample.addEventListener('click',()=>{
+        input.value = 'é'.repeat(Number(sample.dataset.size));
+        input.dispatchEvent(new Event('input'));
+        input.focus();
+      });
+    }
     let count = 0;
     form.hidden = false;
     practice.querySelector<HTMLElement>('[data-form-output]')!.hidden = false;
@@ -88,6 +135,7 @@ const states = [
         row.textContent = title;
         rows.prepend(row);
         input.value = '';
+        countTitle();
       }
       const saved = body && sentDone ? t('The API accepted the title. The new task still has done set to false.','接口接受了标题。新任务的 done 仍然是 false。') : t('Task added.','任务已添加。');
       const total = t(count === 1 ? '1 task in the list.' : count+' tasks in the list.','清单里有 '+count+' 条任务。');
@@ -97,6 +145,14 @@ const states = [
   }
 </script>
 <style>
+  .escape { margin-block:15px; font-size:.9rem; }
+  .escape input { display:block; width:100%; min-width:0; min-height:44px; margin:6px 0; padding:8px; font-size:1rem; border:1px solid var(--line-strong); }
+  .encoded { background:var(--wash); padding:12px; margin-top:10px; }
+  .encoded code { display:block; margin-top:7px; overflow-wrap:anywhere; font:.84rem/1.6 var(--mono); }
+  .escape p { line-height:1.55; color:var(--muted); margin-top:8px; }
+  .limits { display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:.82rem; margin-top:5px; }
+  .limits button { background:none; border:0; color:var(--accent); min-height:44px; padding:5px; cursor:pointer; }
+  .limits span { margin-right:auto; font-family:var(--mono); }
   .task-practice { min-width:0; padding:clamp(15px,2.8vw,28px); border:1px solid var(--line); border-top:3px solid var(--signal); background:var(--surface); }
   .practice-label,.address,.line,.sample-row,.options { display:flex; align-items:center; gap:8px; }
   .practice-label { color:var(--accent); font:.74rem/1.45 var(--mono); }

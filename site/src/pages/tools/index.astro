@@ -4,6 +4,7 @@ import Icon from '../../components/Icon.astro';
 import SaveButton from '../../components/SaveButton.astro';
 import QuickLab from '../../components/QuickLab.astro';
 import DirectoryCover from '../../components/DirectoryCover.astro';
+import { labs } from '../../data/labs';
 import { getTools } from '../../data/catalog';
 import { getLocale, localize } from '../../lib/locale';
 
@@ -25,11 +26,22 @@ const description = t('Compare HTTP responses, build commands, write rules and s
         </a><SaveButton compact item={'/tools/' + tool.id + '/'} name={tool.title}/></li>
       ))}
     </ul>
+    <section class="course-labs" id="course-labs">
+      <h2>{t('Experiments from the courses','课程实验室')}</h2>
+      <p>{t('Try a change in your browser, then verify the result with the lesson code.','先在浏览器里改一个条件，再用课里的代码验证结果。')}</p>
+      <ul role="list">{labs.map(lab=><li><a href={href('/learn/'+lab.lesson+'/#'+(lab.id==='route'?'request-debugger':'try-it'))}><Icon name="test" size={17}/>{lab[locale]}<Icon name="right" size={16}/></a></li>)}</ul>
+    </section>
     <div class="tool-lab"><QuickLab id="artisan"/></div>
   </div>
 </Base>
 
 <style>
+  .course-labs { margin-top:42px; }
+  .course-labs p { margin:8px 0 16px; color:var(--muted); }
+  .course-labs ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr)); gap:0 32px; list-style:none; padding:0; }
+  .course-labs a { display:flex; gap:10px; align-items:center; border-top:1px solid var(--line); padding:18px 0; font-weight:550; }
+  .course-labs a:hover, .course-labs a :global(svg) { color:var(--accent); }
+  .course-labs a :global(svg:last-child) { margin-left:auto; }
   .tool-directory { list-style:none; margin:clamp(20px,3vw,42px) 0 0; padding:0; border-block:1px solid var(--line-strong); }
   .tool-lab { margin-top:clamp(34px,5vw,66px); }
   .tool-directory li { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px; }

@@ -3,12 +3,18 @@ course: eloquent
 title: "Page through a changing table with cursors"
 description: "Compare adjacent pages and choose an ordering that is unique and non-null."
 order: 2
-checkpoint: "Insert a newer task between page requests and confirm the captured cursor returns no duplicate IDs."
+checkpoint: "Insert and remove a row between reads. Identify the repeated ID and the skipped ID for a page size of two."
 minutes: 19
 keywords: ["Eloquent","cursorPaginate","stable sort","游标分页","排序","大表"]
 sources:
   - { label: "Cursor pagination", url: "https://laravel.com/framework/docs/13.x/pagination#cursor-pagination" }
 ---
+
+## Reproduce the gap with eight rows
+
+Download [QueryLab.php](/examples/QueryLab.php.txt) beside `artisan` as `QueryLab.php` and run `php QueryLab.php` with PDO SQLite. The last three lines come from real Eloquent queries against a disposable in-memory table. The script restores the original eight IDs before each case.
+
+Read across the `delete` line. Page one has 8 and 7. Remove 8 and the remaining list begins 7, 6, 5. Skipping two positions drops 6 even though it was never displayed. The original cursor still points below 7. It brings back 6 and 5. Change `$size` to 3. Predict the missing ID before running it again. With the first page ending at 6, the skipped row is 5.
 
 ## Use a stable ordering
 

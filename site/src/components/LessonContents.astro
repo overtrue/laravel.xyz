@@ -1,12 +1,13 @@
 ---
 import Icon from './Icon.astro';
 import { getLocale, localize } from '../lib/locale';
-interface Props { headings:{depth:number;slug:string;text:string}[]; practice?:boolean }
-const { headings, practice } = Astro.props;
+interface Props { headings:{depth:number;slug:string;text:string}[]; practice?:boolean; debuggerLabel?:string }
+const { headings, practice, debuggerLabel } = Astro.props;
 const { t } = localize(getLocale(Astro.url.pathname));
 const sections = [
   ...(practice ? [
     {slug:'try-it',text:t('Try it in your browser','在浏览器里试试')},
+    ...(debuggerLabel ? [{slug:'request-debugger',text:debuggerLabel}] : []),
     {slug:'local-guide',text:t('Build it locally','在本地跟练')},
   ] : []),
   ...headings.filter(heading=>heading.depth===2),

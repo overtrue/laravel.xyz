@@ -3,12 +3,18 @@ course: eloquent
 title: "用游标分页读取变化中的表"
 description: "对比相邻两页，选出唯一且非空的排序键。"
 order: 2
-checkpoint: "两次翻页之间插入一条较新的任务，复用游标后没有重复 ID。"
+checkpoint: "在两次读取之间分别插入和删除记录。每页两条时，找出重复和遗漏的 ID。"
 minutes: 19
 keywords: ["Eloquent","cursorPaginate","stable sort","游标分页","排序","大表"]
 sources:
   - { label: "游标分页", url: "https://laravel.com/framework/docs/13.x/pagination#cursor-pagination" }
 ---
+
+## 用八条记录复现漏读
+
+下载 [QueryLab.php](/examples/QueryLab.php.txt)，保存为与 `artisan` 同目录的 `QueryLab.php`，安装 PDO SQLite 后执行 `php QueryLab.php`。输出的最后三行来自真实的 Eloquent 查询，每个场景开始前都会在内存数据库里恢复原来的八条记录。
+
+横着读 `delete` 这一行。第一页是 8 和 7，删掉 8 后，清单开头变成 7、6、5。跳过两个位置会把从没展示过的 6 也跳过去。保留的游标仍然从 7 之后取数，得到 6 和 5。把 `$size` 改成 3，先猜哪条会消失。第一页最后一条变成 6，这次漏掉的是 5。
 
 ## 先让排序稳定
 

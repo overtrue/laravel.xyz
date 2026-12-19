@@ -1,0 +1,125 @@
+---
+import Icon from './Icon.astro';
+import type { Lab } from '../data/labs';
+import { getLocale, localize } from '../lib/locale';
+interface Props { lab:Lab }
+const { lab } = Astro.props;
+const { id } = lab;
+const { t, locale } = localize(getLocale(Astro.url.pathname));
+const database = id === 'queries' || id === 'pages';
+const guide = {
+  route: [
+    t('Try 51 notebooks. Change the path, then fix the quantity. Which problem does Laravel see first?', '先买 51 本，再改错路径，然后修正数量。Laravel 会先发现哪个问题？'),
+    t('GET /lab/estimate?units=50 gives 200 and 19,950 cents. At 51 the route still matches but validation returns 422. A misspelled path returns 404 before Laravel checks the quantity.', 'GET /lab/estimate?units=50 得到 200 和 19,950 美分。改成 51，路由仍能匹配，验证返回 422。拼错路径则先收到 404，数量还没被检查。'),
+  ],
+  stock: [
+    t('The second line costs 250 cents. Change the first line until the receipt totals 1,447. Then put quotes around the quantity.', '第二行固定为 250 分。试着把总额调到 1,447 分，再给数量加一对英文双引号。'),
+    t('3 × 399 + 2 × 125 = 1,447 cents. JSON 3 becomes a PHP integer, "3" a string and 3.0 a float. Only the first passes is_int. Zero is valid and leaves 250 cents.', '3 × 399 + 2 × 125 = 1,447 分。JSON 中的 3、"3" 和 3.0 分别解码成 PHP 整数、字符串和浮点数。只有第一个通过 is_int。数量为零也合法，总额剩下 250 分。'),
+  ],
+  composer: [
+    t('The report calls Money::format(1447). Repair the filename, then move the class into Billing. Follow the path Composer looks for.', '报表调用 Money::format(1447)。先修复文件名，再把类移入 Billing 子目录，观察 Composer 去哪里找它。'),
+    t('Workshop\\ maps to src/. Workshop\\Billing\\Money belongs in src/Billing/Money.php and declares namespace Workshop\\Billing. Moving the file alone leaves PHP looking for a class it never declared.', 'Workshop\\ 映射到 src/。Workshop\\Billing\\Money 应放在 src/Billing/Money.php，并声明 namespace Workshop\\Billing。只移动文件，PHP 仍然找不到目标类。'),
+  ],
+  queries: [
+    t('Eight tasks share a project. Predict how many reads it takes to show the project name. What if the page only shows titles?', '八条任务属于同一个项目。显示项目名需要读几次数据库？如果只显示标题呢？'),
+    t('A fresh query returns eight task models. With ordinary lazy loading each model loads its own relation, so rendering the names takes 1 + 8 queries. Eager loading needs 1 + 1. For titles alone, omit the relation and run just one query.', '查询返回八个独立的任务模型。默认按需加载时，每个模型各查一次关联，显示项目名共 1 + 8 次。预加载只用 1 + 1 次。页面只显示标题时，去掉关联只用一次。'),
+  ],
+  assertions: [
+    t('A valid title should be stored once and redirect to /tasks. Pick assertions that catch all three broken handlers without rejecting the working one.', '有效标题应写入一次并跳回 /tasks。勾选断言，让三种有问题的实现都被发现，同时让正确实现通过。'),
+    t('On a fresh table, a redirect alone misses a wrong title or duplicate write. assertDatabaseHas catches a missing title but still passes with two identical rows. assertDatabaseCount catches the extra row. Check both content and count.', '空表中只检查跳转，标题写错和重复写入都会通过。assertDatabaseHas 能发现缺少标题，却允许两条相同记录。assertDatabaseCount 可以查出多写的一条。要同时核对内容和数量。'),
+  ],
+  pages: [
+    t('Page one is already on screen. Add a task before loading page two. Compare the IDs, then remove the newest task from the original list instead.', '第一页已经加载。翻到第二页前先插入一条任务，对比两种方式的 ID。再改成删除原清单中最新的一条。'),
+    t('With IDs 8 and 7 on page one, inserting 9 moves 7 to offset 2. The second page repeats 7. A cursor asks for IDs below 7 and returns 6 and 5. Deleting 8 instead makes offset paging skip 6.', '第一页有 8 和 7。插入 9 后，7 移到偏移量 2，第二页会再次读到 7。游标读取小于 7 的 ID，得到 6 和 5。反过来删掉 8，偏移分页会跳过 6。'),
+  ],
+}[id];
+---
+<section class="lab" id={id === 'route' ? 'request-debugger' : 'try-it'} aria-labelledby="lab-heading" data-lesson-lab={id}>
+  <header><Icon name="terminal" size={17}/>{t('Browser simulation','浏览器模拟')}<span>{database ? 'Eloquent' : id==='composer' ? 'PSR-4' : id==='stock' ? 'PHP' : 'HTTP'}</span></header>
+  <h2 id="lab-heading">{lab[locale]}</h2>
+  <p>{guide[0]}</p>
+  <form hidden autocomplete="off">
+    <div class="inputs">
+      {id==='route' && <>
+        <label>{t('Method','方法')}<select name="method"><option>GET</option><option>POST</option></select></label>
+        <label>{t('Path','路径')}<select name="path"><option>/lab/estimate</option><option>/lab/estimates</option></select></label>
+        <label>{t('Query key','参数名')}<select name="key"><option>units</option><option>quantity</option></select></label>
+        <label>{t('Quantity','数量')}<input name="units" inputmode="numeric" maxlength="6" value="51" placeholder={t('Omit','省略')}/></label>
+      </>}
+      {id==='stock' && <>
+        <label>units · JSON<input name="units" spellcheck="false" maxlength="24" value={'"3"'}/></label>
+        <label>unit_cents · JSON<input name="price" spellcheck="false" maxlength="24" value="399"/></label>
+        <div class="presets"><span>{t('Try units','试试数量')}</span>{['3','"3"','3.0','0','-1','null'].map(value=><button type="button" data-units={value}>{value}</button>)}</div>
+      </>}
+      {id==='composer' && <>
+        <label>{t('Class requested','调用的类')}<select name="class">{['Workshop\\Money','Workshop\\Billing\\Money','Store\\Money'].map(v=><option>{v}</option>)}</select></label>
+        <label>{t('File on disk','实际文件')}<select name="file">{['src/MoneyTest.php','src/Money.php','src/money.php','src/Billing/Money.php'].map(v=><option>{v}</option>)}</select></label>
+        <label>namespace<select name="namespace"><option>Workshop</option><option>Workshop\Billing</option></select></label>
+        <small>{t('One PSR-4 mapping, case-sensitive paths and a fresh PHP process.','仅有一条 PSR-4 映射，路径区分大小写，每次都启动新的 PHP 进程。')}</small>
+      </>}
+      {id==='queries' && <>
+        <label>{t('Tasks loaded','任务条数')}<input name="count" type="range" min="0" max="20" value="8"/></label>
+        <label>{t('Tasks with a project','有关联的任务')}<select name="linked"><option value="all">{t('All','全部')}</option><option value="one">{t('First only','仅第一条')}</option><option value="none">{t('None','全部为空')}</option></select></label>
+        <label class="tick"><input type="checkbox" name="render" checked/>{t('Show project names','显示项目名')}</label>
+      </>}
+      {id==='pages' && <>
+        <label>{t('Rows per page','每页条数')}<select name="size">{[2,3,4].map(n=><option>{n}</option>)}</select></label>
+        <label>{t('Between requests','两次请求之间')}<select name="change"><option value="none">{t('No change','不变')}</option><option value="insert">{t('Insert #9','插入 #9')}</option><option value="remove">{t('Delete #8','删除 #8')}</option></select></label>
+      </>}
+      {id==='assertions' && <>
+        <label class="tick"><input type="checkbox" name="redirect" checked/>assertRedirect('/tasks')</label>
+        <label class="tick"><input type="checkbox" name="has"/>assertDatabaseHas('tasks', …)</label>
+        <label class="tick"><input type="checkbox" name="once"/>assertDatabaseCount('tasks', 1)</label>
+      </>}
+    </div>
+    <div class="monitor" role="status" aria-atomic="true">
+      <strong></strong>
+      <pre></pre>
+      {id==='queries' && <div class="bars">{['lazy','with'].map(label=><div><span>{label}</span><i/></div>)}</div>}
+    </div>
+    <p class="why"></p>
+    <div class="actions"><button type="reset">{t('Reset','重置')}</button><a href="#local-guide">{t('Verify locally','本地验证')} <Icon name="down" size={15}/></a></div>
+  </form>
+  <details><summary>{t('Walk through one example','看一个完整示例')}</summary><p>{guide[1]}</p></details>
+  {database && <a class="download" href="/examples/QueryLab.php.txt" download="QueryLab.php"><Icon name="code" size={16}/>{t('Download the SQLite experiment','下载 SQLite 实验脚本')} · PHP</a>}
+</section>
+<script>
+  import '../scripts/lesson-lab';
+</script>
+<style>
+  .lab { min-width:0; padding:clamp(14px,3vw,28px); background:var(--surface); border:1px solid var(--line); border-top:3px solid var(--signal); }
+  header,.actions,.actions :is(a,button),.download,.presets { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+  header { color:var(--accent); font:var(--caption)/1.5 var(--mono); }
+  header span { margin-left:auto; color:var(--muted); }
+  h2 { margin:10px 0 7px; font:550 clamp(1.35rem,2.6vw,2rem)/1.15 var(--display); letter-spacing:-.035em; }
+  p,small { margin:0; line-height:1.55; color:var(--muted); font-size:.95rem; }
+  .inputs { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); gap:12px; margin-block:16px; }
+  label { min-width:0; font-size:.88rem; font-weight:550; }
+  input,select,button,.tick { border:1px solid var(--line-strong); background:var(--surface); color:var(--ink); min-height:44px; }
+  input:not([type=checkbox]),select { display:block; width:100%; font:1rem var(--mono); padding:6px; margin-top:6px; }
+  select { font-size:.9rem; }
+  .tick { display:flex; align-items:center; gap:9px; padding:8px; overflow-wrap:anywhere; cursor:pointer; }
+  .tick:has(:checked) { border-color:var(--ink); background:var(--wash); }
+  input[type=checkbox] { width:18px; height:18px; min-height:0; flex:none; }
+  input { accent-color:var(--accent); margin-inline:0; }
+  .presets,.tick,small { grid-column:1/-1; }
+  .presets { font:.85rem var(--mono); }
+  button { padding:7px 11px; cursor:pointer; }
+  button:hover { background:var(--wash); }
+  .monitor { background:var(--night); color:var(--night-ink); padding:16px; }
+  .monitor strong { overflow-wrap:anywhere; font:550 clamp(1rem,5vw,1.25rem)/1.2 var(--display); color:#bcf4d1; }
+  .monitor[data-issue] strong { color:#ffc0a9; }
+  pre { margin:9px 0 0; font:.84rem/1.7 var(--mono); overflow-wrap:anywhere; white-space:pre-wrap; }
+  .bars { margin-top:12px; font:.82rem var(--mono); }
+  .bars div { display:grid; grid-template-columns:44px 1fr; align-items:center; }
+  .bars i { height:7px; background:#ff8968; }
+  .bars div+div i { background:#8fd9c6; }
+  @media(prefers-reduced-motion:no-preference){ .bars i { transition:width .25s ease; } }
+  .why { margin:13px 0; color:var(--ink); }
+  .actions { justify-content:space-between; font-size:.9rem; }
+  .actions a,.download { color:var(--accent); min-height:44px; }
+  details { border-top:1px solid var(--line); margin-top:12px; }
+  summary { padding-block:13px; font-weight:550; cursor:pointer; }
+  .download { font-size:.9rem; }
+  @media(max-width:540px) { .inputs { grid-template-columns:1fr 1fr; } .lab:not([data-lesson-lab=stock]) label { grid-column:1/-1; } .lab[data-lesson-lab=route] label:nth-child(n+3) { grid-column:auto; } .presets { gap:5px; } .presets span { width:100%; } }
+</style>

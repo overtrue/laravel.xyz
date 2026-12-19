@@ -2,7 +2,7 @@
 title: 用功能测试固定表单行为
 description: 测试有效标题能写入、无效标题被拒绝，以及用户提交后的去向。
 order: 5
-checkpoint: "两项表单测试通过；修改成功后的跳转地址，相应断言会失败。"
+checkpoint: "识别跳转错误、标题写错和重复写入。哪条断言专门发现重复写入？"
 minutes: 8
 keywords: [测试, PHPUnit, Pest, RefreshDatabase, HTTP, assertDatabaseHas, 表单]
 sources:
@@ -62,3 +62,9 @@ php artisan test --filter=TaskCreationTest
 试着在本地把成功后的重定向暂时改成 `/`。重跑测试，第一条会在重定向断言处失败。完成实验后恢复跳转。要对接其他客户端时，可以再加一条 `postJson()` 的用例，验证字段错误以 `422` JSON 返回。
 
 如果部署所用的数据库不是 SQLite，还应在持续集成覆盖实际数据库驱动，重点检查数据库约束、事务和生产查询。
+
+## 让原本通过的测试抓住重复写入
+
+从空测试表开始。在一次性的本地练习项目里，找到任务路由，把 `Task::create($request->validated());` 复制一行，让它执行两次。单独运行成功提交的测试。即使保存了两份任务，跳转、标题查询和页面文字检查依然能通过。
+
+在检查数据库标题后面加上 `$this->assertDatabaseCount('tasks', 1);`，运行 `php artisan test --filter=test_it_stores_a_valid_task_and_redirects`。新增断言会发现预期一行，实际两行。删除多余的插入，保留断言，再运行整个测试类。如果测试起步时表里已有数据，就比较原来的行数加一。

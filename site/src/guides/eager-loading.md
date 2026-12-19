@@ -2,7 +2,7 @@
 title: 用预加载解决 N+1 查询
 description: 给任务加上项目分组，观察列表请求执行的查询数量。
 order: 3
-checkpoint: "对比预加载前后的 SQL 日志，确认关联项目可以批量读出。"
+checkpoint: "对比八条有关联和八条未分组的任务。什么时候预加载能省七次查询，什么时候一次也省不了？"
 minutes: 10
 keywords: [Eloquent, SQL, N+1, 性能, 数据库, with, belongsTo, 预加载]
 sources:
@@ -11,6 +11,12 @@ sources:
 ---
 
 任务多起来后，可以按项目分组。列表中的每一行都要显示项目名，如果每读一行就查一次项目，请求的查询数会随任务数增长。本篇用一个 `belongsTo` 关系观察这种变化。
+
+## 不改项目也能实测查询次数
+
+下载 [QueryLab.php](/examples/QueryLab.php.txt)，以 `QueryLab.php` 为文件名放到 `artisan` 旁边。安装 PDO SQLite 后运行 `php QueryLab.php`。脚本使用项目里的 Eloquent 和新建的内存数据库，不会启动你的应用或执行项目迁移。
+
+先看分页结果上面的 SQL。八条任务都指向同一个项目时，`lazy` 下查项目的语句出现八次，`with` 下只出现一次。把 `$linked` 改为 0 再运行。外键全为空，两种方式都只查一次。恢复八条关联，把 `$showNames` 改为 false，预加载反而多查一次。这里只统计语句条数，实际耗时还受返回数据量和数据库延迟影响。
 
 ## 加上项目关联
 

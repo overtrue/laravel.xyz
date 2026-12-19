@@ -3,7 +3,7 @@ course: php-composer
 title: "用 PHP 计算库存金额"
 description: "解码 JSON、拒绝不合法的行，并用整数分计算库存总金额。"
 order: 2
-checkpoint: "零数量商品不会改变总额 1447，字符串数量会被拒绝。"
+checkpoint: "算出 1447 分，再试 0、带引号的 3 和 3.0。哪些输入还能得到收据？"
 minutes: 14
 keywords: ["PHP","strict types","JSON","integer cents","类型","库存"]
 sources:
@@ -51,3 +51,15 @@ echo stockValue($sample), PHP_EOL;
 ## 应用到 Laravel
 
 表单数据可以在 Form Request 中校验形状。计算逻辑放到能被控制器、队列任务和测试共同调用的位置。
+
+## 表格导出的数量看起来一样，为什么会报错？
+
+供应商用三种方式表示相同数量。在保存了 `stock.php` 的目录执行下面的命令。趁乘法还没把字符串转换成数字，直接查看解码后的类型。
+
+```bash
+php -r 'foreach (json_decode("[3, \"3\", 3.0, 0, null]") as $n) { echo get_debug_type($n), " ", is_int($n) ? "int" : "reject", PHP_EOL; }'
+```
+
+五个类型依次是 `int`、`string`、`float`、`int` 和 `null`。两个整数还得检查正负。比如 −1 通过类型检查，却违反库存不能为负的约定。代码使用了 `?? null`，所以缺少字段和明确传入 null 都会触发同一个检查。
+
+[报价路由](../laravel-request-lab/#request-debugger)读到的查询参数本来就是文本，允许符合整数格式的字符串通过验证后再转换。导入供应商文件时，应该先约定格式。直接强转会把 3.9 截成 3，库存悄悄少了一截。

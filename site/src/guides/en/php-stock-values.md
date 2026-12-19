@@ -3,7 +3,7 @@ course: php-composer
 title: "Model inventory values in PHP"
 description: "Decode JSON, reject invalid rows, and calculate a total using integer cents."
 order: 2
-checkpoint: "The zero-quantity item leaves the total at 1447. A string quantity is rejected."
+checkpoint: "Get 1447 cents, then try 0, a quoted 3 and 3.0. Which of them can still produce a receipt?"
 minutes: 14
 keywords: ["PHP","strict types","JSON","integer cents","类型","库存"]
 sources:
@@ -51,3 +51,15 @@ Add a third item with zero units and a unit cost of 999. The total should stay 1
 ## Carry it into Laravel
 
 When the data comes from a form, validate its shape in a request class. Put the calculation somewhere a controller, a queue job, and a test can call without copying it.
+
+## Why does a spreadsheet export break the calculation?
+
+A supplier sent the same quantity three ways. Run the following in the directory containing `stock.php`. It prints the type immediately after decoding, before arithmetic can convert a string into a number.
+
+```bash
+php -r 'foreach (json_decode("[3, \"3\", 3.0, 0, null]") as $n) { echo get_debug_type($n), " ", is_int($n) ? "int" : "reject", PHP_EOL; }'
+```
+
+You should see `int`, `string`, `float`, `int`, then `null`. The two integers still need a sign check. An integer like −1 passes the type test and fails the stock rule. A missing field and an explicit null both reach the same guard because the function uses `?? null`.
+
+The [estimate route](../laravel-request-lab/#request-debugger) reads query parameters as text and accepts an integer-shaped string before casting it. That is a different input contract. When importing a supplier feed, agree on the format before converting fields. Casting every value would turn 3.9 into 3 and silently lose inventory.

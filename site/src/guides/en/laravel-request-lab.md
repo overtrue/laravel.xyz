@@ -55,3 +55,11 @@ The first response should be 200 with `{"units":3,"total_cents":1197}`. The seco
 ## Practice and verify
 
 Run `php artisan route:list --path=lab/estimate` and confirm the GET route is registered. Send a request without a quantity, then one to `/lab/not-found`. Compare the validation error with the 404 from an unregistered route. Try a value of 1 and then 50 to verify the inclusive bounds. These are different failures, and each has a different fix.
+
+## Debug an unexpected total
+
+Suppose you asked for three notebooks and still see 399. Before changing the multiplication, look at the two fields separately. If the response says `units: 1`, inspect the address in the Network panel. A request for `?units=1` is a different bug from a reply with `units: 3` and `total_cents: 399`. In the second case the quantity arrived correctly and you can focus on the calculation.
+
+Try `?quantity=3`. It reads naturally to a human, but the rule checks a key named `units`. You should see a 422 with an error for the missing key. Replace only the key and repeat. For a final check, 50 notebooks must cost 19,950 cents. At 51, there should be no total at all.
+
+If your browser appears to reload the page instead of showing an error, compare [HTML and JSON validation responses](/tools/form-lab/). The address bar and the curl command above ask for different response formats.

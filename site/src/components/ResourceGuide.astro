@@ -1,0 +1,97 @@
+---
+import Icon from './Icon.astro';
+import { getLocale, localize } from '../lib/locale';
+import type { Section } from '../data/catalog';
+
+const { section } = Astro.props as {section:Section};
+const { t, href } = localize(getLocale(Astro.url.pathname));
+const guides = {
+  resources: {
+    title:t('What are you trying to fix?','你遇到了什么问题？'),
+    items:[
+      [t('A form reloads but nothing appears','表单刷新了，清单里却没多一条记录'),
+       t('Find the POST in the Network panel. A 200 on the following GET only confirms that the list loaded. Compare an empty title and a valid one, then check the session error and the database separately.','在网络面板里找到 POST。后续 GET 的 200 只能说明列表加载成功。先后提交空标题和正常标题，分别检查会话里的错误和数据库里的记录。'),
+       '/tools/form-lab/',t('Compare responses','对比两次响应')],
+      [t('Opening a longer list makes the page slow','清单越长，页面越慢'),
+       t('Load one task, then twenty, and count the queries for projects. One extra lookup for each row points to a relationship loaded inside the loop. Repeat with eager loading and compare the counts.','分别加载一条和二十条任务，记录查询项目的次数。若每多一行就多一次查询，很可能是循环中才加载关联。改为预加载，再比较查询次数。'),
+       '/learn/eager-loading/',t('Measure the queries','测量查询次数')],
+      [t('The API repeats tasks across pages','翻页时重复看到同一条任务'),
+       t('Record the last ID on page one. Insert a newer task before fetching page two. An offset now refers to a different row. Try a cursor with a unique ordering key and check whether that ID appears again.','记下第一页最后一个 ID，插入一条更新的任务，再取第二页。原来的偏移量现在指向了另一行。用唯一排序键做游标分页，看看那个 ID 还会不会出现。'),
+       '/learn/cursor-pagination-lab/',t('Run the pagination exercise','做分页实验')],
+      [t('A queued reminder cannot find its task','提醒任务找不到刚创建的记录'),
+       t('Draw the order of insert, dispatch and commit. A separate worker can run between dispatch and commit. Move dispatch after commit and also check what happens when the transaction rolls back.','写下插入、派发、提交的先后顺序。独立的队列进程可能在事务提交前就开始工作。把派发推迟到提交之后，再验证事务回滚时是否仍会派发。'),
+       '/learn/dispatch-after-commit/',t('Test the transaction','验证事务时序')],
+    ],
+  },
+  jobs: {
+    title:t('Build a portfolio from one small feature','用一个小功能做出可验证的作品'),
+    items:[
+      [t('Turn a requirement into a demonstration','把招聘要求变成能现场演示的功能'),
+       t('For a role asking for Laravel and SQL, show a task form backed by SQLite. In the README give the setup commands, the URL to open and two inputs to try. Demonstrate that refreshing after a successful POST still shows exactly one task.','岗位要求 Laravel 和 SQL 时，可以演示一个使用 SQLite 的任务表单。在 README 里列出启动命令、访问地址和两组输入。现场演示成功提交后刷新页面，清单里仍然只有一条记录。'),
+       '/learn/form-validation/',t('Build the form','实现表单')],
+      [t('Show how you caught a regression','演示你如何发现回归'),
+       t('Start with a passing test for a 120-character title. Change the rule to 119 and capture the failed assertion. Explain why a 121-character example still passes its rejection test. Restore the rule and show the green run.','先让 120 个字符的标题通过测试，把上限改成 119，保留失败的断言。解释为什么拒绝 121 个字符的用例依旧通过。还原规则，再展示全部通过的结果。'),
+       '/learn/validation-boundary-tests/',t('Write the boundary tests','编写边界测试')],
+      [t('Explain a trade-off in a code review','在代码评审里解释一次取舍'),
+       t('For an API role, put two pages of sample responses in the project notes. Show what happens when a task is added between requests. Explain whether the client needs numbered pages or a stable “load more” link. Use measured results from your own project in applications.','应聘接口开发时，在项目说明里放两页真实响应。演示两次请求之间插入任务后发生的变化，解释客户端需要的是跳到指定页，还是稳定地加载下一批数据。简历里只写自己项目的实测结果。'),
+       '/learn/cursor-pagination-lab/',t('Compare two pagination strategies','对比两种分页策略')],
+    ],
+  },
+  sites: {
+    title:t('A question another developer can reproduce','怎样让别人复现你的问题'),
+    items:[
+      [t('Start with a small failing example','把现象缩小到一次请求'),
+       t('“Validation is broken” leaves out the request. Try this instead. “Laravel 13, POST /tasks, title is empty. I expected JSON with errors.title. The first response redirects to /tasks. With Accept set to application/json I get 422. Which response should my Blade form test assert?”','“验证坏了”没有交代请求。可以这样问，“Laravel 13，POST /tasks，标题为空。我预期 JSON 中有 errors.title，但首次响应跳回 /tasks。加上 Accept: application/json 就得到 422。Blade 表单测试应该断言哪种响应？”'),
+       '/tools/form-lab/',t('Reproduce both outcomes','复现两种结果')],
+      [t('Share evidence and close the loop','附上证据，解决后补上结论'),
+       t('Include the route, the relevant rule and a single failing assertion. Replace real names and omit cookies, tokens and environment files. After solving it, reply with the assertion that now passes so the next reader can verify the same fix.','附上路由、相关规则和一条失败断言。替换真实姓名，去掉 Cookie、令牌和环境文件。解决后补上现在能通过的断言，让下一个读者可以验证同一修复。'),
+       '/learn/feature-tests/',t('Reduce a report to a test','写成最小测试')],
+    ],
+  },
+  docs: {
+    title:t('Read the right version of a guide','先找到与你项目匹配的文档'),
+    items:[
+      [t('When the example mentions a file you do not have','示例里的文件在项目里找不到'),
+       t('Run php artisan --version in the project root. In a fresh Laravel 13 app, a missing routes/api.php can be normal. Check php artisan route:list --path=api before adding anything. The API installer also installs Sanctum, so review the resulting changes before committing them.','在项目根目录运行 php artisan --version。全新的 Laravel 13 项目可能没有 routes/api.php。先运行 php artisan route:list --path=api 查看路由。安装 API 路由时还会安装 Sanctum，提交前检查新增的文件和依赖。'),
+       '/learn/api-resource-pagination/',t('Follow the API setup','跟着示例配置接口')],
+    ],
+  },
+  packages: {
+    title:t('Before adding a dependency','安装之前先做一次判断'),
+    items:[
+      [t('A slow list rarely needs a new package first','清单加载慢，先查哪儿'),
+       t('Compare the SQL for one row and twenty rows in a local project. If the same relationship query repeats, fix how the data loads. If you need to inspect many requests locally, consider Telescope. For trends over time, evaluate Pulse against the metrics you actually need.','在本地分别查看加载一行和二十行数据的 SQL。若同一关联查询反复出现，先改加载方式。需要逐条检查大量本地请求时，可以考虑 Telescope。想观察长期趋势时，再核对 Pulse 能否记录你需要的指标。'),
+       '/learn/eager-loading/',t('Measure with the query log','用查询日志测量')],
+    ],
+  },
+  reading: {
+    title:t('Make a chapter stick','读完一章，留下一个能运行的例子'),
+    items:[
+      [t('Try this with a chapter on Blade','用 Blade 章节试一次'),
+       t('Close the book and predict what a task list will render with zero rows. Then add a title containing <b> and predict whether the tags will show as text. Write down the result, the Blade directive responsible and one change that would break the empty state.','合上书，预测任务清单没有记录时会渲染什么。再添加一个含 <b> 的标题，猜猜标签是否会原样显示。记下实际结果、起作用的 Blade 指令，以及一个会破坏空清单提示的改动。'),
+       '/learn/first-project/#local-guide',t('Compare with the task template','对照任务模板')],
+    ],
+  },
+};
+const guide = section === 'stars' ? null : guides[section];
+---
+{guide && <section class="field-guide" aria-labelledby="guide-title">
+  <h2 id="guide-title">{guide.title}</h2>
+  <ol role="list">{guide.items.map(([name,body,url,label],i)=><li>
+    <span aria-hidden="true">0{i+1}</span>
+    <div><h3>{name}</h3><p>{body}</p><a class="text-link" href={href(url)}>{label} <Icon name="right" size={15}/></a></div>
+  </li>)}</ol>
+</section>}
+<style>
+  .field-guide { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:clamp(18px,4vw,64px); border-bottom:1px solid var(--line-strong); padding-block:clamp(26px,4vw,56px); }
+  h2 { font:560 clamp(1.45rem,2.6vw,2.25rem)/1.16 var(--display); letter-spacing:-.04em; max-width:16ch; text-wrap:balance; }
+  h2:lang(zh-CN) { line-height:1.32; }
+  ol { margin:0; padding:0; }
+  li { display:flex; gap:clamp(12px,2vw,26px); }
+  li+li { padding-top:22px; margin-top:19px; border-top:1px solid var(--line); }
+  li>span { color:var(--accent); font:.82rem/1.6 var(--mono); }
+  h3 { font-size:1.12rem; line-height:1.35; font-weight:570; letter-spacing:-.02em; }
+  p { margin:7px 0 3px; line-height:1.6; color:var(--muted); max-width:65ch; overflow-wrap:anywhere; }
+  a { min-height:42px; }
+  @media(max-width:730px) { .field-guide { grid-template-columns:1fr; } h2 { max-width:none; } }
+</style>

@@ -43,7 +43,7 @@ const readingMinutes = guides.reduce((sum, guide) => sum + guide.data.minutes, 0
           <li>
             <a href={href(`/learn/${id}/`)} data-lesson={id}>
               <span class="lesson-number"><span>{String(data.order).padStart(2, '0')}</span><Icon name="check" size={16}/></span>
-              <span class="guide-detail"><strong>{data.title}</strong><small><Icon name="clock" size={13}/> {data.minutes} {t('min', '分钟')}</small></span>
+              <span class="guide-detail"><strong>{data.title}</strong><span class="outcome">{data.checkpoint}</span><small><Icon name="clock" size={13}/> {data.minutes} {t('min', '分钟')}</small></span>
               <span class="read-state" data-read-state hidden><Icon name="mark" size={14}/><span class="sr-only">{t('Read','已读')}</span></span>
               <Icon name="chevron" size={20} />
             </a>
@@ -119,10 +119,11 @@ const readingMinutes = guides.reduce((sum, guide) => sum + guide.data.minutes, 0
   .lesson-number :global(svg), [data-done] .lesson-number span { display:none; }
   [data-done] .lesson-number { background:var(--ink); color:white; }
   [data-done] .lesson-number :global(svg) { display:block; }
+  .guide-detail .outcome { font-size:.94rem; line-height:1.5; color:var(--muted); overflow-wrap:anywhere; }
   .guide-detail small { display:flex; align-items:center; gap:5px; }
   .guide-detail { flex: 1; display: grid; gap: 5px; }
   .guide-detail strong { font-size: 1.125rem; font-weight: 610; }
-  .guide-detail :is(span, small) { color: var(--muted); font-size: .84rem; }
+  .guide-detail small { color: var(--muted); font-size: .84rem; }
   .read-state { color: var(--accent); }
   @media (max-width: 760px) { .curriculum { grid-template-columns: 1fr; gap: 23px; } .project-overview { border-right:0; border-bottom:1px solid var(--line); } }
 </style>

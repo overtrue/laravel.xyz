@@ -1,4 +1,5 @@
 ---
+import FormLab from '../../components/FormLab.astro';
 import SaveButton from '../../components/SaveButton.astro';
 import QuickLab from '../../components/QuickLab.astro';
 import Base from '../../layouts/Base.astro';
@@ -16,8 +17,9 @@ interface Props { tool: Tool }
 const { tool } = Astro.props;
 const { locale, t, href } = localize(getLocale(Astro.url.pathname));
 const isEnv = tool.id === 'env-check';
-const reference = { artisan: 'artisan', validation: 'validation', schedule: 'scheduling', 'env-check': 'configuration' }[tool.id];
+const reference = { 'form-lab':'validation#validation-error-response-format', artisan: 'artisan', validation: 'validation', schedule: 'scheduling', 'env-check': 'configuration' }[tool.id];
 const related = {
+  'form-lab': {url:'/learn/form-validation/#local-guide', label:t('Wire up the Blade form','动手连接 Blade 表单')},
   artisan: {url:'/learn/first-project/#local-guide', label:t('Build a task list with Artisan','用 Artisan 建任务清单')},
   validation: {url:'/learn/form-validation/#try-it', label:t('Try the rules on a task form','在任务表单里试试验证规则')},
   schedule: {url:'/learn/schedule-task-reminders/', label:t('Run a scheduled reminder','动手运行定时提醒')},
@@ -35,6 +37,7 @@ const copy = t('Copy', '复制');
       <h1>{tool.title}</h1><p>{tool.description}</p><div class="tool-save"><SaveButton item={'/tools/' + tool.id + '/'} name={tool.title}/></div>
     </header>
 
+    {tool.id === 'form-lab' ? <FormLab/> : <>
     <div class="workbench" data-tool={tool.id}>
       <section class="settings" aria-labelledby="settings-title">
         <h2 id="settings-title">{isEnv ? t('Configuration', '待检查的配置') : t('Options', '生成设置')}</h2>
@@ -138,7 +141,9 @@ const copy = t('Copy', '复制');
       </section>
     </div>
     <noscript><p>{t('Enable JavaScript to use this tool locally.', '启用 JavaScript 后即可在本机使用此工具。')}</p></noscript>
+    </>}
 
+    {tool.id === 'validation' && <a class="text-link" href={href('/tools/form-lab/')}>{t('Test a title with 120 or 121 characters','试试 120 和 121 个字符的标题')} <Icon name="right" size={16}/></a>}
     <div class="tool-links"><a class="text-link" href={href(related.url)}>{related.label} <Icon name="right" size={16} /></a><a class="text-link" href={`${docs}/${reference}`}>{t('Official documentation', '查看官方文档')} <Icon name="external" size={16} /></a></div>
     {(tool.id === 'artisan' || tool.id === 'validation') && <div class="workbench-lab"><QuickLab id={tool.id}/></div>}
   </div>

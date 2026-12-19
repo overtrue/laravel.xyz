@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import ResourceGuide from '../components/ResourceGuide.astro';
 import DirectoryCover from '../components/DirectoryCover.astro';
 import type { Artwork } from '../data/artwork';
 import SaveButton from '../components/SaveButton.astro';
@@ -25,6 +26,7 @@ const entries = getResources(section, locale);
 const archive = entries.filter(entry => entry.archived);
 const groups = archive.length ? [entries.filter(entry => !entry.archived),archive] : [entries];
 const covers = { resources: 'atlas', docs: 'atlas', reading: 'atlas', packages: 'dependencies', sites: 'community', stars: 'community', jobs: 'community' } as const satisfies Record<Section, Artwork>;
+const indexPage = section === 'resources';
 const peoplePage = section === 'stars';
 const featured = peoplePage ? getFeaturedPeople(locale) : [];
 const portraits = !peoplePage ? [] : ['jessarcher','aarondfrancis','shrutibalasa','nunomaduro'].map(id => featured.find(p => p.id === id)!);
@@ -52,6 +54,10 @@ const catalogSection = !peoplePage && section !== 'jobs';
     {section === 'sites' && (
       <div class="community-links"><a class="button" href={href('/stars/')}><Icon name="users" size={18} /> {t('People in Laravel', 'Laravel 人物')}</a><a class="button" href={href('/jobs/')}>{t('Job boards', '招聘与求职')} <Icon name="chevron" size={16} /></a></div>
     )}
+    {indexPage && <a href="#reference-index" class="text-link jump-index">{t('Search the full directory','搜索完整目录')} <Icon name="down" size={16}/></a>}
+    <ResourceGuide {section}/>
+    {indexPage && <h2 id="reference-index" class="index-heading">{t('Find a reference','按名称查找资料')}</h2>}
+    {section === 'jobs' && <h2 class="index-heading">{t('Check current openings','查看在招岗位')}</h2>}
     <div class="catalog-filter" data-catalog-controls hidden>
       <label><Icon name="search" size={19} /><span class="sr-only">{t('Filter this directory', '筛选当前目录')}</span><input id="catalog-query" type="search" placeholder={t('Filter this directory…', '搜索当前目录…')} autocomplete="off" /></label>
       <span id="catalog-count" aria-live="polite"></span>
@@ -73,11 +79,11 @@ const catalogSection = !peoplePage && section !== 'jobs';
       const archived = index > 0, Wrapper = archived ? 'details' : 'div';
       return <Wrapper class:list={{'archive':archived}} data-archive={archived || undefined}>
         {archived && <summary><Icon name="package" size={19}/>{t('From the original directory', '原站收藏')} <small>{items.length}</small><Icon name="down" size={16}/></summary>}
-        <ul class="catalog-grid" id={archived ? 'archive-list' : 'catalog-list'} role="list">
+        <ul class:list={['catalog-grid',{'compact-index':indexPage}]} id={archived ? 'archive-list' : 'catalog-list'} role="list">
           {items.map(entry => <li data-kind-row={entry.category} data-resource={[entry.title,entry.description,entry.detail,entry.keywords,categories[entry.category][locale]].join(' ')}>
             <a href={entry.href}><span class="entry-glyph"><Icon name={glyphs[entry.category]} size={20}/></span>
-              <div><h2>{entry.title}</h2>{!archived && <p>{entry.description}</p>}</div>
-              {!archived && <small>{entry.detail ?? categories[entry.category][locale]}</small>}<Icon name="external" size={17}/>
+              <div><h2>{entry.title}</h2>{!archived && !indexPage && <p>{entry.description}</p>}</div>
+              {!archived && <small>{indexPage ? categories[entry.category][locale] : entry.detail ?? categories[entry.category][locale]}</small>}<Icon name="external" size={17}/>
             </a><SaveButton compact item={entry.key} name={entry.title}/></li>)}
         </ul>
       </Wrapper>
@@ -185,6 +191,13 @@ const catalogSection = !peoplePage && section !== 'jobs';
   .catalog-filter input { width:100%; min-width:0; background:transparent; border:0; outline:none; padding:10px 0; font:1rem/1.4 var(--sans); color:var(--ink); }
   .catalog-grid,.community-list { padding:0; margin:0; list-style:none; }
   .catalog-grid li,.community-list li { border-top:1px solid var(--line); }
+  .jump-index { min-height:44px; margin-top:14px; }
+  .index-heading { scroll-margin-top:85px; font:560 clamp(1.25rem,2vw,1.65rem)/1.25 var(--display); margin-top:32px; }
+  @media(min-width:850px) {
+    .catalog-grid.compact-index { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 28px; }
+    .compact-index li a { padding-block:11px; gap:8px; grid-template-columns:28px minmax(0,1fr) auto 18px; }
+    .compact-index li h2 { font-size:1rem; }
+  }
   .catalog-grid li:last-child { border-bottom:1px solid var(--line); }
   .catalog-grid li { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:4px; }
   .entry-actions { display:flex; align-items:center; flex-shrink:0; }

@@ -42,3 +42,11 @@ curl -i 'http://localhost:8000/api/v1/tasks' \
 ## Practice and verify
 
 Add `"done":true` to the first payload. The newly created task must still be incomplete, since the create contract accepts only the title. Compare the row count before and after the empty request. It should not change. Keep this local write endpoint off the public internet until you add the owner-scoped authorization from the API access course.
+
+## When a 201 response still hides a bug
+
+Send `{"title":"Check the response","done":true}`. Copy the returned ID and load that exact row in Tinker with `App\Models\Task::findOrFail($id)->only(['title', 'done']);`, replacing `$id` with the number. The new row should be incomplete. SQLite can return 0 while the resource exposes the boolean false.
+
+If the database has the right value but the field is missing from JSON, inspect `TaskResource::toArray()`. If a later GET has the right value but the original POST response does not, check when the model is refreshed. A database default can exist on disk before it exists on the model in memory.
+
+For a blank title, compare the [same input sent by an HTML form](/tools/form-lab/). This API route always returns a resource on success. The lab deliberately uses two different success responses so you can see which decision belongs to the handler.

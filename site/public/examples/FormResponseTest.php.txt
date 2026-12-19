@@ -1,0 +1,71 @@
+<?php
+
+namespace Tests\Feature;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+class FormResponseTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Register only for this test. No migrations, models or production routes.
+        Route::middleware('web')->post('/lab/tasks', function (Request $request) {
+            $data = $request->validate([
+                'title' => ['bail', 'required', 'string', 'max:120'],
+            ]);
+
+            return $request->expectsJson()
+                ? response()->json(['data' => $data], 201)
+                : redirect('/lab')->with('created', $data['title']);
+        });
+    }
+
+    public static function submissions(): iterable
+    {
+        foreach (['text/html', 'application/json'] as $accept) {
+            foreach (['blank' => '', 'spaces' => '   ', 'valid' => 'Read Blade',
+                      'limit' => str_repeat('é', 120), 'long' => str_repeat('é', 121)] as $case => $title) {
+                yield "$accept / $case" => [$accept, $title, in_array($case, ['valid', 'limit'], true)];
+            }
+        }
+    }
+
+    #[DataProvider('submissions')]
+    public function test_form_response(string $accept, string $title, bool $valid): void
+    {
+        // Keep the request encoding fixed. Only the expected response format changes.
+        $response = $this->from('/lab')->post('/lab/tasks', ['title' => $title], ['Accept' => $accept]);
+
+        if ($accept === 'application/json') {
+            if ($valid) {
+                $response->assertCreated()->assertExactJson(['data' => ['title' => $title]]);
+            } else {
+                $response->assertUnprocessable()->assertJsonValidationErrors('title');
+            }
+
+            return;
+        }
+
+        $response->assertStatus(302)->assertRedirect('/lab');
+        if ($valid) {
+            $response->assertSessionHasNoErrors()->assertSessionHas('created', $title);
+        } else {
+            $response->assertSessionHasErrors('title')->assertSessionMissing('created');
+        }
+    }
+
+    public function test_wrong_method(): void
+    {
+        $this->getJson('/lab/tasks')->assertMethodNotAllowed();
+    }
+
+    public function test_wrong_path(): void
+    {
+        $this->postJson('/lab/task')->assertNotFound();
+    }
+}

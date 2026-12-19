@@ -7,13 +7,13 @@ import { featuredHandles } from './people';
 export const docs = 'https://laravel.com/framework/docs/13.x';
 
 export const sections = {
-  resources: { en: ['Resources', 'Find documentation, courses, books, packages, and people who can help.'], zh: ['资源库', '查找文档、课程、电子书、扩展包和社区。'] },
+  resources: { en: ['Laravel troubleshooting guide', 'Trace a form redirect, a slow query, a repeated page or a missing job. Then look up the tools and references for your project.'], zh: ['Laravel 排错指南', '排查表单跳转、查询变慢、翻页重复和队列时序问题，也可以按名称查找项目所需的资料。'] },
   docs: { en: ['Documentation', 'Choose the docs for the Laravel version in your project.'], zh: ['文档导航', '按项目里的 Laravel 版本找文档。'] },
   reading: { en: ['The bookshelf', 'Pick a book for your next project, or browse courses from other Laravel developers.'], zh: ['社区书架', '为下一个项目挑一本书，也可以看看其他 Laravel 开发者的课程。'] },
   packages: { en: ['Package directory', 'Start with the problem you need to solve. Check PHP and Illuminate requirements on Packagist before installing.'], zh: ['扩展包目录', '从你要解决的问题出发。安装前到 Packagist 核对 PHP 和 Illuminate 的版本约束。'] },
   sites: { en: ['Community & news', 'Ask a question, follow releases, or report an issue you’ve narrowed down.'], zh: ['社区与资讯', '找同行交流、追版本动态，或反馈一个已经定位的问题。'] },
   stars: { en: ['People in Laravel', 'Meet maintainers, authors, and teachers. Each profile points to a project or resource worth starting with.'], zh: ['Laravel 人物', '认识框架维护者、作者和技术讲师。从每个人的代表作开始读，找到你想深入的方向。'] },
-  jobs: { en: ['Job boards', 'Check location, time zone, and listing status on the employer’s original post.'], zh: ['招聘与求职', '从招聘方的原始发布页确认时区、地区限制和岗位状态。'] },
+  jobs: { en: ['Your first Laravel portfolio', 'Turn a task list into a project you can explain in an interview. Check time zones and eligibility on the original job post.'], zh: ['第一份 Laravel 求职作品', '把任务清单做成面试时讲得清楚的项目。工作时区和地区限制以招聘方的原始发布页为准。'] },
 } as const;
 
 export type Section = keyof typeof sections;
@@ -157,6 +157,7 @@ export function getResources(section: Section, locale: Locale) {
 export const tools = [
   { id: 'artisan', title: 'Artisan command builder', label: 'Artisan', description: 'Generate Artisan commands with the options you need.', icon: 'terminal', keywords: 'make:model controller request job migration seeder test 脚手架', zh: { title: 'Artisan 命令生成器', label: 'Artisan 命令', description: '选资源类型、填类名，复制带参数的生成命令。' } },
   { id: 'validation', title: 'Validation rule builder', label: 'Validation', description: 'Build a set of rules for a Laravel form request.', icon: 'list', keywords: 'validate FormRequest 校验 required nullable email', zh: { title: '表单验证规则生成器', label: '表单验证', description: '组装常用规则，复制到 Form Request 的 rules 方法。' } },
+  { id: 'form-lab', title: 'Why did my Laravel form return 302?', label: 'Form lab', description: 'Change one header and compare a redirect with a 422 validation error. Reproduce the results with PHPUnit.', icon: 'flow', keywords: '302 201 405 404 422 redirect errors title HTTP Accept PHPUnit 表单 验证 响应 重定向', zh: { title: '为什么提交表单后返回 302？', label: '表单实验室', description: '改一个请求头，对比重定向与 422 验证错误。下载 PHPUnit 测试，在自己的项目中复现。' } },
   { id: 'schedule', title: 'Schedule builder', label: 'Scheduler', description: 'Turn a schedule into Laravel code and a cron expression.', icon: 'clock', keywords: 'crontab scheduler 定时任务 cron 定时', zh: { title: '任务调度助手', label: '任务调度', description: '把执行时间转成 Scheduler 代码和 Cron 表达式。' } },
   { id: 'env-check', title: '.env production check', label: '.env check', description: 'Review debug mode, your app key, and other common settings locally.', icon: 'shield', keywords: 'dotenv APP_DEBUG APP_ENV APP_KEY 环境变量 部署', zh: { title: '.env 上线检查', label: '.env 检查', description: '在浏览器本地检查调试模式、应用密钥和常见配置。' } },
 ] as const;

@@ -55,3 +55,11 @@ curl -i -H 'Accept: application/json' 'http://localhost:8000/lab/estimate?units=
 ## 练习与验收
 
 执行 `php artisan route:list --path=lab/estimate` 确认 GET 路由已注册。先发一次缺少数量的请求，再访问 `/lab/not-found`，比较 422 与 404。分别传入 1 和 50，验证区间包含两个边界。
+
+## 总价不对，先看哪一项
+
+假设你选了三本笔记本，总价却还是 399 美分。先把响应里的两个字段分开看。如果 `units` 是 1，就在网络面板里看实际发送的地址，可能仍然是 `?units=1`。如果 `units` 已经是 3，`total_cents` 却是 399，说明数量传对了，这时再查计算总价的那一行。
+
+故意试一次 `?quantity=3`。人能看懂数量是三，验证规则却只认 `units`，所以请求 JSON 时会得到 422，错误信息说缺少字段。只改参数名再发一次。最后试试边界，50 本应该是 19,950 美分，输入 51 就不应该再有总价。
+
+如果直接在地址栏里访问，页面似乎只是重新加载，去[对比 HTML 和 JSON 的验证响应](/zh/tools/form-lab/)。地址栏和上面的 curl 命令请求的响应格式不同。

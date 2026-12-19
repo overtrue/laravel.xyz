@@ -1,0 +1,132 @@
+---
+import Icon from './Icon.astro';
+import { getLocale, localize } from '../lib/locale';
+const { t, href } = localize(getLocale(Astro.url.pathname));
+const examples = [
+  ['blank', t('Empty','空标题'), '""'],
+  ['spaces', t('Spaces','纯空格'), '"   "'],
+  ['valid', t('Short title','短标题'), '"Read Blade"'],
+  ['limit', t('120 letters','120 个字母'), '"é" × 120'],
+  ['long', t('121 letters','121 个字母'), '"é" × 121'],
+];
+const outcomes = [
+  { id:'invalid-html', status:302, trace:'Location: /lab\nsession → errors.title', assertion:"assertSessionHasErrors('title')",
+    why:t('The browser goes back to the form. Laravel puts the error in the session for the next page. Switch to JSON and keep the same title.', '浏览器返回表单，Laravel 把错误放进会话，供下一页显示。保留这个标题，切换到 JSON 看看。') },
+  { id:'valid-html', status:302, trace:'Location: /lab\nsession → created', assertion:"assertSessionHas('created')",
+    why:t('The handler ran and flashed the title. Both HTML outcomes redirect to /lab. Only the session tells them apart in this example.', '处理函数执行了，标题已临时保存在会话里。两种 HTML 结果都跳回 /lab，这个例子要看会话才能区分成败。') },
+  { id:'invalid-json', status:422, trace:'Content-Type: application/json\nerrors.title[0]', assertion:"assertJsonValidationErrors('title')",
+    why:t('Read the first error under title. The route matched, but validation stopped the handler before its success response.', '查看 title 下的第一条错误。请求已经匹配到路由，但验证失败，执行不到成功响应那一行。') },
+  { id:'valid-json', status:201, trace:'Content-Type: application/json\ndata.title', assertion:'assertCreated()',
+    why:t('The handler explicitly returns 201 and echoes the validated title. Accept alone cannot choose this status. No database is attached to this exercise.', '处理函数明确指定了 201，并返回验证后的标题。仅靠 Accept 不会产生 201。这个实验没有连接数据库。') },
+];
+---
+<section class="experiment" data-tool="form-lab" aria-label={t('Compare form responses','对比表单响应')}>
+  <div class="controls">
+    <div class="headline"><Icon name="terminal" size={17}/> POST /lab/tasks</div>
+    <form hidden>
+      <fieldset><legend>{t('Task title','任务标题')}</legend>
+        {examples.map(([id,label],i)=><label><input type="radio" name="title" value={id} checked={i===0}/><span>{label}</span></label>)}
+      </fieldset>
+      <fieldset><legend>Accept</legend>
+        <label><input type="radio" name="format" value="html" checked/><span>text/html</span></label>
+        <label><input type="radio" name="format" value="json"/><span>application/json</span></label>
+      </fieldset>
+    </form>
+    <div class="request">{examples.map(([id,,sample],i)=><code data-input={id} hidden={i!==0}>title = {sample}</code>)}
+      <code>required · string · max:120</code>
+    </div>
+    <noscript>{t('This example shows an empty HTML submission. See all four outcomes below.','这里显示空标题的 HTML 提交，下方列出了四种结果。')}</noscript>
+  </div>
+  <div class="response" role="status" aria-atomic="true">
+    {outcomes.map((o,i)=><div data-response={o.id} hidden={i!==0}>
+      <div class="headline"><Icon name="flow" size={17}/>{t('First response','首次响应')}</div>
+      <strong>{o.status}</strong>
+      <pre>{o.trace}</pre><p>{o.why}</p>
+    </div>)}
+    <div class="reason">
+      {examples.map(([id],i)=><span data-reason={id} hidden={i!==0}>{
+        [t('required fails on an empty string.','空标题无法通过 required。'),
+        t('Whitespace is trimmed before the required check.','校验前已去掉空格，required 失败。'),
+        t('10 characters fit within the limit.','10 个字符，在允许范围内。'),
+        t('120 characters pass, even at 240 bytes.','120 个字符，虽然有 240 字节，仍然通过。'),
+        t('max:120 fails by one character.','超出一个字符，max:120 验证失败。')][i]
+      }</span>)}
+    </div>
+  </div>
+</section>
+<article class="notes">
+  <aside>
+    <span class="headline"><Icon name="test" size={18}/> Laravel 13.48.0</span>
+    <p>{t('12 passing cases on PHP 8.5.9. The browser models the results locally. Run the same cases in a fresh app to check your version.', '在 PHP 8.5.9 上实测通过 12 个用例。网页在本地模拟结果，你也可以在全新项目里用自己的版本复现。')}</p>
+    <a class="button primary" href="/examples/FormResponseTest.php.txt" download="FormResponseTest.php"><Icon name="code" size={16}/>{t('Download PHPUnit test','下载 PHPUnit 测试')}</a>
+  </aside>
+  <div class="prose">
+    <h2>{t('Why did a failed form look successful?','为什么提交失败，浏览器却显示成功？')}</h2>
+    <p>{t('Suppose the task list loads after you submit a blank title, with no new task and no visible error. In the Network panel, keep the request log and submit again. The last 200 may belong to the GET that reloaded the list. Open the POST immediately above it and check its Location header.', '提交空标题后，清单重新加载，没有新增任务，也没看到报错。打开浏览器的网络面板，保留请求日志，再提交一次。最后的 200 可能属于重新加载清单的 GET 请求。往前找那条 POST，查看它的 Location 响应头。')}</p>
+    <p>{t('In this test the previous page and the success destination are both /lab. A redirect to that page passes the same status check twice. A useful test asks what the next request can read.', '本实验中，表单来源页和成功跳转地址都是 /lab。只断言重定向地址，两次都会通过。要区分结果，得看下一次请求能读到什么。')}</p>
+    <dl>{outcomes.map(o=><div><dt>{o.id.endsWith('html')?'HTML':'JSON'} · {o.id.startsWith('valid')?t('valid','通过'):t('invalid','失败')}</dt><dd><b>{o.status}</b> <code>{o.assertion}</code></dd></div>)}</dl>
+    <h2>{t('Change one thing at a time','每次只改一个条件')}</h2>
+    <p>{t('Keep the title empty and switch Accept to application/json. This asks for a JSON reply. Content-Type describes the body you send, so changing that header answers a different question. Here the body stays form encoded. In a real Blade template, put the error next to the input with ', '保留空标题，把 Accept 改成 application/json，请求 JSON 响应。Content-Type 描述的是发出去的内容，这次实验始终使用表单编码。在实际的 Blade 页面里，把下面的代码放在输入框旁边，就能显示验证错误。')}<code>{'@error(\'title\') {{ $message }} @enderror'}</code>{t('.', '')}</p>
+    <p>{t('Now compare 120 and 121 copies of é. The first passes despite taking 240 bytes in UTF-8. The string rule measures characters. Three spaces fail for a different reason. Laravel trims the input and required rejects the empty value.', '再比较 120 和 121 个 é。前者虽然占用 240 个 UTF-8 字节，依然可以通过，因为这里检查字符串的字符数。三个空格失败是另一个原因，Laravel 去掉两端空格后，空值过不了 required。')}</p>
+    <h2>{t('Reproduce the results','在本机复现')}</h2>
+    <p>{t('Download the test above into a clean Laravel 13 project as ', '在全新的 Laravel 13 项目中，将上面的测试保存为 ')}<code>tests/Feature/FormResponseTest.php</code>{t('. It registers a temporary POST route for each test. No migrations, web server or edits to web.php are needed.', '。每个测试会临时注册一条 POST 路由，不用迁移数据库、启动服务器或修改 web.php。')}</p>
+    <pre><code>php artisan test --filter=FormResponseTest</code></pre>
+    <p>{t('Ten cases pair the five titles with two response formats. The last two miss the handler entirely. GET /lab/tasks gets 405 because the path accepts only POST. POST /lab/task gets 404 because the path is missing the final s. Check the route before editing your rules.', '前十个用例用五种标题分别请求两种响应格式。最后两个根本没进入处理函数。GET /lab/tasks 得到 405，因为该路径只接受 POST。POST /lab/task 少了末尾的 s，得到 404。先检查路由，再改验证规则。')}</p>
+    <p>{t('Try lowering max:120 to max:119 in the downloaded test. Predict which two cases will turn red before running it again. For a real write, also ', '把下载文件里的 max:120 改成 max:119，先猜猜哪两个用例会失败，再运行测试。涉及真实写入时，还要')}<a href={href('/learn/feature-tests/')}>{t('assert the database change','核对数据库里的记录')}</a>{t('. See Laravel’s ', '。另见 Laravel 的 ')}<a href="https://laravel.com/php/docs/13.x/http-tests">{t('HTTP testing guide','HTTP 测试文档')}</a>{t('.', '。')}</p>
+  </div>
+</article>
+<script>
+  const lab = document.querySelector<HTMLElement>('[data-tool=form-lab]')!;
+  const form = lab.querySelector('form')!;
+  function updateLab() {
+    const values = new FormData(form);
+    const input = values.get('title');
+    const valid = input === 'valid' || input === 'limit';
+    const key = (valid ? 'valid-' : 'invalid-') + values.get('format');
+    for (const row of lab.querySelectorAll<HTMLElement>('[data-response]')) row.hidden = row.dataset.response !== key;
+    for (const row of lab.querySelectorAll<HTMLElement>('[data-input],[data-reason]')) {
+      row.hidden = (row.dataset.input ?? row.dataset.reason) !== input;
+    }
+  }
+  form.hidden = false;
+  updateLab();
+  form.addEventListener('change',updateLab);
+  window.addEventListener('pageshow',updateLab);
+</script>
+<style>
+  .experiment,.notes { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.28fr); }
+  .experiment { border:1px solid var(--line-strong); }
+  .controls,.response { padding:clamp(16px,3vw,38px); min-width:0; }
+  .headline { display:flex; align-items:center; gap:9px; font:500 .84rem/1.5 var(--mono); }
+  .controls .headline,.notes .headline { color:var(--accent); }
+  fieldset { border:0; padding:0; margin:22px 0 0; min-width:0; display:flex; flex-wrap:wrap; gap:5px; }
+  legend { padding:0 0 7px; font-weight:550; }
+  label { position:relative; cursor:pointer; }
+  label input { position:absolute; opacity:0; }
+  label span { display:grid; place-items:center; min-height:44px; border:1px solid var(--line-strong); padding:6px 12px; font-size:.9rem; }
+  input:checked+span { background:var(--ink); color:white; border-color:var(--ink); }
+  input:focus-visible+span { outline:2px solid var(--signal); outline-offset:2px; }
+  .request { margin-top:18px; display:grid; gap:4px; font:.86rem/1.6 var(--mono); }
+  .request code:last-child { color:var(--muted); }
+  .response { color:#fff; background:radial-gradient(#ffffff22 1px,transparent 1px) 0 0/16px 16px,#203ba7; }
+  .response strong { display:block; margin:19px 0; font:520 clamp(3rem,6vw,6rem)/1 var(--display); letter-spacing:-.055em; }
+  .response pre { color:#fff; white-space:pre-wrap; overflow-wrap:anywhere; font:.91rem/1.6 var(--mono); padding-bottom:20px; border-bottom:1px solid #ffffff50; }
+  .response p { line-height:1.55; max-width:50ch; margin:18px 0 0; }
+  .notes { margin-block:clamp(28px,5vw,70px); gap:28px; }
+  .reason { margin-top:12px; font-weight:550; color:#e0f9bd; line-height:1.48; }
+  .notes pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:14px; font-size:.9rem; background:var(--wash); border:1px solid var(--line); }
+  .notes aside { max-width:37ch; }
+  .notes aside p { color:var(--muted); margin:12px 0 18px; line-height:1.6; }
+  .notes .prose h2:first-child { margin-top:0; }
+  dl { margin:20px 0; }
+  dl div { display:flex; flex-wrap:wrap; gap:6px 14px; justify-content:space-between; font-size:.92rem; border-bottom:1px solid var(--line); padding-block:10px; }
+  dd { margin:0; min-width:0; overflow-wrap:anywhere; }
+  @media(max-width:840px) {
+    .experiment,.notes { grid-template-columns:minmax(0,1fr); }
+    .response strong { margin:12px 0; }
+    .controls .headline { font-size:.8rem; }
+    .request { font-size:.8rem; }
+    fieldset { margin-top:14px; }
+    label span { padding-inline:8px; }
+  }
+</style>

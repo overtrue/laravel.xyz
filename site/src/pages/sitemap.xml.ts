@@ -8,7 +8,7 @@ import { localize } from '../lib/locale';
 
 export const GET: APIRoute = async ({ site }) => {
   const paths = site ? [
-    '/', '/orbit/', '/about/', '/privacy/', '/courses/', '/challenges/', '/tools/', '/ecosystem/',
+    '/', '/about/', '/privacy/', '/courses/', '/challenges/', '/tools/', '/ecosystem/',
     ...(await Promise.all(seriesNames.map(async series => [
       `/${series}/`, `/${series}/challenges/`,
       ...(await getSeriesCourses(series, 'en')).flatMap(({id, lessons}) => [

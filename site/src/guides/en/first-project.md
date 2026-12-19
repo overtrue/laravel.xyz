@@ -89,3 +89,16 @@ The view name `tasks.index` points to `tasks/index.blade.php`. Blade escapes tex
 Start `php artisan serve`. Use the address it prints and open `/tasks`. You should see “Read the first chapter”. If you see an empty list, make sure Tinker and the web app use the same database. For `no such table: tasks`, check `php artisan migrate:status`. If Laravel cannot find the view, check the `tasks` directory and the `.blade.php` extension.
 
 Change the task’s `done` value to `true` in Tinker and refresh the page. The suffix should appear next to the title.
+
+## See all three states without clearing the table
+
+In the local project, temporarily replace the query passed into the view with `'tasks' => collect([])`. Reload once to see the empty message, then restore the query. This changes only what Blade receives. It leaves your rows intact.
+
+In Tinker, create a separate sample and keep its ID. Run the first line, refresh the page, then run the second line and refresh again.
+
+```php
+$sample = App\Models\Task::forceCreate(['title' => 'Read <b>Blade</b>']);
+$sample->done = true; $sample->save();
+```
+
+The angle brackets should remain visible as text. The suffix changes, but there is still only one row with this ID.

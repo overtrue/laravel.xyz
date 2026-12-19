@@ -89,3 +89,16 @@ Route::get('/tasks', function () {
 在终端运行 `php artisan serve`，打开终端显示的地址并访问 `/tasks`。页面应显示「读完入门篇」。空列表时先核对插入样本和 Web 请求使用的数据库是否相同。出现 `no such table: tasks` 时，用 `php artisan migrate:status` 确认迁移状态。找不到视图时，检查文件名里的 `.blade.php` 和 `tasks` 目录。
 
 试着在 Tinker 里把这条任务的 `done` 改成 `true`，再刷新页面。文字后出现「已完成」，说明你已经连起数据库、路由和视图。
+
+## 不清空数据，依次看到三种状态
+
+在本地项目里，临时把传给视图的查询换成 `'tasks' => collect([])`，刷新确认空清单文案，再还原原来的查询。改动只影响交给 Blade 的内容，表里的任务都还在。
+
+接着在 Tinker 里单独建一条记录，用变量留住它。先运行第一行，刷新页面，再运行第二行，重新刷新。
+
+```php
+$sample = App\Models\Task::forceCreate(['title' => '读一读 <b>Blade</b>']);
+$sample->done = true; $sample->save();
+```
+
+尖括号应该原样显示成文字。完成标记变了，同一个 ID 仍然只有一行。

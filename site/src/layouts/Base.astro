@@ -25,6 +25,7 @@ const { locale, t, href } = localize(getLocale(Astro.url.pathname));
 const siteName = siteNames[locale];
 const englishPath = withoutLocale(Astro.url.pathname);
 const chinesePath = localize('zh').href(englishPath);
+const indexable = !noIndex && englishPath !== '/orbit/';
 const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
 const analyticsEnabled = import.meta.env.PROD && Astro.site?.origin === 'https://laravel.xyz';
 const pageTitle = home ? `${siteName} · ${t('Free Laravel courses and ecosystem guide', '免费 Laravel 课程与生态选型')}` : `${title} · ${siteName}`;
@@ -65,10 +66,10 @@ const mobileNavigation = [
     )}
     <meta name="description" content={description} />
     <meta name="theme-color" content="#fdfdfc" />
-    {(!canonical || noIndex) && <meta name="robots" content="noindex, follow" />}
-    {canonical && !noIndex && <link rel="canonical" href={canonical} />}
+    {(!canonical || !indexable) && <meta name="robots" content="noindex, follow" />}
+    {canonical && indexable && <link rel="canonical" href={canonical} />}
     {canonical && home && <meta name="google-adsense-account" content={publisher} />}
-    {Astro.site && !noIndex && (
+    {Astro.site && indexable && (
       <>
         <link rel="alternate" hreflang="en" href={new URL(englishPath, Astro.site)} />
         <link rel="alternate" hreflang="zh-CN" href={new URL(chinesePath, Astro.site)} />

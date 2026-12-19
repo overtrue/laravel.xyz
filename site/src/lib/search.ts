@@ -1,4 +1,4 @@
-import { categories, getResources, getTools } from '../data/catalog';
+import { categories, getResources, getTools, sections } from '../data/catalog';
 import { getCourses, getGuides } from './site';
 import { getSeriesCourses, seriesNames, seriesStops, seriesTitles } from './series';
 import { localize, type Locale } from './locale';
@@ -59,6 +59,10 @@ export async function searchEntries(locale: Locale) {
     { title: t('Bookshelf and external courses', '社区书架与外部课程'), description: t('Preview books and browse courses from the community', '翻看书架，查阅社区课程'), href: href('/reading/'), type: t('Directory', '目录'), keywords: 'books bookshelf reading ebooks 书籍 书架 电子书' },
     workbench[1], { title: t('Package directory', '扩展包目录'), description: t('Find packages by use case', '查看常用扩展包'), href: href('/packages/'), type: t('Directory', '目录'), keywords: t('Composer packages', 'Composer 包') },
     { title: t('Account and sync','账号与跨设备同步'), description: t('Sign in with a passkey or recover an account','用通行密钥登录，或找回账号'), href: href('/orbit/') + '#account', type: t('Account','账号'), keywords: 'login sign in register passkey recovery sync 登录 注册 恢复 同步' },
+    ...(['resources','jobs','sites'] as const).map(id=>({
+      title: sections[id][locale][0], description:sections[id][locale][1], href:href('/'+id+'/'),
+      type:t('Directory','目录'), keywords:{ resources:'排错 资源 troubleshoot', jobs:'portfolio 求职 jobs hiring', sites:'community 社区' }[id],
+    })),
     ...courses, ...guides, ...seriesEntries, ...workbench.slice(2), ...people, ...ecosystem, ...projects,
     ...links.map(({ title, description, href, key, category, keywords, detail }) => ({ title, description, href, key, type: categories[category][locale], keywords: `${keywords ?? ''} ${detail ?? ''}` })),
   ];

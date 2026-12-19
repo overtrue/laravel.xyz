@@ -10,7 +10,7 @@ import { getLocale, localize } from '../../lib/locale';
 const { locale, t, href } = localize(getLocale(Astro.url.pathname));
 const tools = getTools(locale);
 const title = t('Laravel toolbox', 'Laravel 工具箱');
-const description = t('Build commands, rules, and schedules. All input stays in your browser.', '生成命令、验证规则和计划任务。所有输入都在当前浏览器里处理。');
+const description = t('Compare HTTP responses, build commands, write rules and schedule tasks. All input stays in your browser.', '对比 HTTP 响应，生成命令、验证规则和计划任务。所有输入都在当前浏览器里处理。');
 ---
 
 <Base {title} {description}>

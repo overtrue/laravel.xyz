@@ -1,0 +1,138 @@
+---
+import Icon from './Icon.astro';
+import LabChecklist from './LabChecklist.astro';
+import type { simulations } from '../data/labs';
+import type { Tool } from '../data/catalog';
+import { getLocale, localize } from '../lib/locale';
+
+interface Props { id: typeof simulations[number]['id'] | Exclude<Tool['id'],'form-lab'> }
+const { id } = Astro.props;
+const { t } = localize(getLocale(Astro.url.pathname));
+const lab = {
+  reserve: {
+    title:t('Can both orders take four books?', '两个人各订四本，都能成功吗？'),
+    intro:t('Both buyers saw five copies. Submit their orders one at a time. Each update checks the stock left by the last one.', '两位买家看到的库存都是五本。依次提交两笔订单，每次更新都要核对上一笔留下的库存。'),
+    labels:['BOOK',t('SQL rows changed','SQL 影响行数'),t('Result','返回值')],
+    actions:[['order',t('Reserve','提交预订')]],
+    hint:t('Pick BOOK and 4 twice. The second update matches zero rows, just like a missing SKU. Try 0 next. A dash means no query ran.', '选 BOOK，连续预订两次四本。第二次更新匹配零行，与货号不存在时一样。再试零本。横线代表没有执行查询。'),
+  },
+  commit: {
+    title:t('When can the worker see the reminder?', '队列进程何时能拿到提醒？'),
+    intro:t('A transaction creates one task and registers an afterCommit job. Watch a separate worker with an initially empty database queue.', '事务中新建一条待办，登记一个 afterCommit 任务。观察另一个进程能否从原本为空的数据库队列中取到它。'),
+    labels:[t('Saved tasks','已提交待办'),t('Queued jobs','队列中'),t('Reminders','已提醒')],
+    actions:[['open',t('Start transaction','开始事务')],['rollback',t('Roll back','回滚')],['commit',t('Commit','提交')],['work',t('Run worker once','处理一次')]],
+    hint:t('Start, run the worker, then roll back. All three counters stay at zero. Start again, commit and run the worker. Only the middle counter should drop.', '开始，处理一次，再回滚。三个计数都应为零。重新开始，提交，再处理一次。这一步只有中间的数会减少。'),
+  },
+  shelf: {
+    title:t('Will the reader get an array?', '读者拿到的一定是数组吗？'),
+    intro:t('Filter three books, then inspect the JSON. The two Go declarations behave alike until the filter matches nothing.', '筛选三本书，观察 JSON。两种 Go 切片声明的差别要到没有匹配结果时才会显现。'),
+    labels:[t('Source','原书架'),'len(matches)','JSON'],
+    actions:[['filter',t('Send GET','发送 GET')]],
+    hint:t('Try go with either declaration. Switch to music. Compare var matches []Book (nil → null) with matches := []Book{} (empty → []). A client can call .map() on [] directly.', '先用任一种声明筛选 go，再换成 music。对比 var matches []Book（nil → null）和 matches := []Book{}（空切片 → []）。前端可以直接对 [] 调用 .map()。'),
+  },
+  patch: {
+    title:t('Which edits survive a PATCH?', '哪些改动能写进笔记？'),
+    intro:t('Note 7 belongs to Ada. Each request starts from the same saved note. Both users are signed in. Compare the submitted JSON with the stored fields.', '笔记 7 属于 Ada。每次请求都从同一份原始笔记开始。两人都已登录，对照提交的 JSON 和保存后的字段。'),
+    labels:[t('Decision','判断结果'),'title','body'],
+    actions:[['send',t('Send PATCH','发送 PATCH')]],
+    hint:t('Send a valid edit as Lin to isolate the policy. Then as Ada compare a body-only edit and an empty title. The first keeps the original title. The second fails validation before the handler runs.', '用 Lin 发送合法修改，单独检验策略。再用 Ada 对比只改正文和提交空标题。前者保留原题，后者在进入处理函数前就验证失败。'),
+  },
+  artisan: {
+    title:t('Why can’t I save a title?', '为什么标题存不进去？'),
+    intro:t('Start just after make:model Task --migration in a fresh app. The generated migration has an ID and timestamps. Try saving a task at each stage.', '从新项目刚运行完 make:model Task --migration 开始。生成的迁移只有 ID 和时间戳。每走一步都可以试着保存待办。'),
+    labels:[t('Migrations','迁移'),t('tasks table','tasks 表'),t('title column','title 列')],
+    actions:[['save',t('Save task','保存待办')],['migrate','migrate'],['column',t('Add title to migration','在迁移中加 title')]],
+    hint:t('Run migrate before adding title, then save. The table exists but the column is missing. Create a second migration for title, migrate and retry. Reset and try adding the column before the first migrate.', '先执行 migrate，再保存。此时有表却没有标题列。新建迁移添加 title，再迁移、保存。重置后试试在第一次迁移前就添加列。'),
+  },
+  validation: {
+    title:t('Missing, blank or just invalid?', '没填、留空，还是格式错误？'),
+    intro:t('Isolate due_at from the task form. Follow one field through the default HTTP middleware and the validator.', '单独取出待办表单的 due_at，跟踪它经过默认 HTTP 中间件、再进入验证器的过程。'),
+    labels:[t('Submitted','提交值'),t('After middleware','中间件处理后'),t('Validator','验证结果')],
+    actions:[['validate',t('Validate','运行验证')]],
+    hint:t('Use date alone with no key, then spaces. The spaces become null, which fails date. Add nullable and repeat. Finally send 2026-02-29. Nullable cannot make a nonexistent day valid.', '只选 date，先省略键，再提交空格。空格变成 null，无法通过 date。加上 nullable 再试。最后提交不存在的 2026-02-29，nullable 也不能让这一天有效。'),
+  },
+  schedule: {
+    title:t('Would this minute trigger your command?', '这一分钟会触发命令吗？'),
+    intro:t('Test the schedule above against a UTC clock. Compare wall times, assuming the runner checks every minute with no other conditions.', '用 UTC 时钟检验上面的调度。假设执行器每分钟检查一次，没有其他限制，比较两个时区的时间。'),
+    labels:['UTC',t('Task clock','任务时间'),t('Cron match','表达式匹配')],
+    actions:[['check',t('Check minute','检查这一分钟')],['next',t('Find next match','找到下次匹配')],['advance',t('+1 minute','加一分钟')]],
+    hint:t('Find the next match and advance one minute. For a daily 09:00 run in Shanghai, compare 01:00 and 01:01 UTC. This checks the clock only. Daylight saving can repeat or skip local minutes. Verify deployment with schedule:list.', '找到下次匹配后加一分钟。以上海每天 09:00 为例，对比 UTC 01:00 和 01:01。这里只核对时钟。夏令时切换可能导致当地分钟重复或消失，部署时用 schedule:list 核对。'),
+  },
+  'env-check': {
+    title:t('One app, two different names', '同一个应用，为什么有两个名字？'),
+    intro:t('A worker started with APP_NAME=Orbit cached. Rename the sample app to Nova. No external overrides are set. This simulation never reads your pasted configuration.', '队列进程启动时缓存了 APP_NAME=Orbit。把示例应用改名为 Nova，假设没有外部环境变量覆盖。实验不会读取上面粘贴的配置。'),
+    labels:['.env',t('New process','新进程'),t('Worker','队列进程')],
+    actions:[['edit','APP_NAME=Nova'],['cache','config:cache'],['restart',t('Restart worker','重启队列进程')]],
+    hint:t('Rename the app, restart the worker and check its name. It still reads Orbit from cache. Rebuild the cache, then restart again. In a real deployment, check that a process manager starts a replacement worker.', '改名后直接重启，进程仍从缓存读到 Orbit。重建配置缓存，再次重启。实际部署时，还要确认进程管理器启动了新的队列进程。'),
+  },
+}[id];
+---
+<section id="try-it" class="simulation" data-sim={id} aria-labelledby="sim-title">
+  <small><Icon name="test" size={16}/>{t('Browser simulation · 2 min','浏览器模拟 · 2 分钟')}</small>
+  <h2 id="sim-title">{lab.title}</h2>
+  <p>{lab.intro}</p>
+  <div data-console hidden>
+    <div class="choices">
+      {id==='reserve' && <>
+        <label>SKU<select name="sku"><option>BOOK</option><option>MISSING</option></select></label>
+        <label>{t('Quantity','数量')}<select name="qty">{[4,1,2,3,5,6,0].map(n=><option>{n}</option>)}</select></label>
+      </>}
+      {id==='shelf' && <>
+        <label>topic<select name="topic"><option>go</option><option>design</option><option>music</option><option value="">{t('All books','所有书')}</option></select></label>
+        <label>{t('Start with','切片声明')}<select name="slice"><option value="empty">matches := []Book{('{}')}</option><option value="nil">var matches []Book</option></select></label>
+      </>}
+      {id==='patch' && <>
+        <label>{t('Signed in as','登录用户')}<select name="actor"><option>Lin</option><option>Ada</option></select></label>
+        <label>PATCH /notes/7<select name="edit"><option value="body">body = Revised</option><option value="blank">title = ""</option><option value="title">title = Trip</option></select></label>
+      </>}
+      {id==='validation' && <>
+        <label>due_at<select name="date"><option value="missing">{t('Omit the key','不传这个键')}</option><option value="spaces">{t('Spaces only','只有空格')}</option><option>2026-02-29</option><option>2028-02-29</option></select></label>
+        <label>{t('Rules','验证规则')}<select name="rules"><option>date</option><option>nullable|date</option><option>required|date</option></select></label>
+      </>}
+      {id==='schedule' && <label>{t('Test minute (UTC)','模拟时间（UTC）')}<input type="datetime-local" name="utc" value="2026-01-05T01:00" min="2000-01-01T00:00" max="2099-12-31T23:59" /></label>}
+    </div>
+    <div class="actions">{lab.actions.map(([action,label])=><button type="button" data-action={action}>{label}</button>)}<button type="button" data-action="reset">{t('Reset example','重置示例')}</button></div>
+    <div class="readout" role="status" aria-atomic="true">
+      <dl>{lab.labels.map(label=><div><dt>{label}</dt><dd>—</dd></div>)}</dl>
+      <code></code><p></p>
+    </div>
+    <LabChecklist {id}/>
+  </div>
+  <details><summary><span>{t('Need a hand? ', '卡住了？')}</span>{t('Walk through one example','看一次操作示例')}</summary><p>{lab.hint}</p></details>
+  {(id==='reserve' || id==='commit') && <div class="download">
+    <a class="text-link" href="/examples/TransactionLab.php.txt" download="TransactionLab.php"><Icon name="code" size={16}/>{t('Download the Laravel + SQLite lab','下载 Laravel + SQLite 实验')}</a>
+    <p>{t('Save in a fresh Laravel 13 project root. Run php TransactionLab.php with PDO SQLite. It uses a temporary in-memory database and processes the job in the same PHP process.', '保存到全新 Laravel 13 项目根目录，启用 PDO SQLite 后运行 php TransactionLab.php。脚本使用内存数据库，在同一 PHP 进程中处理任务。')}</p>
+  </div>}
+</section>
+<script>
+  import '../scripts/simulation';
+</script>
+<style>
+  .simulation { margin:24px 0; border-block:1px solid var(--line-strong); padding:22px 0 12px; scroll-margin-top:95px; }
+  small, .actions, .choices { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+  small { color:var(--accent); font:500 .78rem var(--mono); }
+  h2 { margin:12px 0 8px; font:550 clamp(1.5rem,3vw,2.05rem)/1.16 var(--display); letter-spacing:-.035em; }
+  p { margin:0; line-height:1.6; max-width:72ch; overflow-wrap:anywhere; }
+  .choices:not(:empty),.actions { margin-top:15px; }
+  label { display:grid; gap:5px; font-size:.88rem; min-width:0; max-width:100%; }
+  button,select,input { border:1px solid var(--line-strong); color:inherit; background:var(--paper); font:500 .9rem var(--sans); min-height:44px; padding:8px 12px; min-width:0; max-width:100%; border-radius:3px; }
+  button,summary { cursor:pointer; }
+  button:hover:enabled,summary:hover { color:var(--accent); }
+  button:first-child:enabled { color:white; background:var(--ink); }
+  button:disabled { opacity:.5; cursor:default; }
+  button:last-child { border-color:transparent; color:var(--muted); }
+  .readout { margin-top:16px; background:var(--wash); padding:clamp(12px,2vw,20px); border-left:2px solid var(--accent); }
+  dl { margin:0 0 12px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; overflow-wrap:anywhere; }
+  dt { color:var(--muted); font-size:.8rem; }
+  dd { margin:5px 0 0; font:550 1rem/1.35 var(--mono); }
+  code { display:block; white-space:pre-wrap; overflow-wrap:anywhere; font:.84rem/1.6 var(--mono); }
+  .readout p,details p { font-size:.93rem; margin:8px 0; }
+  .download { margin-block:8px; font-size:.92rem; }
+  .download p { color:var(--muted); }
+  summary span { display:none; }
+  .simulation:has([data-stuck]) summary { background:#fff3e9; padding-inline:12px; }
+  .simulation:has([data-stuck]) summary span { display:inline; }
+  @media(max-width:600px) { select,input { font-size:1rem; } }
+  summary { padding-block:12px; font-weight:550; }
+  @media(max-width:500px) { .choices label { flex:auto; } .actions button { flex:auto; } dd { font-size:.86rem; } }
+</style>

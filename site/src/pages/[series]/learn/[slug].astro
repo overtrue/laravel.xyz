@@ -1,6 +1,8 @@
 ---
 import { render } from 'astro:content';
 import LessonContents from '../../../components/LessonContents.astro';
+import Simulation from '../../../components/Simulation.astro';
+import { simulations } from '../../../data/labs';
 import Base from '../../../layouts/Base.astro';
 import Icon from '../../../components/Icon.astro';
 import LessonCheckpoint from '../../../components/LessonCheckpoint.astro';
@@ -23,6 +25,7 @@ const { locale, t, href } = localize(getLocale(Astro.url.pathname));
 const { guide, course, steps, series } = Astro.props;
 const courses = await getSeriesCourses(series, locale);
 const base = `/${series}/`;
+const simulation = simulations.find(item=>item.lesson===guide.id);
 const { Content, headings } = await render(guide);
 const { title, description, minutes, sources, checkpoint } = guide.data;
 const at = steps.findIndex(step => step.id === guide.id);
@@ -49,9 +52,10 @@ const endTitle = t('Take the course challenge', '进入课程闯关');
       </div>
     </header>
     <article class="article-layout">
-      <LessonContents {headings}/>
+      <LessonContents {headings} practice={Boolean(simulation)}/>
       <div class="guide-body">
-        <div class="guide-content"><div class="prose" data-guide-text><Content /></div></div>
+        {simulation && <Simulation id={simulation.id}/>}
+        <div class="guide-content" id="local-guide"><div class="prose" data-guide-text><Content /></div></div>
         <LessonCheckpoint lesson={guide.id} course={course.id} prompt={checkpoint} backHref={base}/>
         <aside class="article-sources" aria-labelledby="source-heading">
           <h2 id="source-heading">{t('References', '参考文档')}</h2>

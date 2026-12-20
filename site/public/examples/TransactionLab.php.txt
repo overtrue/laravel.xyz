@@ -1,0 +1,90 @@
+<?php
+
+// Save as TransactionLab.php at the root of a fresh local Laravel 13 app.
+// Run: php TransactionLab.php (requires PDO SQLite). No migrations or worker needed.
+use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
+
+require __DIR__.'/vendor/autoload.php';
+$app = require __DIR__.'/bootstrap/app.php';
+$app->make(Kernel::class)->bootstrap();
+
+config([
+    'database.connections.exercise' => ['driver' => 'sqlite', 'database' => ':memory:'],
+    'queue.connections.exercise' => [
+        'driver' => 'database', 'connection' => 'exercise', 'table' => 'jobs',
+        'queue' => 'default', 'retry_after' => 90, 'after_commit' => false,
+    ],
+]);
+$db = DB::connection('exercise');
+$schema = $db->getSchemaBuilder();
+$schema->create('stock', function (Blueprint $table) {
+    $table->string('sku')->primary();
+    $table->integer('available');
+});
+$schema->create('tasks', function (Blueprint $table) {
+    $table->id();
+    $table->boolean('reminded')->default(false);
+});
+$schema->create('jobs', function (Blueprint $table) {
+    $table->id();
+    $table->string('queue');
+    $table->longText('payload');
+    $table->integer('attempts');
+    $table->integer('reserved_at')->nullable();
+    $table->integer('available_at');
+    $table->integer('created_at');
+});
+
+$db->table('stock')->insert(['sku' => 'BOOK', 'available' => 5]);
+foreach ([4, 4, 0] as $units) {
+    if ($units < 1) {
+        echo "0 units: rejected before SQL\n";
+        continue;
+    }
+    $changed = $db->table('stock')->where('sku', 'BOOK')
+        ->where('available', '>=', $units)->decrement('available', $units);
+    printf("%d units: %d changed, %d left\n", $units, $changed, $db->table('stock')->value('available'));
+}
+
+class RecordReminder implements ShouldQueue
+{
+    use Queueable;
+
+    public function __construct(public int $taskId) {}
+
+    public function handle(): void
+    {
+        DB::connection('exercise')->table('tasks')->where('id', $this->taskId)
+            ->update(['reminded' => true]);
+    }
+}
+
+$inspect = function (string $stage) use ($db) {
+    printf("%s: %d tasks, %d jobs, %d reminded\n", $stage,
+        $db->table('tasks')->count(), $db->table('jobs')->count(),
+        $db->table('tasks')->where('reminded', true)->count());
+};
+foreach (['rollback', 'commit'] as $end) {
+    $db->beginTransaction();
+    $id = $db->table('tasks')->insertGetId(['reminded' => false]);
+    RecordReminder::dispatch($id)->onConnection('exercise')->afterCommit();
+    printf("Before %s: %d jobs\n", $end, $db->table('jobs')->count());
+    if ($end === 'rollback') {
+        $db->rollBack();
+    } else {
+        $db->commit();
+    }
+    $inspect($end);
+}
+// Consume one job in this process. A separate process cannot see this in-memory database.
+$job = Queue::connection('exercise')->pop();
+if (!$job) {
+    throw new RuntimeException('Expected one job after commit');
+}
+$job->fire();
+$inspect('processed');

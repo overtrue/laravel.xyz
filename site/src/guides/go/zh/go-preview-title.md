@@ -30,3 +30,15 @@ curl -s --json '{"title":"First Light"}' http://127.0.0.1:8000/api/nominations/p
 ```
 
 预期得到 `{"preview":"First Light"}`。现在重新请求 `/api/books`，仍应只有三本书。这是给读者核对的草稿，处理器没有把它追加到书目中。
+
+## 不用手数 80 个字符
+
+在本地服务启动后，用下列命令发送两次请求。每次只多一个 ASCII 字符。先看状态码，再读响应体。预期依次是 200 和 422。如果都是 404，先检查 API 路由前缀。如果都是 200，检查处理函数是否使用了带 Rules 的 Nomination 类型。
+
+```sh
+for length in 80 81; do
+    title=$(printf '%*s' "$length" '' | tr ' ' A)
+    curl -sS -w '\nHTTP %{http_code}\n' --json "{\"title\":\"$title\"}" \
+        http://127.0.0.1:8000/api/nominations/preview
+done
+```

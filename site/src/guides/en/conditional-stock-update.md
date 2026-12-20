@@ -47,3 +47,9 @@ A separate read of the count followed by an unconditional write can become stale
 ## Practice and verify
 
 Call `reserveDemo('BOOK', 4)` twice. The first returns true, the second false, and exactly one unit remains. Pass 0 and confirm it throws before a query. Try a missing SKU and expect false. This prepares the core invariant for the reservation capstone.
+
+## What does zero rows tell the buyer?
+
+In the downloaded script, change `[4, 4, 0]` to `[5, 1, 0]`. The first call sells the final copy. If it fails, check that your predicate uses `>=` rather than `>`. Now replace BOOK in the update alone with MISSING. Both a sold-out book and a nonexistent book return zero rows. An API that needs to distinguish them needs more evidence, such as a separate product lookup.
+
+These calls replay two writes in sequence. They demonstrate the predicate, but do not measure lock contention or how a live database retries deadlocks.

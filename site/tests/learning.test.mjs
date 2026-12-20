@@ -35,6 +35,7 @@ test('practice, navigation and completion follow the same learning path', {timeo
       const goals = page.locator('[data-goal][data-done]');
       const examples = page.locator('.practice-cases label');
       await examples.nth(1).click();
+      await goals.first().waitFor();
       assert.equal(await goals.count(),1);
       await examples.nth(2).click();
       assert.equal(await goals.count(),2);

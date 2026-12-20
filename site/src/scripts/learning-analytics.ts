@@ -57,7 +57,7 @@ export function trackLab(event: Exclude<LabEvent,'lab_next_lesson'>, id:string, 
   // Only credit a destination the learner was actually offered on this page.
   const targets = [...document.querySelectorAll<HTMLAnchorElement>(
     '.article-paging:not([hidden]) [data-paging-next], [data-lab-next]'
-  )].map(link=>withoutLocale(link.pathname)).filter(path=>path.startsWith('/learn/'));
+  )].map(link=>withoutLocale(link.pathname)).filter(path=>/^\/(?:go\/|rust\/)?learn\//.test(path));
   try {
     sessionStorage.setItem(pending,JSON.stringify({params,targets,at:Date.now()}));
   } catch { /* No cross-page attribution without tab storage. */ }

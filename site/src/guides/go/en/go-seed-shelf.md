@@ -26,3 +26,23 @@ var books = []Book{
 ## Check your package
 
 Run `go test ./handlers/shelf` in the project root. At this point Go can report `[no test files]` after successfully compiling. We add assertions later. The catalogue is sample data shared by requests; our handlers will only read it.
+
+## What if two URLs point to the same book?
+
+Save this as `handlers/shelf/slug_test.go`. Run `go test ./handlers/shelf -run TestUniqueSlugs`. Give the third book the second book’s slug and run it again. Both books still appear in a list, but a lookup by slug cannot distinguish them. Restore the original slug before continuing.
+
+```go
+package shelf
+
+import "testing"
+
+func TestUniqueSlugs(t *testing.T) {
+    seen := map[string]string{}
+    for _, book := range books {
+        if previous, ok := seen[book.Slug]; ok {
+            t.Fatalf("%s and %s share %q", previous, book.Title, book.Slug)
+        }
+        seen[book.Slug] = book.Title
+    }
+}
+```

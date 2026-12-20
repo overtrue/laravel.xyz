@@ -85,3 +85,11 @@ An `Option` field writes `NULL` when the request leaves it out. HTML forms submi
 Send `{"body": "Revised"}` and the title should be untouched. Send `{"title": ""}` and the title should fail validation. Do not add `Sometimes` to `StoreNote`. The models guide says creation forms should require the fields they always need. `create!` would skip a missing `Sometimes` field and fall through to the database default.
 
 `update!` writes only columns that changed, plus `updated_at`. If nothing changed, it skips the query. After the await, `note` holds the new values in memory.
+
+## Change one variable at a time
+
+Use two accounts and the same starting note for three independent tests. Reload the row from the database after every request. An old title still visible in the page cannot tell you whether the write happened.
+
+1. Have Lin submit a valid `{"body":"Revised"}`. Assert 403 and check the body is still Original.
+2. Send the same edit as Ada, the owner. Expect the new body and the original title Draft. A cleared title points to the update struct. Check Sometimes.
+3. Keep Ada signed in and send `{"title":""}`. Check for a title validation error and an unchanged row. Combining an invalid payload with the wrong account could give a failing request without ever exercising the policy.

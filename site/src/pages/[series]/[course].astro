@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
+import { simulations } from '../../data/labs';
 import CourseCase from '../../components/CourseCase.astro';
 import CourseChallengeLink from '../../components/CourseChallengeLink.astro';
 import { getSeriesCourses, seriesKey, seriesLevel, seriesNames, seriesTitles, type Series } from '../../lib/series';
@@ -47,7 +48,7 @@ const { title, description, prerequisites, outcome, lessons } = course;
             <li>
               <a href={href(`${base}learn/${id}/`)} data-lesson={id}>
                 <span class="lesson-number"><span>{String(data.order).padStart(2, '0')}</span><Icon name="check" size={16}/></span>
-                <span class="guide-detail"><strong>{data.title}</strong><span class="outcome">{data.checkpoint}</span><small><Icon name="clock" size={13}/> {data.minutes} {t('min', '分钟')}</small></span>
+                <span class="guide-detail"><strong>{data.title}</strong><span class="outcome">{data.checkpoint}</span><small>{simulations.some(lab=>lab.lesson===id) && <><Icon name="test" size={13}/> {t('Browser lab','在线实验')} · </>}<Icon name="clock" size={13}/> {data.minutes} {t('min', '分钟')}</small></span>
                 <Icon name="chevron" size={20}/>
               </a>
             </li>

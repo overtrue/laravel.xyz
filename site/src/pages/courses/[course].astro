@@ -1,5 +1,5 @@
 ---
-import { labs } from '../../data/labs';
+import { courseLabs } from '../../data/labs';
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
 import DirectoryCover from '../../components/DirectoryCover.astro';
@@ -45,7 +45,7 @@ const readingMinutes = guides.reduce((sum, guide) => sum + guide.data.minutes, 0
           <li>
             <a href={href(`/learn/${id}/`)} data-lesson={id}>
               <span class="lesson-number"><span>{String(data.order).padStart(2, '0')}</span><Icon name="check" size={16}/></span>
-              <span class="guide-detail"><strong>{data.title}</strong><span class="outcome">{data.checkpoint}</span><small>{labs.some(lab=>lab.lesson===id) && <><Icon name="test" size={13}/> {t('Browser lab','在线实验')} · </>}<Icon name="clock" size={13}/> {data.minutes} {t('min', '分钟')}</small></span>
+              <span class="guide-detail"><strong>{data.title}</strong><span class="outcome">{data.checkpoint}</span><small>{courseLabs.some(lab=>lab.lesson===id) && <><Icon name="test" size={13}/> {t('Browser lab','在线实验')} · </>}<Icon name="clock" size={13}/> {data.minutes} {t('min', '分钟')}</small></span>
               <span class="read-state" data-read-state hidden><Icon name="mark" size={14}/><span class="sr-only">{t('Read','已读')}</span></span>
               <Icon name="chevron" size={20} />
             </a>

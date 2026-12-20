@@ -10,6 +10,10 @@ sources:
   - { label: "Jobs and transactions", url: "https://laravel.com/framework/docs/13.x/queues#jobs-and-database-transactions" }
 ---
 
+If you have not built Taskboard yet, start with the downloadable lab above. Watch the `jobs` count **before** each transaction ends. A count of zero after rollback alone proves very little: an ordinary insert on the same connection could have been rolled back too. The count inside the transaction distinguishes a deferred callback from an early insert.
+
+For the full exercise, first [create Taskboard](/learn/first-project/#local-guide), then [add the reminder column and job](/learn/queue-retries/). Come back once the job class exists.
+
 ## Inspect the database queue
 
 Start with Taskboard's `MarkTaskReminder` job and the `jobs` migration. Set `QUEUE_CONNECTION=database` locally and run `php artisan config:clear`. Keep workers stopped while inspecting the table so the observed count does not change in the background.

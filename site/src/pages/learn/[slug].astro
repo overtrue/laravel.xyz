@@ -6,7 +6,8 @@ import Icon from '../../components/Icon.astro';
 import SaveButton from '../../components/SaveButton.astro';
 import QuickLab from '../../components/QuickLab.astro';
 import LessonLab from '../../components/LessonLab.astro';
-import { labs } from '../../data/labs';
+import Simulation from '../../components/Simulation.astro';
+import { labs, simulations } from '../../data/labs';
 import RequestPractice from '../../components/RequestPractice.astro';
 import TaskPractice from '../../components/TaskPractice.astro';
 import LessonCheckpoint from '../../components/LessonCheckpoint.astro';
@@ -45,7 +46,8 @@ const requestPractice = guide.id === 'laravel-request-lab' || guide.id === 'api-
 const taskPractice = guide.id === 'first-project' || guide.id === 'form-validation' || guide.id === 'api-validated-writes' ? guide.id : undefined;
 const bladePractice = course.id === 'blade-components';
 const lab = labs.find(item=>item.lesson===guide.id);
-const practice = Boolean(requestPractice || taskPractice || bladePractice || lab);
+const simulation = simulations.find(item=>item.lesson===guide.id);
+const practice = Boolean(simulation || requestPractice || taskPractice || bladePractice || lab);
 const { title, description, minutes, sources, checkpoint } = guide.data;
 const path = primaryPathFor(course.id,guide.id);
 const courses = await getCourses(locale);
@@ -83,6 +85,7 @@ const checkpointProps = { lesson:guide.id, course:course.id, prompt:checkpoint }
     <article class:list={['article-layout',{'has-practice':practice,'with-rail-ad':requestLabSlot}]}>
       {practice && <div class="lesson-activity" data-example-lesson={guide.id}>
         {lab && !requestPractice && <LessonLab {lab}/>}
+        {simulation && <Simulation id={simulation.id}/>}
         {bladePractice && <BladeStudio lesson={guide.id}/>}
         {requestPractice && <RequestPractice lesson={requestPractice}/>}
         {taskPractice && <TaskPractice lesson={taskPractice}/>}
@@ -101,6 +104,8 @@ const checkpointProps = { lesson:guide.id, course:course.id, prompt:checkpoint }
             restore();
             activity.addEventListener('change', event => {
               if (radios.includes(event.target)) {
+                // CSS examples work while the progress module is still downloading.
+                if (activity.querySelector('[data-goals][hidden]')) event.target.setAttribute('data-early-choice','');
                 try { sessionStorage.setItem(key,event.target.value); } catch { /* Keep the visible choice. */ }
               }
             });

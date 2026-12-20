@@ -4,7 +4,7 @@ import Icon from '../../components/Icon.astro';
 import SaveButton from '../../components/SaveButton.astro';
 import QuickLab from '../../components/QuickLab.astro';
 import DirectoryCover from '../../components/DirectoryCover.astro';
-import { labs } from '../../data/labs';
+import { courseLabs } from '../../data/labs';
 import { getTools } from '../../data/catalog';
 import { getLocale, localize } from '../../lib/locale';
 
@@ -29,7 +29,7 @@ const description = t('Compare HTTP responses, build commands, write rules and s
     <section class="course-labs" id="course-labs">
       <h2>{t('Experiments from the courses','课程实验室')}</h2>
       <p>{t('Try a change in your browser, then verify the result with the lesson code.','先在浏览器里改一个条件，再用课里的代码验证结果。')}</p>
-      <ul role="list">{labs.map(lab=><li><a href={href('/learn/'+lab.lesson+'/#'+(lab.id==='route'?'request-debugger':'try-it'))}><Icon name="test" size={17}/>{lab[locale]}<Icon name="right" size={16}/></a></li>)}</ul>
+      <ul role="list">{courseLabs.map(lab=><li><a href={href(lab.base+'/learn/'+lab.lesson+'/#'+(lab.id==='route'?'request-debugger':'try-it'))}><Icon name="test" size={17}/>{lab[locale]}<Icon name="right" size={16}/></a></li>)}</ul>
     </section>
     <div class="tool-lab"><QuickLab id="artisan"/></div>
   </div>

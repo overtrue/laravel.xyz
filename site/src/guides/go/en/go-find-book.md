@@ -27,3 +27,23 @@ func Find(slug string) (Book, bool) {
 ## Walk two lookups
 
 Trace `quiet-code` through the loop. The second book matches, so the function returns immediately. Trace `missing`: the loop finishes, and the bool is `false`. A caller can use the same function from a web handler or a Go test without knowing anything about HTTP.
+
+## Check the last book first
+
+Create `handlers/shelf/find_test.go` and run `go test ./handlers/shelf -run TestFindLast`. Move the false return into the loop temporarily, leaving the final return in place. The first book still works, but the last one disappears because the search stops at the first mismatch. Undo the change and run it again.
+
+```go
+package shelf
+
+import "testing"
+
+func TestFindLast(t *testing.T) {
+    last, ok := Find("field-guide")
+    if !ok || last.Title != "Field Guide" {
+        t.Fatalf("last book: %#v, found: %v", last, ok)
+    }
+    if _, ok := Find("missing"); ok {
+        t.Fatal("unknown slug unexpectedly matched")
+    }
+}
+```

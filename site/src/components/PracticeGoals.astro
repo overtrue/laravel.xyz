@@ -39,12 +39,16 @@ const recap = {
     const progress = labProgress(goals);
     const lesson = goals.dataset.goals!;
     const attempt = (index:number) => progress.attempt(goals.querySelector<HTMLElement>('[data-goal="'+index+'"]')?.dataset.stepCode);
+    const examples = lesson==='first-project' ? ['0','2'] : ['1','2'];
+    for (const radio of practice.querySelectorAll<HTMLInputElement>('[data-early-choice]')) {
+      radio.removeAttribute('data-early-choice');
+      attempt(examples.indexOf(radio.value));
+    }
     practice.addEventListener('change',event=>{
       const field = event.target;
       if (!(field instanceof HTMLInputElement || field instanceof HTMLSelectElement)) return;
       if (field.type==='radio') {
-        const values = lesson==='first-project' ? ['0','2'] : ['1','2'];
-        attempt(values.indexOf(field.value));
+        attempt(examples.indexOf(field.value));
       } else if (lesson==='blade-slot' && field.value.trim()) attempt(0);
       else if (lesson==='blade-props') {
         if (field.name==='heading' && field.value.trim()) attempt(0);

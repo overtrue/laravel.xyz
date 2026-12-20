@@ -1,12 +1,54 @@
 ---
 import Icon from './Icon.astro';
-import type { Lab } from '../data/labs';
+import type { Tool } from '../data/catalog';
+import { simulations, type Lab } from '../data/labs';
 import { getLocale, localize } from '../lib/locale';
 
-interface Props { id: Lab['id'] | 'form-lab' }
+interface Props { id: Lab['id'] | Tool['id'] | typeof simulations[number]['id'] }
 const { id } = Astro.props;
 const { t, href } = localize(getLocale(Astro.url.pathname));
+const base = simulations.find(item=>item.id===id)?.base ?? '';
 const exercise = {
+  reserve: {
+    steps:[['win',t('Reserve four','预订四本')],['lose',t('Retry four with one left','剩一本时再订四本')],['guard',t('Try zero','试试订零本')]],
+    recap:t('Zero units never reached SQL. Insufficient stock did. Next, protect a buyer who submits twice.', '订零本时没有执行 SQL，库存不足时执行了。再看看同一笔订单提交两次怎么办。'),
+    lesson:'reservation-idempotency', title:t('Handle a duplicate order','处理重复订单'),
+  },
+  commit: {
+    steps:[['rollback',t('Discard a job','回滚一次')],['queued',t('Put a job on the queue','让任务入队')],['worked',t('Process the reminder','处理提醒')]],
+    recap:t('Commit made the job visible. A separate worker recorded the reminder.', '提交让任务进入队列。另一个进程处理它，写入提醒时间。'),
+    lesson:'queue-overlap-lock', title:t('Handle overlapping jobs','处理任务重叠'),
+  },
+  shelf: {
+    steps:[['match',t('Find two Go books','筛出两本 Go 书')],['nil',t('Produce null','得到 null')],['empty',t('Return [] for music','让 music 返回 []')]],
+    recap:t('Both slices had length zero. Only the initialized one gave the client an array.', '两种切片长度都是零，只有初始化的空切片让客户端拿到了数组。'),
+    lesson:'go-empty-shelf', title:t('Test the empty shelf','验证空书架'),
+  },
+  patch: {
+    steps:[['forbidden',t('Deny another user','拒绝其他用户')],['missing',t('Edit only the body','只改正文')],['blank',t('Reject a blank title','拒绝空标题')]],
+    recap:t('Validation checked the submitted fields. The policy checked who could save them.', '验证检查传入字段，策略决定谁有权保存。'),
+    lesson:'rust-note-tests', title:t('Write a regression test','编写回归测试'),
+  },
+  artisan: {
+    steps:[['missing',t('Reproduce a missing column','复现缺列')],['fixed',t('Save a title','保存标题')]],
+    recap:t('The migration file describes a change. Only an applied migration changes the table.', '迁移文件记录变更，执行迁移才会修改表结构。'),
+    lesson:'first-project', title:t('Build a task list','创建任务清单'),
+  },
+  validation: {
+    steps:[['absent',t('Omit the date key','省略日期键')],['invalid',t('Fail on a blank','让空白校验失败')],['nullable',t('Accept the same blank','让同一空白通过')]],
+    recap:t('Omitting a key and passing null have different effects. Try the same distinction in a form.', '缺少键和传 null 的结果不同。到表单里试试这个区别。'),
+    lesson:'form-validation', title:t('Show a validation error','显示表单错误'),
+  },
+  schedule: {
+    steps:[['early',t('Find a minute that skips','找到不执行的分钟')],['due',t('Match the schedule','命中执行时间')]],
+    recap:t('The server and the task can use different clocks. Now connect the schedule to a real command.', '服务器和任务可以使用不同的时区。接下来把调度接到实际命令上。'),
+    lesson:'schedule-task-reminders', title:t('Schedule a reminder','安排定时提醒'),
+  },
+  'env-check': {
+    steps:[['stale',t('Change the file','改配置文件')],['fresh',t('Refresh a new process','更新新进程的配置')],['restart',t('Update the worker','更新队列进程')]],
+    recap:t('New processes read the current configuration. A long-running worker keeps its boot-time values.', '新进程读取当前配置，常驻进程保留启动时的值。'),
+    lesson:'verify-effective-config', title:t('Inspect runtime settings','检查实际生效值'),
+  },
   route: {
     steps:[['missing_path',t('Find a 404','制造一次 404')],['valid_total',t('Get a total with 200','拿到 200 和总价')]],
     recap:t('You separated a missing route from a bad quantity. Next, return a page from a route.', '你区分了路径错误和参数错误。接下来让路由返回一个页面。'),
@@ -50,7 +92,8 @@ const exercise = {
   </li>)}</ul>
   <div class="recap" data-lab-recap role="status" hidden>
     <p>{exercise.recap}</p>
-    <a class="text-link" data-lab-next href={href('/learn/'+exercise.lesson+'/')}>{exercise.title}<Icon name="right" size={16}/></a>
+    {Astro.url.pathname.includes('/learn/') && <a class="text-link" href="#checkpoint-title">{t('Check this lesson first','先检验本课')}<Icon name="flag" size={15}/></a>}
+    <a class="text-link" data-lab-next href={href(base+'/learn/'+exercise.lesson+'/')}>{exercise.title}<Icon name="right" size={16}/></a>
   </div>
 </div>
 <style>
@@ -62,7 +105,7 @@ const exercise = {
   li[data-done],.recap { color:#226241; }
   .recap { margin-top:10px; padding:14px 16px 6px; background:#eff8f1; border-left:2px solid #39845b; }
   p { margin:0; }
-  .recap a { min-height:44px; color:#195537; }
+  .recap a { margin-right:16px; min-height:44px; color:#195537; }
   @media(prefers-reduced-motion:no-preference) {
     li[data-done] :global(svg:last-child) { animation:tick .24s ease-out; }
     @keyframes tick { from { scale:.65; opacity:0; } }

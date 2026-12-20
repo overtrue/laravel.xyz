@@ -8,3 +8,12 @@ export const labs = [
 ] as const;
 
 export type Lab = typeof labs[number];
+
+export const simulations = [
+  { id:'reserve', lesson:'conditional-stock-update', base:'', en:'Race two orders for five books', zh:'两笔订单抢五本书' },
+  { id:'commit', lesson:'dispatch-after-commit', base:'', en:'Follow a job through a rollback', zh:'追踪回滚后消失的任务' },
+  { id:'shelf', lesson:'go-filter-slice', base:'/go', en:'Go · Compare an empty array with null', zh:'Go · 对比空数组与 null' },
+  { id:'patch', lesson:'rust-note-policy', base:'/rust', en:'Rust · Test who can edit a note', zh:'Rust · 检验谁能修改笔记' },
+] as const;
+
+export const courseLabs = [...labs.map(lab=>({...lab,base:''})), ...simulations];

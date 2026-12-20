@@ -17,6 +17,7 @@ export function labProgress(panel:HTMLElement) {
       }
     } catch { /* Keep working in memory. */ }
     recap.hidden = Boolean(pending());
+    if (!recap.hidden) panel.removeAttribute('data-stuck');
   }
   restore();
   window.addEventListener('pageshow',restore);
@@ -30,10 +31,14 @@ export function labProgress(panel:HTMLElement) {
     trackLab('lab_start',id);
     const step = steps.find(item=>item.dataset.stepCode===code);
     if (!step || step.hasAttribute('data-done')) {
-      if (++misses===3) trackLab('lab_retry',id,pending()!.dataset.stepCode);
+      if (++misses===3) {
+        panel.setAttribute('data-stuck','');
+        trackLab('lab_retry',id,pending()!.dataset.stepCode);
+      }
       return;
     }
     misses = 0;
+    panel.removeAttribute('data-stuck');
     step.setAttribute('data-done','');
     try {
       sessionStorage.setItem(key,steps.filter(item=>item.hasAttribute('data-done')).map(item=>item.dataset.stepCode).join(','));

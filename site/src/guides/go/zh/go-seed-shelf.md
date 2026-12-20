@@ -26,3 +26,23 @@ var books = []Book{
 ## 检查包能否编译
 
 在项目根目录运行 `go test ./handlers/shelf`。此时成功编译后可能显示 `[no test files]`，断言会在后面加入。这份样例书目由不同请求共享，后续处理器都只读取它。
+
+## 两本书用了同一个网址怎么办？
+
+保存到 `handlers/shelf/slug_test.go`，运行 `go test ./handlers/shelf -run TestUniqueSlugs`。把第三本书的 slug 改成第二本的，再跑一次。列表仍然有三本书，按网址却无法区分后两本。继续前记得恢复原来的 slug。
+
+```go
+package shelf
+
+import "testing"
+
+func TestUniqueSlugs(t *testing.T) {
+    seen := map[string]string{}
+    for _, book := range books {
+        if previous, ok := seen[book.Slug]; ok {
+            t.Fatalf("%s and %s share %q", previous, book.Title, book.Slug)
+        }
+        seen[book.Slug] = book.Title
+    }
+}
+```

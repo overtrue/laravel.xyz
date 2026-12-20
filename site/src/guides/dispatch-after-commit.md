@@ -10,6 +10,10 @@ sources:
   - { label: "任务与数据库事务", url: "https://laravel.com/framework/docs/13.x/queues#jobs-and-database-transactions" }
 ---
 
+还没有任务清单项目？先运行上面的下载脚本。注意看每次事务**结束前**的 jobs 数量。只看回滚后为零，无法证明入队被推迟了。同一连接上的普通插入也会随事务回滚。事务内的计数才能帮你发现任务是否提前入队。
+
+要在自己的应用复现，先[创建任务清单](/zh/learn/first-project/#local-guide)，再[添加提醒字段和队列任务](/zh/learn/queue-retries/)。创建好任务类后回到这里。
+
 ## 直接观察数据库队列
 
 沿用 `MarkTaskReminder` 与 jobs 迁移。本地设置 `QUEUE_CONNECTION=database`，执行 `php artisan config:clear`。检查期间先停掉 Worker，避免计数在后台变化。

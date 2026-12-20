@@ -22,7 +22,7 @@ test('course experiments reproduce the PHP, HTTP and SQLite examples in both lan
       const open = slug=>page.goto(origin+prefix+'/learn/'+slug+'/');
       await page.goto(origin+prefix+'/tools/');
       const links = await page.locator('.course-labs a').evaluateAll(list=>list.map(link=>link.href));
-      assert.equal(links.length,6);
+      assert.equal(links.length,10);
       await page.locator('.course-labs a').first().click();
       await page.waitForURL(links[0]);
       await check(/422/);

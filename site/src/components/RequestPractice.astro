@@ -48,7 +48,8 @@ function excerpt(body:object) {
       <p class="explain" id={'response-note-'+i}>{item.why}</p>
     </div>)}
   </fieldset>
-  {firstRoute && <><PracticeGoals lesson="laravel-request-lab"/><a class="text-link" href="#request-debugger">{t('Change the URL and debug a 404','自己改地址，排查 404')} <Icon name="down" size={14}/></a></>}
+  <PracticeGoals {lesson}/>
+  {firstRoute && <a class="text-link" href="#request-debugger">{t('Change the URL and debug a 404','自己改地址，排查 404')} <Icon name="down" size={14}/></a>}
 </section>
 <style>
   .practice { min-width:0; padding:clamp(14px,3vw,28px); border:1px solid var(--line); border-top:3px solid var(--signal); background:var(--surface); }

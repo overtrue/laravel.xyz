@@ -1,0 +1,16 @@
+{
+  "dateRanges": [{"startDate":"27daysAgo","endDate":"today"}],
+  "dimensions": [{"name":"contentGroup"},{"name":"eventName"}],
+  "metrics": [{"name":"eventCount"},{"name":"totalUsers"}],
+  "dimensionFilter": {
+    "andGroup": {
+      "expressions": [
+        {"filter":{"fieldName":"contentGroup","stringFilter":{"matchType":"BEGINS_WITH","value":"lab/"}}},
+        {"filter":{"fieldName":"eventName","inListFilter":{"values":[
+          "lab_start","lab_step","lab_retry","lab_hint","lab_complete","lab_next_lesson"
+        ]}}}
+      ]
+    }
+  },
+  "orderBys": [{"dimension":{"dimensionName":"contentGroup"}}]
+}

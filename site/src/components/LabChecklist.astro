@@ -1,0 +1,70 @@
+---
+import Icon from './Icon.astro';
+import type { Lab } from '../data/labs';
+import { getLocale, localize } from '../lib/locale';
+
+interface Props { id: Lab['id'] | 'form-lab' }
+const { id } = Astro.props;
+const { t, href } = localize(getLocale(Astro.url.pathname));
+const exercise = {
+  route: {
+    steps:[['missing_path',t('Find a 404','制造一次 404')],['valid_total',t('Get a total with 200','拿到 200 和总价')]],
+    recap:t('You separated a missing route from a bad quantity. Next, return a page from a route.', '你区分了路径错误和参数错误。接下来让路由返回一个页面。'),
+    lesson:'first-project', title:t('Render a task list','渲染任务清单'),
+  },
+  stock: {
+    steps:[['receipt',t('Reach 1,447 cents','算出 1,447 分')],['string_units',t('Try units "3" at 399','单价 399，数量填 "3"')],['zero_units',t('Try zero units','把数量改成零')]],
+    recap:t('A zero count is valid. The quoted number fails before arithmetic. Now format the 1,447 cents with a class.', '数量为零合法，字符串在计算前就被拒绝。接下来用一个类格式化这 1,447 分。'),
+    lesson:'composer-autoload-lab', title:t('Load the Money class','加载 Money 类'),
+  },
+  composer: {
+    steps:[['root_class',t('Load Workshop\\Money','加载 Workshop\\Money')],['nested_class',t('Load Billing\\Money','加载 Billing\\Money')]],
+    recap:t('Both calls print 14.47. Use the same prefix rule to find App\\Models\\Task in a Laravel project.', '两次调用都输出 14.47。试着用相同的前缀规则在 Laravel 项目里找到 App\\Models\\Task。'),
+    lesson:'first-project', title:t('Build your first model','创建第一个模型'),
+  },
+  queries: {
+    steps:[['null_keys',t('Try no project links','取消全部项目关联')],['titles_only',t('Hide names with links present','保留关联，隐藏项目名')]],
+    recap:t('A relationship can exist without being used. The next question is which index serves the list query.', '有关联不代表页面需要它。接下来看看哪条索引能帮到清单查询。'),
+    lesson:'explain-composite-index', title:t('Read a query plan','读懂查询计划'),
+  },
+  assertions: {
+    steps:[['catch_all',t('Catch all three bugs','找出三个问题')],['miss_duplicate',t('Leave only the duplicate undetected','只漏掉重复写入')]],
+    recap:t('A title check proves existence. A count check catches duplicates. Now test the exact title length the form promises.', '标题断言证明存在，数量断言排除重复。接下来验证表单承诺的标题长度。'),
+    lesson:'validation-boundary-tests', title:t('Test the length boundary','测试长度边界'),
+  },
+  pages: {
+    steps:[['insert',t('Repeat an ID after insertion','插入后找到重复 ID')],['remove',t('Skip an ID after deletion','删除后找到遗漏 ID')]],
+    recap:t('The cursor followed the last ID instead of a row position. Next, protect a write when two readers see the same stock.', '游标跟随最后一个 ID。接下来看看两个人同时读到库存时，如何避免重复扣减。'),
+    lesson:'conditional-stock-update', title:t('Handle competing writes','处理并发写入'),
+  },
+  'form-lab': {
+    steps:[['valid_html',t('Get a success redirect','触发成功跳转')],['invalid_html',t('Get an error redirect','触发错误跳转')],['invalid_json',t('Find the JSON error','找到 JSON 错误')],['valid_json',t('Return 201','返回 201')]],
+    recap:t('You found two different 302 responses. Now put the message next to the input so the user can fix it.', '你已经分清两种 302 响应。现在把错误放到输入框旁，让用户知道该改哪里。'),
+    lesson:'form-validation', title:t('Build the Blade form','实现 Blade 表单'),
+  },
+}[id];
+---
+<div class="checklist" data-experiment={id} hidden>
+  <ul role="list">{exercise.steps.map(([code,label])=><li data-step-code={code}>
+    <Icon name="station" size={16}/><Icon name="check" size={16}/>{label}
+  </li>)}</ul>
+  <div class="recap" data-lab-recap role="status" hidden>
+    <p>{exercise.recap}</p>
+    <a class="text-link" data-lab-next href={href('/learn/'+exercise.lesson+'/')}>{exercise.title}<Icon name="right" size={16}/></a>
+  </div>
+</div>
+<style>
+  .checklist { margin-block:15px; font-size:.9rem; line-height:1.5; }
+  ul { display:flex; flex-wrap:wrap; gap:6px 20px; padding:0; }
+  li { display:flex; align-items:center; gap:6px; }
+  li :global(svg) { flex:none; }
+  li:not([data-done]) :global(svg:last-child),li[data-done] :global(svg:first-child) { display:none; }
+  li[data-done],.recap { color:#226241; }
+  .recap { margin-top:10px; padding:14px 16px 6px; background:#eff8f1; border-left:2px solid #39845b; }
+  p { margin:0; }
+  .recap a { min-height:44px; color:#195537; }
+  @media(prefers-reduced-motion:no-preference) {
+    li[data-done] :global(svg:last-child) { animation:tick .24s ease-out; }
+    @keyframes tick { from { scale:.65; opacity:0; } }
+  }
+</style>

@@ -1,4 +1,5 @@
 ---
+import LabChecklist from './LabChecklist.astro';
 import Icon from './Icon.astro';
 import { getLocale, localize } from '../lib/locale';
 const { t, href } = localize(getLocale(Astro.url.pathname));
@@ -54,6 +55,7 @@ const outcomes = [
     </div>
   </div>
 </section>
+<LabChecklist id="form-lab"/>
 <article class="notes">
   <aside>
     <span class="headline"><Icon name="test" size={18}/> Laravel 13.48.0</span>
@@ -76,13 +78,16 @@ const outcomes = [
   </div>
 </article>
 <script>
+  import { labProgress } from '../scripts/lab-progress';
+  const progress = labProgress(document.querySelector<HTMLElement>('[data-experiment=form-lab]')!);
   const lab = document.querySelector<HTMLElement>('[data-tool=form-lab]')!;
   const form = lab.querySelector('form')!;
-  function updateLab() {
+  function updateLab(event?:Event) {
     const values = new FormData(form);
     const input = values.get('title');
     const valid = input === 'valid' || input === 'limit';
     const key = (valid ? 'valid-' : 'invalid-') + values.get('format');
+    if (event?.type==='change') progress.attempt(key.replace('-','_'));
     for (const row of lab.querySelectorAll<HTMLElement>('[data-response]')) row.hidden = row.dataset.response !== key;
     for (const row of lab.querySelectorAll<HTMLElement>('[data-input],[data-reason]')) {
       row.hidden = (row.dataset.input ?? row.dataset.reason) !== input;

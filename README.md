@@ -49,6 +49,25 @@ npm run build
 | 5–6 · 用表单保存任务 | `web/beginner` | `form-validation` | `lesson_start` → `lesson_complete` |
 | 7 · 进入 API 进阶 | `api/builder` | `api-resource-pagination` | `lesson_start` |
 
+## 实验完成和续学
+
+在 GA4「探索 → 自由形式」中，把「内容组」放到行、「事件名称」放到列、「事件数」放到值。筛选以 `lab/` 开头的内容组。实验汇总行形如 `lab/stock`，步骤行形如 `lab/stock/string_units`。使用[内置内容组](https://developers.google.com/analytics/devguides/reporting/data/v1/api-schema)即可查看，无需等待自定义维度生效。各事件只发送固定编号，不包含学习者输入的文本或代码。
+
+| 事件 | 如何解读 |
+| --- | --- |
+| `lab_start` | 第一次操作实验。初始演示、刷新、重置和恢复进度不计入 |
+| `lab_step` | 首次达成这个目标，允许任意顺序 |
+| `lab_retry` | 连续三次提交或切换条件都没达成新目标，标记清单里第一个未完成目标 |
+| `lab_hint` | 主动展开实验示例时的第一个未完成目标。也可以先看示例再操作 |
+| `lab_complete` | 达成全部目标。与手动标记课时完成分开计算 |
+| `lab_next_lesson` | 同一标签页内，最近完成实验后的 30 分钟内，下一次打开的不同未完成课时是实验推荐课或当时路线的下一课。用来源实验分组，目标课时是 `next_lesson_id` |
+
+优先看新手的 `laravel-request-lab`（数量预览）、`route`（路由排错）、`first-project`（Blade 清单）和 `form-validation`（表单）。其他实验包括 `stock`、`composer`、`queries`、`assertions`、`pages`、`form-lab`，以及用课时名标识的两项 API 和三项 Blade 组件练习。对比每个实验的完成数 / 开始数、续学数 / 完成数，再结合各步达成数、反复尝试和查看示例的位置排查。练习中的预期错误也可以是成功目标。重试只是排查线索，不代表已经放弃。
+
+也可以在 [GA4 Data API Explorer](https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1beta/properties/runReport?apix=true#try-it) 使用本站数字资源 ID 和[近 28 天报表模板](reports/lab-progress.json)，把返回的 JSON 保存为 `response.json`，在仓库根目录执行 `node reports/lab-summary.mjs < response.json`。第一张表按续学率排序，第二张按重复尝试数排序。只计有事件的行。模板还保留各行用户数供核对。
+
+这些比例按同一时间范围内的事件数估算，同一标签页按实验、事件和步骤去重。中英文共用编号。换标签页、跨统计周期或拦截统计都会影响结果，人数少时请同时看分母。分母为零或分子超过分母时显示「—」。如需按所选路线而非实验分组，再注册 `learning_path`、`lab_id`、`lab_step` 和 `next_lesson_id` 为事件级自定义维度。
+
 ## AdSense
 
 正式站提供 `ads.txt` 和首页验证标签。每篇教程最多展示一个广告。常规教程的 `ADSENSE_GUIDE_SLOT` 位于参考文档后。请求实验课用 `ADSENSE_REQUEST_LAB_SLOT`，在 1024px 及以上的屏幕上放在右侧目录下方，窄屏放回文末。两个单元的 ID 在 `site/.env.production` 中。站点通过审核并配置适用地区的认证 CMP 后，在 `site/` 下运行 `ADSENSE_ENABLED=true npm run deploy:production` 开启投放。 [站点验证](https://support.google.com/adsense/answer/7584263) · [展示广告单元](https://support.google.com/adsense/answer/9274025) · [认证 CMP](https://support.google.com/adsense/answer/13554116)

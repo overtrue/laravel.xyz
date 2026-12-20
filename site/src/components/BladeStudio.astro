@@ -1,4 +1,5 @@
 ---
+import PracticeGoals from './PracticeGoals.astro';
 import Icon from './Icon.astro';
 import { getLocale, localize } from '../lib/locale';
 interface Props { lesson:string }
@@ -27,6 +28,7 @@ const initial = t('Task added.','已添加任务。');
     {styles && <code data-classes></code>}
   </div>
   <p class="brief">{slots ? t('Type a new message. Only the first notice changes.', '换一条正文，观察哪个提示框发生了变化。') : styles ? t('Switch off compact spacing. Which class disappears?', '关闭紧凑布局，看看少了哪个类。') : t('Clear the heading to see its fallback, then change the tone.', '清空标题看看默认值，再切换消息类型。')}</p>
+  <PracticeGoals lesson={slots ? 'blade-slot' : styles ? 'blade-attributes' : 'blade-props'}/>
 </section>
 <script>
   import { getLocale,localize } from '../lib/locale';

@@ -1,4 +1,5 @@
 ---
+import LabChecklist from './LabChecklist.astro';
 import Icon from './Icon.astro';
 import type { Lab } from '../data/labs';
 import { getLocale, localize } from '../lib/locale';
@@ -78,6 +79,7 @@ const guide = {
       {id==='queries' && <div class="bars">{['lazy','with'].map(label=><div><span>{label}</span><i/></div>)}</div>}
     </div>
     <p class="why"></p>
+    <LabChecklist {id}/>
     <div class="actions"><button type="reset">{t('Reset','重置')}</button><a href="#local-guide">{t('Verify locally','本地验证')} <Icon name="down" size={15}/></a></div>
   </form>
   <details><summary>{t('Walk through one example','看一个完整示例')}</summary><p>{guide[1]}</p></details>

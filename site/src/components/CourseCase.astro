@@ -1,0 +1,99 @@
+---
+import type { CourseId } from '../data/courses';
+import type { GoCourseId } from '../data/go';
+import type { RustCourseId } from '../data/rust';
+import { getLocale, localize } from '../lib/locale';
+import Icon from './Icon.astro';
+interface Props { id:CourseId | GoCourseId | RustCourseId }
+const { id } = Astro.props;
+const { t } = localize(getLocale(Astro.url.pathname));
+const [question,check] = {
+  'php-composer': [
+    t('The quote works with ?units=3. Why does the inventory script reject {"units":"3","unit_cents":399}?','报价用 ?units=3 能成功，库存脚本为什么拒绝 {"units":"3","unit_cents":399}？'),
+    t('Inspect get_debug_type($row[\'units\']) just after decoding. The JSON quotes produce a string. The inventory function calls is_int before doing arithmetic. The route accepts integer-shaped query text and casts it after validation. Remove only the quotes around 3 and check that this single row contributes 1,197 cents.', '解码后立即看 get_debug_type($row[\'units\'])。JSON 里的引号让 3 变成了字符串，库存函数在计算前先检查 is_int。路由允许符合整数格式的查询文本通过验证，随后再转换。只去掉 3 两边的引号，确认这一行贡献 1,197 分。')],
+  taskboard: [
+    t('The task exists in SQLite but has vanished from the page. Did the form lose it?', 'SQLite 里有记录，清单却看不见。是表单把任务弄丢了吗？'),
+    t('In a practice database add 21 distinct titles. Compare the oldest ID with the IDs returned by latest(\'id\')->limit(20). The oldest is outside the view. Confirm it with Task::find($id) before resubmitting. For a growing list, make the older rows reachable with pagination.', '在练习库里添加 21 个不同标题。记下最早的 ID，对比 latest(\'id\')->limit(20) 返回的 ID。最早一条在显示范围之外。重新提交前用 Task::find($id) 查证。清单变长后，可以用分页让读者找回旧任务。')],
+  'blade-components': [
+    t('Two notices show the same heading. How do you find which value is shared?', '两个提示框的标题总是相同，怎么找到共用的值？'),
+    t('Give the first use a named heading slot containing “Saved” and omit that slot on the second. Change only the first body. Expect the second notice to keep its fallback. If both headings change, inspect references to the parent variable inside the component.', '第一次调用传入内容为「已保存」的 heading 插槽，第二次省略它。只改第一个正文。第二个标题应该仍用默认值。如果两处一起变，检查组件内是否直接引用了父页面的变量。')],
+  'rest-api': [
+    t('A client sends done=true. Can a 201 response prove that the task was completed?', '客户端传了 done=true。返回 201 就表示任务完成了吗？'),
+    t('Create a uniquely named task, keep its returned ID and look up that row. In this endpoint only the validated title is written. Compare the stored done flag with the response. If only the response differs, inspect the resource transformation before changing validation.', '创建一条标题唯一的任务，记下返回的 ID，查出对应记录。这个接口只写入验证后的标题。把库里的 done 和响应对照。如果只有响应不同，先检查资源转换，再决定是否修改验证。')],
+  eloquent: [
+    t('Two buyers each see one unit left. Which observation proves that only one sale succeeded?', '两个买家都看到库存为一。如何证明只有一笔购买成功？'),
+    t('On a disposable row, run the same conditional decrement twice without restocking. Record the affected row count for each write. Expect 1 then 0. A final stock of zero alone cannot tell you whether both callers were told they succeeded.', '对一条练习记录连续执行两次相同的条件扣减，中途不补货。记录每次影响的行数，预期先为 1 再为 0。只看最终库存为零，无法判断两个调用者是否都收到了成功提示。')],
+  'api-access': [
+    t('The owner can edit a task. Does that prove the ownership check works?', '所有者能编辑任务，能证明归属检查有效吗？'),
+    t('Use two test accounts with the same update ability. Keep the target task and body fixed, change only the caller. Expect the other account to get 403. Reload the row and compare the original title. An error sent after an update would still fail this check.', '准备两个都有更新权限的测试账号。固定请求内容和目标任务，只切换调用者。另一个账号应该收到 403。重新读取记录并对比原始标题。如果先修改再返回错误，这一步就能发现。')],
+  'async-work': [
+    t('The scheduler reports success. Why is the reminder timestamp still empty?', '调度执行成功，提醒时间为什么还是空的？'),
+    t('Use the database queue in a practice app. Stop its worker, invoke the command once and inspect the waiting job. Start the worker for one job and read the task again. This separates a successful dispatch from a successful handler run.', '在练习项目中使用数据库队列。暂停本地消费者，执行一次命令并查看待处理任务。启动消费者处理一条，再查提醒时间。这样能分别验证派发和处理两个环节。')],
+  'automated-tests': [
+    t('The dispatch test passes even after you remove the handler’s write. What did the test prove?', '删掉处理函数的写入逻辑，派发测试依然通过。它究竟验证了什么？'),
+    t('A queue fake records the job without executing it. Keep that test and add a second one that calls the handler, reloads the row and captures its timestamp. Advance the test clock, run it again and compare. A changed time exposes a retry bug.', '模拟队列记录了任务，但没执行它。保留派发测试，另写测试调用处理函数，重新读取记录并保存时间戳。推进测试时钟后再跑一次。如果时间变了，就发现了重试问题。')],
+  'deploy-operate': [
+    t('New web requests see a setting but queued work still sees the old value. What would you compare?', '新网页请求已经读到新配置，队列却仍然读到旧值。该比较什么？'),
+    t('Use a harmless release label in a local rehearsal. Read it in a fresh command and inside a running worker. Rebuild the config cache and compare again. Restart just the practice worker. If that closes the gap, add worker reload and a post-deploy job check to the release notes.', '在本地用一个无敏感信息的版本标签演练。分别从新命令和常驻消费者读取它。重建配置缓存后比较，然后只重启练习消费者。如果这一步消除了差异，把重载消费者和验证队列任务写进发布清单。')],
+  'reservation-capstone': [
+    t('The response disappeared after checkout. Is it safe to issue a new request ID?', '结账后没收到响应，可以换个请求 ID 再提交吗？'),
+    t('Repeat the original ID and payload first. Record the reservation ID, remaining units and number of outbox rows. All three should stay stable on replay. Now change only the quantity with the same key. Expect 409. A fresh key would represent a new purchase.', '先用原 ID 和原参数重试。记录预约 ID、剩余库存和发件箱行数，重放后这三项都应不变。再保留原 ID，只改数量，预期得到 409。换用新 ID 会代表一笔新购买。')],
+  'go-start': [
+    t('You rename the project folder and imports stop resolving. Which name matters?', '改了项目目录名后导入失败，该检查哪个名字？'),
+    t('Run go list -m at the project root. Compare its output with the start of your local import paths. The module name can remain app inside a folder called reading-room. Undo any folder-based import edits and run go test ./... again.', '在根目录运行 go list -m。对照结果和本地导入路径的开头。目录叫 reading-room，模块仍可以叫 app。撤销仅因目录改名而做的导入修改，再跑 go test ./...。')],
+  'go-catalog': [
+    t('The response has three objects but every title is blank in the client. Where do you look?', '响应有三个对象，前端标题却都为空。先看哪里？'),
+    t('Read the first raw JSON object before debugging the loop. If the key is Title, compare the struct tag with the client’s title lookup. If the key is absent altogether, verify the Go field is exported. Test the exact key as well as the array length.', '先看原始 JSON 的第一项。如果键是 Title，对比结构体标签和客户端读取的 title。如果完全没有这个键，检查 Go 字段是否导出。测试时除了数组长度，也断言实际键名。')],
+  'go-lookup': [
+    t('A missing slug returns the first book. How do you narrow down the mistake?', '不存在的书籍标识却返回第一本，怎么缩小范围？'),
+    t('Call Find with quiet-code, then with missing. Check the boolean before looking at the book. If it is false on the second call, inspect whether the HTTP handler exits on the miss. If both are true, check the loop and its default return.', '分别用 quiet-code 和 missing 调用 Find。先看布尔值，再看书。如果第二次是 false，检查处理函数在未命中时是否直接返回。如果两次都是 true，检查循环和默认返回值。')],
+  'go-filter': [
+    t('Filtering by Go works. Clearing the filter still shows two titles. What changed?', '筛选 Go 时正确，清除条件后却仍然只有两本。什么变了？'),
+    t('Run three reads in one test, unfiltered, Go only and unfiltered again. Expect lengths 3, 2, 3. Check the title order as well. If the source changed, build the result in a fresh slice so filtering does not overwrite the catalogue.', '在同一个测试中依次读取全部、仅 Go、再次全部，长度应为 3、2、3。也要对比书名顺序。如果原数据变了，用新的切片收集结果，避免覆盖原书目。')],
+  'go-input': [
+    t('The preview accepts First Light twice. How many books should a refresh show?', '连续两次预览 First Light，刷新后书架应该有几本？'),
+    t('Fetch the catalogue before and after both previews. Compare the ordered slugs. The exercise formats a nomination without saving it, so the same three books should remain. An extra slug means the preview has acquired a write side effect.', '预览前后各读取一次书目，按顺序比较标识。这个练习只整理提名内容，不保存数据，因此仍应是原来的三本。多出的标识说明预览意外执行了写入。')],
+  'go-page': [
+    t('A topic works until someone opens the shared link. What did the original tab remember?', '筛选在自己的标签页里正常，分享后却失效。原标签页记住了什么？'),
+    t('Copy the filtered address into a fresh tab. Check its topic query, then compare the Inertia topic prop and visible input. A missing query points to the form. A correct query with a blank prop points to the server. A correct prop with a blank field points to React state.', '把筛选后的地址复制到新标签页。先看 topic 参数，再核对 Inertia 的 topic 属性和输入框。没有参数就查表单，参数正确但属性为空就查服务端，属性正确但输入框为空就查 React 状态。')],
+  'go-ship': [
+    t('The build passes but an empty topic crashes the shelf. Which response should the smoke test keep?', '构建通过，筛选无结果时书架却报错。冒烟测试该保留什么？'),
+    t('Use a topic absent from the fixture and save the raw response. Check for 200 and an empty JSON array. A null body and [] can both look like zero results in a length-only test. Open the built page too and check that its empty message appears.', '使用样本中没有的主题，保留原始响应。检查 200 和空 JSON 数组。只测长度时，null 和 [] 都容易被当成零条结果。也要打开构建后的页面，确认显示空状态提示。')],
+  'rust-start': [
+    t('A new greeting compiles, yet the browser still shows yesterday’s text. Is the build enough evidence?', '问候语编译成功，浏览器却仍显示昨天的文字。构建成功够吗？'),
+    t('Put a distinctive word in the greeting, wait for the local rebuild and request the exact route from a second terminal. Compare the address with the active server. A successful build proves the code compiled. Only the response proves which process served this request.', '给问候语加一个容易识别的词，等本地重建完成，再从第二个终端请求对应路由。核对地址和运行中的服务。构建成功只证明能编译，响应才能验证这次请求由哪个进程处理。')],
+  'rust-http': [
+    t('The same URL redirects for one visitor and returns 404 for another. Which check ran first?', '同一个地址，有人被重定向，有人收到 404。哪个检查先执行？'),
+    t('In the practice app compare a guest and a signed-in request for the same missing record. Inspect the first response before following redirects. A guest redirect can happen in middleware before record lookup. Repeat with a known record to isolate the lookup.', '在练习项目里用游客和已登录账号访问同一条不存在的记录。先看首次响应。游客可能在查记录之前就被中间件重定向。换成已知存在的记录再比较，单独验证查询环节。')],
+  'rust-records': [
+    t('The note has a user ID. Why can rendering its author still fail?', '笔记已经有用户 ID，为什么显示作者仍会失败？'),
+    t('Fetch the same note twice in separate tests. Load Note::user explicitly in one and leave it unloaded in the other. Compare access to the ID with access to the related user. A stored foreign key alone does not put the author object in memory.', '在两个独立测试里读取同一条笔记。一次显式加载 Note::user，另一次不加载。分别访问 ID 和关联用户。表里有外键，不等于内存里已有作者对象。')],
+  'rust-access': [
+    t('An author edits a title and the note body disappears. What did the client actually send?', '作者只改了标题，笔记正文却消失了。客户端实际发了什么？'),
+    t('Create a note with a distinctive body. Submit a title-only PATCH, reload and compare the body byte for byte. Repeat with an explicitly empty body. Missing and empty carry different intentions. Inspect how the handler builds its update from present fields.', '先写一段容易识别的正文。PATCH 请求只传标题，重新读取，逐字核对正文。再显式传空正文。字段缺失和空值表达不同意图，检查处理函数是否只更新了实际传入的字段。')],
+  'rust-pages': [
+    t('The profile renders instantly but notes never appear. Is the list empty or still loading?', '个人资料立刻出现，笔记却一直不见。是列表为空还是仍在加载？'),
+    t('Use a fixture with one known note. Inspect the initial page response and the later deferred request separately. If the second response contains the title, check the prop name used by the component. An absent second request points to how the deferred group is wired.', '用一条已知笔记做样本。把首屏响应和后续延迟请求分开看。如果第二个响应已有标题，核对组件读取的属性名。如果根本没有第二次请求，检查延迟属性组的连接方式。')],
+  'rust-work': [
+    t('The worker searched for a note that was never saved. Which two timelines should you draw?', '消费者查找了一条从未保存的笔记。应该画哪两条时间线？'),
+    t('Mark insert, dispatch and commit on one line. On the other, mark when the worker reads the ID. Repeat with a rollback. A dispatch tied to a successful commit should produce one job for the committed note and none for the rolled-back one.', '第一行标出插入、派发和提交，第二行标出消费者读取 ID 的时刻。再做一次回滚。让派发依赖提交成功后，成功提交的笔记应产生一个任务，回滚时不产生任务。')],
+  'rust-ship': [
+    t('The guest test passes, but nobody has tested an invalid title. Can one request cover both?', '游客测试已经通过，但还没验证无效标题。一次请求能覆盖两者吗？'),
+    t('Keep the guest redirect test. In a second test sign in, ask for JSON and send a blank title. Check for a 422 and a title error. Otherwise an early authentication redirect can keep the test from reaching the validator at all.', '保留游客重定向测试。第二个测试先登录，请求 JSON 并发送空标题，检查 422 和标题错误。否则认证阶段的提前重定向可能让测试根本没走到验证器。')],
+}[id];
+---
+<section class="case">
+  <h2><Icon name="test" size={17}/>{t('Debugging exercise','排错练习')}</h2>
+  <p>{question}</p>
+  <details>
+    <summary>{t('How to check your answer','查看验证方法')}</summary>
+    <p>{check}</p>
+  </details>
+</section>
+<style>
+  .case { margin:24px 0; padding:18px clamp(14px,2vw,22px); border-left:3px solid var(--signal); background:var(--wash); overflow-wrap:anywhere; }
+  h2 { display:flex; gap:7px; align-items:center; font:560 .95rem/1.4 var(--display); }
+  p { margin:8px 0 0; line-height:1.6; }
+  summary { cursor:pointer; color:var(--accent); font-size:.9rem; font-weight:550; padding:14px 0 4px; }
+  details p { margin-top:4px; font-size:.94rem; }
+</style>

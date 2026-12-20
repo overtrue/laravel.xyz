@@ -54,7 +54,7 @@ const states = [
       <details><summary>{t('Submit “Read the next chapter”','提交「读下一章」')}</summary><p>{api ? t('201 · The response includes the new title and done: false.','201 · 响应包含新标题，done 为 false。') : t('The list now shows one task, “Read the next chapter”.','清单出现一条名为「读下一章」的任务。')}</p></details>
     </div></noscript>
   </>}
-  {lesson !== 'api-validated-writes' && <PracticeGoals {lesson}/>}
+  <PracticeGoals {lesson}/>
 </section>
 <script>
   import { getLocale, localize } from '../lib/locale';

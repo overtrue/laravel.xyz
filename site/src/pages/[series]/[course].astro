@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
+import CourseCase from '../../components/CourseCase.astro';
 import CourseChallengeLink from '../../components/CourseChallengeLink.astro';
 import { getSeriesCourses, seriesKey, seriesLevel, seriesNames, seriesTitles, type Series } from '../../lib/series';
 import { getLocale, localize } from '../../lib/locale';
@@ -52,6 +53,7 @@ const { title, description, prerequisites, outcome, lessons } = course;
             </li>
           ))}
         </ol>
+        <CourseCase id={course.id}/>
         <CourseChallengeLink id={course.id} to={`${base}challenges/${course.id}/`} answerKey={seriesKey(course.id)}/>
       </div>
     </div>

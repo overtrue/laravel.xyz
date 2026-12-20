@@ -7,6 +7,7 @@ import { courseArtwork } from '../../data/artwork';
 import { getCourses, type Course } from '../../lib/site';
 import SaveButton from '../../components/SaveButton.astro';
 import { levels, coursePath } from '../../data/courses';
+import CourseCase from '../../components/CourseCase.astro';
 import CourseChallengeLink from '../../components/CourseChallengeLink.astro';
 import { getLocale, localize } from '../../lib/locale';
 
@@ -50,7 +51,8 @@ const readingMinutes = guides.reduce((sum, guide) => sum + guide.data.minutes, 0
             </a>
           </li>
         ))}
-      </ol><CourseChallengeLink id={course.id}/></div>
+      </ol><CourseCase id={course.id}/>
+        <CourseChallengeLink id={course.id}/></div>
     </div>
   </div>
 </Base>

@@ -6,23 +6,6 @@ import type { Section } from '../data/catalog';
 const { section } = Astro.props as {section:Section};
 const { t, href } = localize(getLocale(Astro.url.pathname));
 const guides = {
-  resources: {
-    title:t('What are you trying to fix?','你遇到了什么问题？'),
-    items:[
-      [t('A form reloads but nothing appears','表单刷新了，清单里却没多一条记录'),
-       t('Find the POST in the Network panel. A 200 on the following GET only confirms that the list loaded. Compare an empty title and a valid one, then check the session error and the database separately.','在网络面板里找到 POST。后续 GET 的 200 只能说明列表加载成功。先后提交空标题和正常标题，分别检查会话里的错误和数据库里的记录。'),
-       '/tools/form-lab/',t('Compare responses','对比两次响应')],
-      [t('Opening a longer list makes the page slow','清单越长，页面越慢'),
-       t('Load one task, then twenty, and count the queries for projects. One extra lookup for each row points to a relationship loaded inside the loop. Repeat with eager loading and compare the counts.','分别加载一条和二十条任务，记录查询项目的次数。若每多一行就多一次查询，很可能是循环中才加载关联。改为预加载，再比较查询次数。'),
-       '/learn/eager-loading/',t('Measure the queries','测量查询次数')],
-      [t('The API repeats tasks across pages','翻页时重复看到同一条任务'),
-       t('Record the last ID on page one. Insert a newer task before fetching page two. An offset now refers to a different row. Try a cursor with a unique ordering key and check whether that ID appears again.','记下第一页最后一个 ID，插入一条更新的任务，再取第二页。原来的偏移量现在指向了另一行。用唯一排序键做游标分页，看看那个 ID 还会不会出现。'),
-       '/learn/cursor-pagination-lab/',t('Run the pagination exercise','做分页实验')],
-      [t('A queued reminder cannot find its task','提醒任务找不到刚创建的记录'),
-       t('Draw the order of insert, dispatch and commit. A separate worker can run between dispatch and commit. Move dispatch after commit and also check what happens when the transaction rolls back.','写下插入、派发、提交的先后顺序。独立的队列进程可能在事务提交前就开始工作。把派发推迟到提交之后，再验证事务回滚时是否仍会派发。'),
-       '/learn/dispatch-after-commit/',t('Test the transaction','验证事务时序')],
-    ],
-  },
   jobs: {
     title:t('Build a portfolio from one small feature','用一个小功能做出可验证的作品'),
     items:[
@@ -73,7 +56,7 @@ const guides = {
     ],
   },
 };
-const guide = section === 'stars' ? null : guides[section];
+const guide = section === 'stars' || section === 'resources' ? null : guides[section];
 ---
 {guide && <section class="field-guide" aria-labelledby="guide-title">
   <h2 id="guide-title">{guide.title}</h2>

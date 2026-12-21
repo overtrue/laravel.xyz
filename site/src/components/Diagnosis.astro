@@ -1,0 +1,134 @@
+---
+import Icon from './Icon.astro';
+import { getLocale, localize } from '../lib/locale';
+import { docs } from '../data/catalog';
+
+const { t, href } = localize(getLocale(Astro.url.pathname));
+const cases = [
+  {
+    id:'redirect', title:t('The page reloads but my task is missing','提交表单后，清单里没有新任务'),
+    trace:'POST /tasks → 302\nGET /tasks → 200\nsession.errors.title → required',
+    question:t('What does the 200 prove?', '这次 200 证明了什么？'),
+    options:[t('The task was saved','待办保存成功'),t('The list loaded','清单加载成功')], correct:1,
+    reason:t('The GET succeeded. The POST sent the browser back with a title error. A successful save can also redirect. Test both submissions and compare the row count after each.', '成功的是 GET。POST 把标题错误放进会话后跳回表单。保存成功也可能跳转，分别提交空标题和有效标题，检查两次请求后的行数。'),
+    path:'/tools/form-lab/', action:t('Compare both redirects','对比两次跳转'), ref:'validation',
+  },
+  {
+    id:'method', title:t('My new endpoint returns 405','新接口返回 405'),
+    trace:'POST /lab/estimate?units=2 → 405\nAllow: GET, HEAD',
+    question:t('Which single change should you try first?', '先单独改哪一项？'),
+    options:[t('Use GET','改用 GET'),t('Rename units','给 units 改名')],correct:0,
+    reason:t('The path matched, but this route reads a price estimate. Send GET with the same path and units. Only then change the parameter name to see a validation error.', '路径已经匹配，但这个路由用于读取报价。先用原路径和数量改发 GET。成功后再改参数名，观察验证失败的结果。'),
+    path:'/learn/laravel-request-lab/#request-debugger',action:t('Trace the request','跟踪请求'), ref:'routing',
+  },
+  {
+    id:'queries',title:t('Longer lists load slowly','清单越长，页面越慢'),
+    trace:'1 task  →  2 SQL queries\n20 tasks → 21 SQL queries\n20 × select * from projects where id = 7',
+    question:t('Which measurement isolates the extra work?', '怎样找出多余的工作？'),
+    options:[t('Time a new CSS build','测一次 CSS 构建时间'),t('Hide project names and recount','隐藏项目名再数查询')],correct:1,
+    reason:t('One task query plus a repeated lookup per model suggests lazy loading in the loop. Remove access to the relation. If the count drops to one, restore the names with eager loading and expect two queries in this example.', '一次清单查询加上每行一次的查找，说明循环里可能触发了延迟加载。去掉关联访问后若只剩一次，再通过预加载恢复项目名，本例应有两次查询。'),
+    path:'/learn/eager-loading/#try-it',action:t('Count SQL statements','数一数 SQL'), ref:'eloquent-relationships',
+  },
+  {
+    id:'offset',title:t('A task appears twice across pages','翻页时看到了重复的任务'),
+    trace:'ORDER BY id DESC · LIMIT 2\npage 1 → [8, 7]\nINSERT id = 9\nOFFSET 2 → [7, 6]',
+    question:t('Which condition resumes just after the last item?', '哪个条件能从上一页末项之后继续？'),
+    options:['id < 7','id <= 7'],correct:0,
+    reason:t('The insert shifted the offsets. ID 7 already appeared on page one, so the upper bound must exclude it. With this unique ordering key the next pair is 6 and 5. Try deleting a row as well.', '插入让偏移位置发生变化。上一页已包含 7，边界必须排除它。按此唯一键排序，下一页应是 6 和 5。再试一次删除操作。'),
+    path:'/learn/cursor-pagination-lab/#try-it',action:t('Replay the insert','重放插入操作'), ref:'pagination',
+  },
+  {
+    id:'commit',title:t('A worker cannot find the new task','队列进程找不到新待办'),
+    trace:'10:00:01  BEGIN → INSERT task 42\n10:00:02  Redis → worker → task 42 missing\n10:00:03  COMMIT',
+    question:t('What guarantees the worker waits for the commit?', '怎样确保提交后才派发？'),
+    options:[t('Delay by one second','延迟一秒'),'afterCommit()'],correct:1,
+    reason:t('The worker uses another database connection. No fixed delay knows how long the transaction will take. Defer dispatch until commit and verify that rollback discards it.', '队列进程使用另一个数据库连接。固定延迟无法预知事务何时结束。让任务等到提交后再入队，并检查回滚时任务是否被丢弃。'),
+    path:'/learn/dispatch-after-commit/#try-it',action:t('Try rolling back','动手回滚'), ref:'queues',
+  },
+  {
+    id:'worker',title:t('Only queued mail still uses the old name','只有队列邮件还在用旧名称'),
+    trace:'.env → Nova\nphp artisan config:cache\nnew process → Nova\nqueue:work → Orbit',
+    question:t('Which process still holds the old settings?', '哪个进程还保留旧配置？'),
+    options:[t('The running worker','常驻队列进程'),t('A new CLI process','新启动的命令行进程')],correct:0,
+    reason:t('A running worker keeps boot-time configuration. Let it finish the current job, then replace it under a process manager. Compare the name in a new job with a fresh command.', '队列进程保留了启动时的配置。等当前任务处理完，由进程管理器启动新进程。再比较新任务和新命令行进程读到的名称。'),
+    path:'/tools/env-check/#try-it',action:t('Rebuild the cache','重建缓存'), ref:'queues',
+  },
+];
+---
+<section class="field-guide" data-directory-lab data-experiment="diagnosis" aria-labelledby="guide-title">
+  <header>
+    <h2 id="guide-title">{t('Read the clues','看现象，找原因')}</h2>
+    <p>{t('Pick a symptom. Make a prediction, then reproduce it in a free lab.', '选一个现象，先猜原因，再到免费实验里复现。')}</p>
+    <span data-count hidden></span>
+  </header>
+  <div>
+    {cases.map((item,i)=><details open={i===0} data-step-code={item.id} id={'case-'+item.id}>
+      <summary><span>0{i+1}</span>{item.title}<Icon name="check" size={16}/><Icon name="down" size={16}/></summary>
+      <div class="evidence">
+        <pre>{item.trace}</pre>
+        <h3>{item.question}</h3>
+        <div class="options" hidden>{item.options.map((label,index)=><button type="button" data-answer={index===item.correct?'yes':'no'} aria-pressed="false">{label}</button>)}</div>
+        <div role="status"><strong></strong><p>{item.reason}</p></div>
+        <a class="text-link" href={href(item.path)}>{item.action}<Icon name="right" size={15}/></a>
+        <a class="text-link reference" href={docs+'/'+item.ref}>{t('Documentation','查阅文档')}<Icon name="external" size={14}/></a>
+      </div>
+    </details>)}
+    <div data-lab-recap hidden><a class="text-link" data-lab-next href={href('/learn/feature-tests/')}>{t('Six solved. Turn a symptom into a test','完成六道排错练习，接下来把问题写成测试')} <Icon name="right" size={15}/></a></div>
+  </div>
+</section>
+<script>
+  import { labProgress } from '../scripts/lab-progress';
+  import { localize, getLocale } from '../lib/locale';
+  const panel=document.querySelector<HTMLElement>('[data-experiment="diagnosis"]');
+  if (panel) {
+    const { t } = localize(getLocale(location.pathname));
+    const progress=labProgress(panel);
+    const count=panel.querySelector<HTMLElement>('[data-count]')!;
+    const cases=[...panel.querySelectorAll<HTMLElement>('[data-step-code]')];
+    function update() {
+      count.hidden=false;
+      count.textContent=cases.filter(item=>item.hasAttribute('data-done')).length+' / '+cases.length+t(' solved',' 已解答');
+    }
+    for (const item of cases) {
+      const status=item.querySelector<HTMLElement>('[role=status]')!;
+      status.hidden=!item.hasAttribute('data-done');
+      item.querySelector<HTMLElement>('.options')!.hidden=false;
+      const buttons=item.querySelectorAll('button');
+      for (const button of buttons) button.addEventListener('click',()=>{
+        const correct=button.dataset.answer==='yes';
+        for (const other of buttons) other.setAttribute('aria-pressed',String(button===other));
+        status.hidden=false;
+        status.querySelector('strong')!.textContent=correct?t('Correct','答对了'):t('Try again','再试一次');
+        progress.attempt(correct?item.dataset.stepCode:undefined);
+        update();
+      });
+    }
+    window.addEventListener('pageshow',update);
+    update();
+  }
+</script>
+<style>
+  .field-guide { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:18px 5vw; padding-block:32px; border-bottom:1px solid var(--line-strong); }
+  h2 { font:550 clamp(1.6rem,3vw,2.4rem)/1.15 var(--display); letter-spacing:-.04em; }
+  p { line-height:1.55; max-width:62ch; margin-block:8px; color:var(--muted); }
+  header span, summary span { font:.86rem var(--mono); color:var(--accent); }
+  details { border-top:1px solid var(--line); }
+  summary { display:flex; align-items:center; gap:10px; min-height:56px; padding:10px 0; cursor:pointer; font-weight:550; }
+  summary::-webkit-details-marker { display:none; }
+  summary :global(svg:last-child) { margin-left:auto; flex:none; }
+  details[open] summary :global(svg:last-child) { rotate:180deg; }
+  summary :global(svg:first-of-type) { display:none; }
+  [data-done] summary :global(svg:first-of-type) { display:block; color:#206442; flex:none; }
+  summary:hover { color:var(--accent); }
+  pre { background:var(--night); color:var(--night-paper); padding:16px; font:.85rem/1.65 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere; }
+  h3 { margin:16px 0 10px; font-size:1.06rem; line-height:1.45; }
+  .options { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+  button { border:1px solid var(--line-strong); padding:9px 13px; min-height:44px; cursor:pointer; font-weight:530; }
+  button:hover { border-color:var(--accent); }
+  [aria-pressed=true] { background:var(--ink); color:var(--paper); }
+  [data-answer=yes][aria-pressed=true] { background:#226241; }
+  .text-link { min-height:44px; margin-right:18px; }
+  .reference { color:var(--muted); }
+  .evidence { padding-bottom:14px; }
+  @media(max-width:710px) { .field-guide { grid-template-columns:minmax(0,1fr); } }
+</style>

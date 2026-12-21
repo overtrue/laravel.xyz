@@ -3,19 +3,26 @@ import Icon from './Icon.astro';
 import Avatar from './Avatar.astro';
 import SaveButton from './SaveButton.astro';
 import SocialLinks from './SocialLinks.astro';
-import { getFeaturedPeople } from '../data/people';
+import { getFeaturedPeople, getInterests } from '../data/people';
 import { getLocale, localize } from '../lib/locale';
-const { locale, t } = localize(getLocale(Astro.url.pathname));
+const { locale, t, href } = localize(getLocale(Astro.url.pathname));
+const interests = getInterests(locale);
 const people = getFeaturedPeople(locale);
 ---
 <div class="people-index">
-  {people.map(person => <article id={person.id} class="person" data-resource={[person.name, person.handle, person.topic, person.work, person.description].join(' ')}>
+  {people.map(person => <article id={person.id} class="person" data-kind-row={person.practice.interest} data-resource={[person.name, person.handle, person.topic, person.work, person.description, interests[person.practice.interest], person.practice.title, person.practice.task].join(' ')}>
     <div class="portrait"><Avatar handle={person.handle}/></div>
     <div class="person-copy"><h3>{person.name}</h3><p>{person.topic}</p>
       <a class="work" href={person.url}><Icon name="book" size={14}/>{person.work} <Icon name="external" size={13}/></a>
-      <details><summary>{t('About','简介')}</summary><p>{person.description}</p></details>
     </div>
     <div class="person-actions"><SocialLinks handle={person.handle} name={person.name}/><SaveButton compact item={'/stars/#' + person.id} name={person.name}/></div>
+    <details class="assignment">
+      <summary>{person.practice.title}<Icon name="down" size={15}/></summary>
+      <p>{person.description}</p>
+      <p>{person.practice.task}</p>
+      <p class="check"><strong>{t('Check your work','自检')}</strong> {person.practice.check}</p>
+      <a class="text-link" href={href(person.practice.path)}>{t('Try the exercise','动手试试')} <Icon name="right" size={15}/></a>
+    </details>
   </article>)}
 </div>
 <style>
@@ -31,12 +38,25 @@ const people = getFeaturedPeople(locale);
   .work { display:inline-flex; gap:5px; align-items:baseline; color:var(--accent); font-size:.82rem; font-weight:560; line-height:1.5; margin-top:8px; overflow-wrap:anywhere; }
   .work :global(svg) { flex:none; align-self:center; }
   .work:hover { text-decoration:underline; }
-  details { margin-top:7px; }
-  summary { min-height:22px; font-size:.79rem; color:var(--muted); cursor:pointer; width:fit-content; }
+  .assignment { margin-top:8px; border-block:1px solid var(--line); overflow-wrap:anywhere; font-size:.9rem; }
+  summary { display:flex; justify-content:space-between; align-items:center; gap:8px; min-height:48px; padding:9px 0; cursor:pointer; font-weight:560; line-height:1.35; }
+  summary::-webkit-details-marker { display:none; }
+  summary :global(svg) { flex:none; }
+  details[open] summary :global(svg) { rotate:180deg; }
+  details[open] summary,summary:hover { color:var(--accent); }
+  details p { margin:4px 0 12px; line-height:1.6; }
+  .check { border-left:2px solid var(--signal); padding-left:10px; }
+  details a { min-height:44px; }
   .person :global(.socials) { margin:3px 0 0 -8px; }
   @media(max-width:950px) { .people-index { grid-template-columns:repeat(3,minmax(0,1fr)); } }
   @media(max-width:680px) { .people-index { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-  @media(max-width:345px) { .people-index { column-gap:13px; } }
+  @media(max-width:540px) {
+    .people-index { grid-template-columns:1fr; }
+    .person:not([hidden]) { display:grid; grid-template-columns:clamp(86px,26vw,120px) 1fr; gap:0 16px; }
+    .portrait { grid-row:1/3; aspect-ratio: .83; }
+    .person-copy { margin:0; }
+    .assignment { grid-column:1/-1; }
+  }
   @media (hover:hover) and (prefers-reduced-motion:no-preference) {
     .portrait :global(img) { transition:transform .45s cubic-bezier(.2,.7,.2,1); }
     .person:is(:hover,:focus-within) .portrait :global(img) { transform:scale(1.055); }

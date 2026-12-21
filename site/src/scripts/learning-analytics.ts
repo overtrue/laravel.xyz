@@ -16,7 +16,7 @@ const lastPhpPath = 'orbit:analytics:last-php-path';
 
 function learningParams(): Parameters {
   const context = document.querySelector<HTMLElement>('[data-learning-context]')?.dataset.learningContext;
-  if (!context) return { series:'php', learning_path:'tool', site_locale:getLocale(location.pathname) };
+  if (!context) return { series:'php', learning_path:document.querySelector('[data-directory-lab]') ? 'directory' : 'tool', site_locale:getLocale(location.pathname) };
   const { series, courseId, lessonId, defaultPath, positions }: LearningContext = JSON.parse(context);
   const choice = series === 'php' ? getSavedChoice() : null;
   let path = choice ? choice.track + '/' + choice.skill : defaultPath;

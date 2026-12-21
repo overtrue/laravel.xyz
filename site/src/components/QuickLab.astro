@@ -97,7 +97,7 @@ const lessonPath = '/learn/' + lab.lesson + '/';
   .lab-console { display:grid; grid-template-columns:minmax(0,1fr); align-content:center; border-left:1px solid var(--line); }
   .lab-file { color:var(--lab-ink); }
   .snippet { margin:9px 0 15px; padding:12px 14px; border-radius:var(--radius); background:var(--night); color:var(--night-ink); }
-  pre { margin:0; overflow-x:auto; font:400 .86rem/1.6 var(--mono); }
+  pre { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; overflow-x:auto; font:400 .86rem/1.6 var(--mono); }
   .lab-output { display:flex; align-items:baseline; gap:7px; padding-top:6px; color:#bedfbd; font:.72rem/1.55 var(--mono); }
   .lab-output code { overflow-wrap:anywhere; }
   .lab-options { display:flex; flex-wrap:wrap; gap:7px; }

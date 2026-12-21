@@ -62,7 +62,7 @@ npm run build
 | `lab_complete` | 达成全部目标。与手动标记课时完成分开计算 |
 | `lab_next_lesson` | 同一标签页内，最近完成实验后的 30 分钟内，下一次打开的不同未完成课时是实验推荐课或当时路线的下一课。用来源实验分组，目标课时是 `next_lesson_id` |
 
-优先看新手的 `laravel-request-lab`（数量预览）、`route`（路由排错）、`first-project`（Blade 清单）和 `form-validation`（表单）。其他实验包括 `stock`、`composer`、`queries`、`assertions`、`pages`、`form-lab`，以及用课时名标识的两项 API 和三项 Blade 组件练习。库存与事务用 `reserve`、`commit`，Go 筛选与 Rust 笔记用 `shelf`、`patch`，工具页用 `artisan`、`validation`、`schedule`、`env-check`。对比每个实验的完成数 / 开始数、续学数 / 完成数，再结合各步达成数、反复尝试和查看示例的位置排查。练习中的预期错误也可以是成功目标。重试只是排查线索，不代表已经放弃。
+优先看新手的 `laravel-request-lab`（数量预览）、`route`（路由排错）、`first-project`（Blade 清单）和 `form-validation`（表单）。其他实验包括 `stock`、`composer`、`queries`、`assertions`、`pages`、`form-lab`，以及用课时名标识的两项 API 和三项 Blade 组件练习。库存与事务用 `reserve`、`commit`，Go 筛选与 Rust 笔记用 `shelf`、`patch`，工具页用 `artisan`、`validation`、`schedule`、`env-check`。资源页的排错练习和扩展包兼容性实验分别用 `diagnosis` 和 `constraints`，学习路径为 `directory`。对比每个实验的完成数 / 开始数、续学数 / 完成数，再结合各步达成数、反复尝试和查看示例的位置排查。练习中的预期错误也可以是成功目标。重试只是排查线索，不代表已经放弃。
 
 也可以在 [GA4 Data API Explorer](https://developers.google.com/analytics/devguides/reporting/data/v1/rest/v1beta/properties/runReport?apix=true#try-it) 使用本站数字资源 ID 和[近 28 天报表模板](reports/lab-progress.json)，把返回的 JSON 保存为 `response.json`，在仓库根目录执行 `node reports/lab-summary.mjs < response.json`。第一张表按续学率排序，第二张按重复尝试数排序。只计有事件的行。模板还保留各行用户数供核对。
 

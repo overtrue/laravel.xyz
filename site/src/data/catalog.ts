@@ -7,7 +7,7 @@ import { featuredHandles } from './people';
 export const docs = 'https://laravel.com/framework/docs/13.x';
 
 export const sections = {
-  resources: { en: ['Laravel troubleshooting guide', 'Trace a form redirect, a slow query, a repeated page or a missing job. Then look up the tools and references for your project.'], zh: ['Laravel 排错指南', '排查表单跳转、查询变慢、翻页重复和队列时序问题，也可以按名称查找项目所需的资料。'] },
+  resources: { en: ['Laravel troubleshooting guide', 'Diagnose six requests, queries and queue problems using sample traces. Then look up the tools and references for your project.'], zh: ['Laravel 排错指南', '排查表单跳转、查询变慢、翻页重复和队列时序问题，也可以按名称查找项目所需的资料。'] },
   docs: { en: ['Documentation', 'Choose the docs for the Laravel version in your project.'], zh: ['文档导航', '按项目里的 Laravel 版本找文档。'] },
   reading: { en: ['The bookshelf', 'Pick a book for your next project, or browse courses from other Laravel developers.'], zh: ['社区书架', '为下一个项目挑一本书，也可以看看其他 Laravel 开发者的课程。'] },
   packages: { en: ['Package directory', 'Start with the problem you need to solve. Check PHP and Illuminate requirements on Packagist before installing.'], zh: ['扩展包目录', '从你要解决的问题出发。安装前到 Packagist 核对 PHP 和 Illuminate 的版本约束。'] },
@@ -33,6 +33,8 @@ type Category = keyof typeof categories;
 interface Resource {
   title: string;
   archived?: boolean;
+  abandoned?: boolean;
+  bookmark?: string;
   description: string;
   href: string;
   category: Category;
@@ -58,13 +60,13 @@ const reading: LocalResource[] = [
   { title: 'Developing a Laravel package', description: 'Learn how service providers, package discovery, configuration, and resources fit together before publishing a library.', href: `${docs}/packages`, category: 'doc', detail: 'Official', keywords: 'composer package discovery service provider', zh: { title: '开发 Laravel 扩展包', description: '准备发布扩展包时，查清服务提供者、自动发现、配置和资源的组织方式。', detail: '英文 · 官方', keywords: 'Composer 发布 服务提供者 自动发现' } },
   { title: 'PHP manual', description: 'Look up syntax, standard library functions, and behavior around dates, arrays, and strings.', href: 'https://www.php.net/manual/en/', category: 'doc', detail: 'Official', zh: { title: 'PHP 手册', description: '查语言语法、标准库和函数参数。处理日期、数组和字符串时尤其省时间。', href: 'https://www.php.net/manual/zh/', detail: '中文 · 官方' } },
   { title: 'Composer documentation', description: 'Understand version constraints, lock files, autoloading, and dependency conflicts.', href: 'https://getcomposer.org/doc/', category: 'doc', detail: 'Official', zh: { title: 'Composer 文档', description: '弄清版本约束、锁文件、自动加载和依赖冲突。', detail: '英文 · 官方' } },
-  { title: 'Getting Started with Laravel', description: 'A short official video course that walks through a complete first web application.', href: 'https://laravel.com/learn', category: 'course', detail: 'Official video course', keywords: 'beginner installation', zh: { description: '短课，适合第一次跟着做完一个完整 Web 应用。', detail: '英文 · 官方视频', keywords: '安装 初学 入门' } },
+  { title: 'Getting Started with Laravel', description: 'An official video course that walks through a complete first web application.', bookmark: 'https://laravel.com/learn', href: 'https://www.youtube.com/watch?v=MOLZOXqaomM', category: 'course', detail: 'Official video course', keywords: 'beginner installation', zh: { description: '适合第一次跟着做完一个完整 Web 应用。', detail: '英文 · 官方视频', keywords: '安装 初学 入门' } },
   { title: 'Laravel From Scratch (2026)', description: 'A practical series covering routes, authentication, queues, tests, and deployment.', href: 'https://laracasts.com/series/laravel-from-scratch-2026/', category: 'course', detail: 'Laracasts', keywords: 'beginner videos', zh: { description: '用一套课把路由、认证、队列、测试和部署串起来。', detail: '英文 · Laracasts', keywords: '从零 视频 入门' } },
-  { title: 'PHP Fundamentals', description: 'A short introductory series for learning PHP syntax and core concepts before starting a Laravel project.', href: 'https://laravel.com/learn/php-fundamentals', category: 'course', detail: 'Official video course', keywords: 'beginner PHP syntax', zh: { title: 'PHP 基础', description: '第一次写 PHP 时，先补上基本语法和常用概念，再去跟做 Laravel 项目。', detail: '英文 · 官方视频', keywords: 'PHP 基础 入门 语法' } },
+  { title: 'PHP Fundamentals', description: 'A short introductory series for learning PHP syntax and core concepts before starting a Laravel project.', bookmark: 'https://laravel.com/learn/php-fundamentals', href: 'https://www.youtube.com/watch?v=EX3qQqdm16I', category: 'course', detail: 'Official video course', keywords: 'beginner PHP syntax', zh: { title: 'PHP 基础', description: '第一次写 PHP 时，先补上基本语法和常用概念，再去跟做 Laravel 项目。', detail: '英文 · 官方视频', keywords: 'PHP 基础 入门 语法' } },
   { title: 'Laravel Learning Roadmap', description: 'Use Laravel Daily’s topic-by-topic roadmap to pick what to practice next. Useful when you know the basics and want a specific exercise.', href: 'https://laraveldaily.com/roadmap-learning-path', category: 'course', detail: 'Laravel Daily', keywords: 'roadmap tutorials testing deployment', zh: { title: 'Laravel 学习路线图', description: '已经会基础开发时，按路线图挑一个专题继续练。可以从数据库、测试或部署开始。', detail: '英文 · Laravel Daily', keywords: '路线 学习 测试 上线' } },
   { title: 'LearnKu web development courses', description: 'Project-based courses in Chinese. The introductory course uses Laravel 9, so match the course version when following along.', href: 'https://learnku.com/laravel/courses', category: 'course', detail: 'Chinese · Some paid', zh: { title: 'LearnKu Web 开发实战', description: '适合跟做中文项目，入门课基于 Laravel 9。跟做时注意版本。', detail: '中文 · 部分付费' } },
   { title: 'Testing Laravel', description: 'Learn to design PHPUnit and Pest tests and organize a suite for an application you maintain.', href: 'https://spatie.be/products/testing-laravel', category: 'course', detail: 'Paid video course', keywords: 'tests Pest PHPUnit', zh: { description: '接手有一定规模的项目时，了解怎样设计 PHPUnit 和 Pest 测试，怎样组织测试套件。', detail: '英文 · 付费视频', keywords: '测试 Pest PHPUnit' } },
-  { title: 'Laravel: Up & Running', description: 'Matt Stauffer’s third edition covers Laravel 10. Use it to look up framework concepts, and use current docs for setup.', href: 'https://www.oreilly.com/library/view/laravel-up/9781098153250/', category: 'book', detail: 'O’Reilly · 3rd edition', zh: { description: 'Matt Stauffer 的第三版覆盖 Laravel 10，适合查阅框架机制。新版项目的安装以官方文档为准。', detail: '英文 · O’Reilly · 第 3 版' } },
+  { title: 'Laravel: Up & Running', description: 'Matt Stauffer’s third edition covers Laravel through 11. Use it to look up framework concepts, and use current docs for setup.', bookmark: 'https://www.oreilly.com/library/view/laravel-up/9781098153250/', href: 'https://laravelupandrunning.com/', category: 'book', detail: 'O’Reilly · 3rd edition', zh: { description: 'Matt Stauffer 的第三版涵盖到 Laravel 11，适合查阅框架机制。新版项目的安装以官方文档为准。', detail: '英文 · O’Reilly · 第 3 版' } },
   { title: 'Laravel Beyond CRUD', description: 'A guide to organizing domain code as business rules grow, best read after maintaining an application.', href: 'https://spatie.be/products/laravel-beyond-crud', category: 'book', detail: 'Spatie · Paid', zh: { description: '当增删改查开始变成复杂业务时，读它了解如何组织领域代码。建议维护过一个应用后再读。', detail: '英文 · Spatie · 付费' } },
   { title: 'PHP: The Right Way', description: 'A quick reference for the PHP toolchain, Composer, exceptions, and testing.', href: 'https://phptherightway.com/', category: 'book', detail: 'Free online', zh: { title: 'PHP 之道', description: '补 PHP 工具链和编码实践基础，随手查 Composer、异常处理和自动化测试。', detail: '英文 · 免费在线阅读' } },
   { title: 'Laravel News', description: 'Follow framework releases and package announcements. Check compatibility in the package’s own repository.', href: 'https://laravel-news.com/', category: 'community', detail: 'News', zh: { description: '查看版本发布、生态动态和扩展包介绍。选型时到维护者的仓库核对兼容性。', detail: '英文 · 资讯' } },
@@ -117,13 +119,14 @@ const packages: LocalResource[] = packageNotes.map(([title, detail, description,
   return { title, detail: enDetail, description: enDescription, keywords: enKeywords, category: 'package', href: `https://packagist.org/packages/${title}`, zh: { detail, description, keywords } };
 });
 
+const abandoned = new Set(['overtrue/laravel-lang', 'overtrue/laravel-passport-cache-token']);
 const archive: LocalResource[] = [...new Set(previousPackages)]
   .filter((name) => !recommended.has(name))
   .map((title) => ({
-    title, archived:true, category: 'package', detail: 'From the original directory',
-    description: 'Check version constraints, maintenance status, and installation instructions.',
+    title, archived:true, abandoned:abandoned.has(title), category: 'package', detail: 'From the original directory',
+    description: abandoned.has(title) ? 'Marked abandoned on Packagist. For maintaining existing projects only.' : 'Check version constraints, maintenance status, and installation instructions.',
     href: `https://packagist.org/packages/${title}`,
-    zh: { detail: '原站收藏', description: '查看包的版本约束、维护状态和安装说明。' },
+    zh: { detail: '原站收藏', description: abandoned.has(title) ? 'Packagist 已标为停止维护，仅供查阅旧项目。' : '查看包的版本约束、维护状态和安装说明。' },
   }));
 
 const people: LocalResource[] = previousPeople.filter(({ github_id }) => !featuredHandles.has(github_id.toLowerCase())).map(({ name, github_id }) => ({
@@ -144,14 +147,16 @@ export function resourceTabs(locale: Locale) {
     { href: href('/reading/'), label: t('External courses & books', '外部课程与书籍') },
     { href: href('/packages/'), label: t('Packages', '扩展包') },
     { href: href('/ecosystem/'), label: t('Ecosystem guide', '生态选型指南') },
+    { href: href('/stars/'), label: t('People', '人物') },
     { href: href('/sites/'), label: t('Community', '社区') },
   ];
 }
 
 export function getResources(section: Section, locale: Locale) {
+  const { href } = localize(locale);
   const entries = section === 'packages' ? [...packages, ...archive] : [...reading, ...packages, ...people];
   return entries.filter((entry) => sectionCategories[section].includes(entry.category))
-    .map(({ zh, ...entry }) => ({ ...entry, ...(locale === 'zh' ? zh : {}), key:entry.href }));
+    .map(({ zh, ...entry }) => ({ ...entry, ...(locale === 'zh' ? zh : {}), key:entry.bookmark ?? entry.href, href:href(entry.href) }));
 }
 
 export const tools = [

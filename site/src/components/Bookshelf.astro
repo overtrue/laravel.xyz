@@ -3,8 +3,13 @@ import Icon from './Icon.astro';
 import SaveButton from './SaveButton.astro';
 import { getResources } from '../data/catalog';
 import { getLocale, localize } from '../lib/locale';
-const { locale, t } = localize(getLocale(Astro.url.pathname));
+const { locale, t, href } = localize(getLocale(Astro.url.pathname));
 const books = getResources('reading',locale).filter(entry => entry.category === 'book').slice(0,3);
+const notes = [
+  [t('Find one mechanism','查清一个机制'),t('Use the third edition to trace how errors reach a Blade form. Then compare a redirect with a JSON response on Laravel 13. Leave setup instructions to the current manual.', '用第三版理清错误如何到达 Blade 表单，再在 Laravel 13 对照跳转和 JSON 响应。安装步骤看当前版本的文档。'),'/tools/form-lab/'],
+  [t('Extract a business rule','提炼业务规则'),t('Consider a reservation request sent twice. Write down what must stay unchanged across both calls before deciding which class should own that rule.', '假设同一预订请求发了两次。先写出两次调用间哪些数据必须保持不变，再决定由哪个类负责这条规则。'),'/learn/reservation-idempotency/'],
+  [t('Fix an autoloading mistake','排查类加载错误'),t('Read the Composer section. Map a namespaced class to a file path by hand, then test what happens if just the filename changes case.', '从 Composer 一节开始。先按命名空间手算文件路径，再试试只改文件名大小写会发生什么。'),'/learn/composer-autoload-lab/#try-it'],
+];
 ---
 <fieldset class="book-desk"><legend class="sr-only">{t('Choose a book to preview','选择一本书查看详情')}</legend>
   <div class="book-deck">{books.map((book,i) => <label>
@@ -17,7 +22,9 @@ const books = getResources('reading',locale).filter(entry => entry.category === 
       </svg>
     </span>
   </label>)}</div>
-  {books.map((book,i) => <div class="edition" data-edition={i}><span>{book.detail}</span><a href={book.href}>{t('Visit book site','去书籍官网')} <Icon name="external" size={14}/><span class="sr-only"> · {book.title}</span></a><SaveButton compact item={book.key} name={book.title}/></div>)}
+  {books.map((book,i) => <div class="edition" data-edition={i}><span>{book.detail}</span><a href={book.href}>{t('Visit book site','去书籍官网')} <Icon name="external" size={14}/><span class="sr-only"> · {book.title}</span></a><SaveButton compact item={book.key} name={book.title}/>
+    <div class="book-note"><strong>{notes[i][0]}</strong><p>{notes[i][1]}</p><a href={href(notes[i][2])}>{t('Try a free exercise','免费实操')} <Icon name="right" size={15}/></a></div>
+  </div>)}
 </fieldset>
 <style>
 .book-desk { min-width:0; margin:0; padding:clamp(15px,2.2vw,26px) clamp(15px,2.5vw,36px) 0; border:0; background:#eeeae2; }
@@ -31,7 +38,9 @@ const books = getResources('reading',locale).filter(entry => entry.category === 
 .book-deck input:checked+.jacket { transform:translateY(-6px); box-shadow:0 6px 0 -1px #655a53; }
 .book-deck input:focus-visible+.jacket { outline:2px solid var(--accent); outline-offset:3px; }
 .book-deck label:hover .jacket { transform:translateY(-5px); }
-.edition { display:none; border-top:2px solid #746b65; align-items:center; gap:5px 10px; min-height:45px; }
+.book-note { flex-basis:100%; line-height:1.45; font-size:.92rem; padding-top:10px; border-top:1px solid #746b6550; }
+.book-note p { margin:5px 0 0; }
+.edition { display:none; flex-wrap:wrap; border-top:2px solid #746b65; align-items:center; gap:5px 10px; min-height:45px; }
 .book-desk:has([value="0"]:checked) [data-edition="0"],.book-desk:has([value="1"]:checked) [data-edition="1"],.book-desk:has([value="2"]:checked) [data-edition="2"] { display:flex; }
 .edition>span { margin-right:auto; color:#564f47; font-size:.76rem; }
 .edition a { display:inline-flex; align-items:center; gap:5px; min-height:38px; font-size:.82rem; font-weight:585; }

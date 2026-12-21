@@ -1,0 +1,178 @@
+---
+import Icon from './Icon.astro';
+import { getLocale, localize } from '../lib/locale';
+interface Props { id:'docs'|'packages'|'sites'|'jobs' }
+const { id } = Astro.props;
+const { t, href } = localize(getLocale(Astro.url.pathname));
+const topics = [
+  ['routing',t('A URL gives 404','地址返回 404'),'php artisan route:list --path=tasks',t('Match the method and URI first. A registered route can still return 404 when a bound model is missing.', '先核对请求方法和路径。已注册的路由也可能因为绑定的模型不存在而返回 404。')],
+  ['validation',t('A field fails validation','字段验证失败'),"validator(['due_at' => null], ['due_at' => 'nullable|date'])->passes()",t('Run this in Tinker. Remove nullable, then omit the key completely. You should see true, false, true in order.', '在 Tinker 里执行。再删掉 nullable，最后把第一个参数换成空数组。应依次得到 true、false、true。')],
+  ['eloquent-relationships',t('Repeated SQL queries','重复查询'),"Task::with('project')->take(10)->get()",t('In Taskboard, compare the query count when rendering ten project names with and without with(). The relation must be defined on Task first.', '先在 Task 模型定义 project 关联。渲染十个项目名时，比较使用和去掉 with() 后的查询次数。')],
+  ['scheduling',t('A scheduled report is missing','定时报表没有执行'),'php artisan schedule:list',t('Check for the command and its next run. A listed entry tells you the definition loaded. Check the runner separately.', '核对命令和下次执行时间。列表中出现命令说明定义已加载，执行器是否运行还得单独确认。')],
+];
+const examples = [
+  [t('Redirects','表单跳转'),t('Why does the second response hide the validation error?', '为什么第二次响应里看不到验证错误？'),
+    'POST /tasks · title="" · Accept: text/html\n302 → GET /tasks → 200',
+    t('I expected an error beside the title. The page reloads with no message. With Accept: application/json I see 422 and errors.title. Which session assertion and Blade directive should I check?', '预期标题旁出现错误，实际只刷新了页面。改成 Accept: application/json 时能看到 422 和 errors.title。该检查哪条会话断言和哪个 Blade 指令？')],
+  [t('Pagination','分页重复'),t('Why does ID 7 appear on two pages?', '为什么两页里都有 ID 7？'),
+    'ORDER BY id DESC · LIMIT 2\nGET /tasks?page=1 → [8,7]\nINSERT id=9\nGET /tasks?page=2 → [7,6]',
+    t('I expected [6,5]. Without the insert, I get that pair. The UI only needs a next button. How could I test cursor pagination against this example?', '预期 [6,5]。去掉插入操作时结果符合预期。界面只需要下一页按钮，如何用这个例子测试游标分页？')],
+  [t('Missing table','找不到表'),t('Why does a new Task model have no table?', '生成 Task 模型后为什么找不到表？'),
+    'php artisan make:model Task --migration\nphp artisan migrate:status → create_tasks_table · Pending',
+    t('I expected to see tasks in local SQLite. The model and migration files exist. Which step applies the migration, and how can I verify the title column afterwards?', '预期在本地 SQLite 看到 tasks。模型和迁移文件都存在。哪一步能真正执行迁移，之后如何核对标题列？')],
+];
+const criteria = [
+  [t('Someone else can run the project from my README','别人能按 README 跑起项目'),t('Try a fresh directory. Include the PHP version, SQLite setup, migration command and a URL that opens the list.', '换一个空目录试一次。写明 PHP 版本、SQLite 配置、迁移命令，以及能打开清单的地址。'),'/learn/first-project/#local-guide'],
+  [t('I can demonstrate a failed and a successful save','能演示一次失败和一次成功的保存'),t('Submit a blank title and a valid title. Record each first response and the row count after it.', '分别提交空标题和有效标题。记录每次的首次响应和提交后的行数。'),'/tools/form-lab/'],
+  [t('My test catches a deliberate regression','测试能抓住故意引入的回归'),t('Lower the limit from 120 to 119. Keep the failing test output, undo the change and rerun the same test.', '把上限从 120 改到 119。留下失败输出，还原后重跑同一个测试。'),'/learn/validation-boundary-tests/'],
+  [t('I can defend one design decision with data','能用实测数据解释一次设计选择'),t('Compare offset and cursor results after inserting one row between requests. Explain which UI requirement determined your choice.', '两次请求之间插入一行，对照偏移和游标分页结果。说明哪个界面需求决定了你的选择。'),'/learn/cursor-pagination-lab/#try-it'],
+];
+const checks = [
+  ['php',t('Only PHP fails','只有 PHP 不兼容')],
+  ['framework',t('Only Illuminate fails','只有 Illuminate 不兼容')],
+  ['both',t('Meet both requirements','同时满足两项要求')],
+];
+---
+<section class="desk" id={id==='docs'?'version-desk':id+'-desk'} data-desk={id}>
+  {id==='docs' && <>
+    <header><h2>{t('Find the right chapter','按问题查文档')}</h2><p>{t('Run php artisan --version in your project. Use its major version, even if a tutorial uses a newer one.', '在项目中运行 php artisan --version。按实际主版本查找，即使教程用了更新版。')}</p></header>
+    <div>
+      <div class="controls" hidden>
+        <label>Laravel PHP<select name="major"><option>13</option><option>12</option></select></label>
+        <label>{t('Symptom','问题')}<select name="chapter">{topics.map(([slug,title])=><option value={slug}>{title}</option>)}</select></label>
+      </div>
+      {topics.map(([slug,title,command,note])=><article data-topic={slug}>
+        <h3>{title}</h3><pre>{command}</pre><p>{note}</p>
+        {[13,12].map(major=><a class="text-link" data-major={major} href={'https://laravel.com/php/docs/'+major+'.x/'+slug}>{major}.x · {slug}<Icon name="external" size={15}/></a>)}
+      </article>)}
+    </div>
+  </>}
+  {id==='packages' && <>
+    <header><h2>{t('Will this package fit?', '这个包能装吗？')}</h2><p>{t('Try a fictional task exporter. Compare its two declared requirements before asking Composer to resolve the full dependency tree.', '以虚构的待办导出扩展为例。先判断两个直接依赖，再交给 Composer 解析完整依赖树。')}</p></header>
+    <div data-directory-lab data-experiment="constraints">
+      <pre>php                  ^8.3{"\n"}illuminate/support   ^12.0</pre>
+      <div class="controls" hidden>
+        <label>PHP<select name="php"><option>8.2</option><option>8.3</option><option>8.4</option></select></label>
+        <label>illuminate/support<select name="support"><option>12.0</option><option>13.0</option></select></label>
+        <button type="button" class="button primary" data-compare>{t('Compare','检查版本')}</button>
+      </div>
+      <div role="status" data-verdict hidden></div>
+      <ul hidden>{checks.map(([key,label])=><li data-step-code={key}><Icon name="check" size={15}/>{label}</li>)}</ul>
+      <div data-lab-recap hidden><a class="text-link" data-lab-next href={href('/learn/composer-autoload-lab/')}>{t('Now trace a missing class','继续排查类加载失败')}<Icon name="right" size={15}/></a></div>
+      <details><summary>{t('How to read the two ranges','看懂两个版本区间')}</summary>
+        <p>{t('^8.3 includes 8.3 up to but excluding 9.0. ^12.0 stops before 13.0. PHP 8.4 with Illuminate 12.0 satisfies both. A newer framework may fail the second limit. Check real packages in a local project with composer require vendor/package --dry-run, replacing the sample name.', '从 8.3 开始到 9.0 之前都符合 ^8.3。^12.0 不含 13.0。PHP 8.4 和 Illuminate 12.0 同时符合，更新的框架反而可能不符合第二项。替换为真实包名后在本地项目运行 composer require vendor/package --dry-run 核对。')}</p>
+        <a class="text-link" href="https://getcomposer.org/doc/articles/versions.md#caret-version-range-">{t('Composer version rules','Composer 版本规则')} <Icon name="external" size={15}/></a>
+      </details>
+    </div>
+  </>}
+  {id==='sites' && <>
+    <header><h2>{t('Draft a reproducible question','写一份可复现的提问')}</h2><p>{t('Pick an example and adapt it locally. Replace the sample versions and results with your own observations. Remove credentials and personal data before sharing.', '选择示例，在本地改成自己实测的版本和结果。分享前删掉凭据和个人信息。')}</p></header>
+    <div>
+      <div class="controls" hidden><label>{t('Example','示例')}<select name="sample">{examples.map(([name],i)=><option value={i}>{name}</option>)}</select></label></div>
+      {examples.map(([,title,trace,body],i)=><article data-topic={i}>
+        <pre>{'# '+title+'\n\nLaravel 13 · PHP 8.3 · SQLite\n\n'+trace+'\n\n'+body}</pre>
+        <button type="button" class="button" data-download hidden><Icon name="down" size={16}/>{t('Download Markdown','下载 Markdown 草稿')}</button>
+      </article>)}
+    </div>
+  </>}
+  {id==='jobs' && <>
+    <header><h2>{t('Can you show your work?', '作品准备好了吗？')}</h2><p>{t('Tick only what you can demonstrate today. Use the next gap to plan a practice session. This is a self-check for one project.', '只勾选今天能实际演示的内容。根据第一个缺口安排练习。这份自检只针对一个项目。')}</p></header>
+    <div>
+      {criteria.map(([label],i)=><label class="criterion"><input type="checkbox" value={i}/>{label}</label>)}
+      <div role="status"><strong data-total></strong>
+        {criteria.map(([,note,path])=><p data-next>{note} <a class="text-link" href={href(path)}>{t('Practice','去练习')}<Icon name="right" size={15}/></a></p>)}
+        <p hidden data-finished>{t('Now ask someone to reproduce your demo using the README alone. Note where they pause and revise that step.', '现在请别人只看 README 复现你的演示，记下对方停顿的地方，补全那一步。')}</p>
+      </div>
+    </div>
+  </>}
+</section>
+<script>
+  import { getLocale, localize } from '../lib/locale';
+  import { labProgress } from '../scripts/lab-progress';
+  const { t }=localize(getLocale(location.pathname));
+  const desk=document.querySelector<HTMLElement>('[data-desk]');
+  if (desk) {
+    const select=(name:string)=>desk.querySelector<HTMLSelectElement>('[name="'+name+'"]')!.value;
+    const controls=desk.querySelector<HTMLElement>('.controls');
+    if (controls) controls.hidden=false;
+    const id=desk.dataset.desk;
+    if (id==='docs' || id==='sites') {
+      function display() {
+        const value=select(id==='docs'?'chapter':'sample');
+        for (const topic of desk!.querySelectorAll<HTMLElement>('[data-topic]')) topic.hidden=topic.dataset.topic!==value;
+        for (const link of desk!.querySelectorAll<HTMLElement>('[data-major]')) link.hidden=link.dataset.major!==select('major');
+      }
+      desk.addEventListener('change',display);
+      window.addEventListener('pageshow',display);
+      display();
+      for (const button of desk.querySelectorAll<HTMLButtonElement>('[data-download]')) {
+        button.hidden=false;
+        button.addEventListener('click',()=>{
+          const file=new Blob([button.parentElement!.querySelector('pre')!.textContent+'\n'],{type:'text/markdown;charset=utf-8'});
+          const link=document.createElement('a');
+          link.href=URL.createObjectURL(file);
+          link.download='laravel-question.md';
+          link.click();
+          setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+        });
+      }
+    }
+    if (id==='packages') {
+      const panel=desk.querySelector<HTMLElement>('[data-experiment]')!;
+      const progress=labProgress(panel);
+      const result=panel.querySelector<HTMLElement>('[data-verdict]')!;
+      panel.querySelector('ul')!.hidden=false;
+      panel.addEventListener('change',()=>result.hidden=true);
+      panel.querySelector('[data-compare]')!.addEventListener('click',()=>{
+        // Only the listed releases are offered, this is not a general version parser.
+        const php=select('php')!=='8.2', support=select('support')==='12.0';
+        result.hidden=false;
+        result.textContent=[
+          !php && t('PHP 8.2 is below the 8.3 minimum.', 'PHP 8.2 低于最低要求 8.3。'),
+          !support && t('Illuminate 13.0 reaches the excluded upper bound.', 'Illuminate 13.0 达到了不包含在内的上限。'),
+          php && support && t('Both ranges match. Composer still needs to check extensions and the rest of the dependency tree.', '两项都符合。Composer 还需核对扩展和其他依赖。'),
+        ].filter(Boolean).join(' ');
+        if (!php && !support) {
+          result.textContent+=' '+t('Isolate each conflict by changing one version at a time.', '每次只换一个版本，分别找出两项冲突。');
+          progress.attempt();
+        } else progress.attempt(!php ? 'php' : !support ? 'framework' : 'both');
+      });
+      const help=panel.querySelector('details')!;
+      help.addEventListener('toggle',()=>{ if (help.open) progress.hint(); });
+    }
+    if (id==='jobs') {
+      const boxes=[...desk.querySelectorAll<HTMLInputElement>('input')];
+      const steps=[...desk.querySelectorAll<HTMLElement>('[data-next]')];
+      const update=()=>{
+        const next=boxes.findIndex(box=>!box.checked);
+        const count=boxes.filter(box=>box.checked).length;
+        desk.querySelector('[data-total]')!.textContent=count+' / '+boxes.length+t(' demonstrated',' 项可演示');
+        steps.forEach((step,i)=>step.hidden=i!==next);
+        desk.querySelector<HTMLElement>('[data-finished]')!.hidden=next!==-1;
+      };
+      desk.addEventListener('change',update);
+      window.addEventListener('pageshow',update);
+      update();
+    }
+  }
+</script>
+<style>
+  .desk { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.65fr); gap:18px 6vw; border-bottom:1px solid var(--line-strong); padding-block:clamp(24px,4vw,46px); }
+  h2 { font:550 clamp(1.6rem,3vw,2.35rem)/1.16 var(--display); letter-spacing:-.035em; text-wrap:balance; }
+  p { margin:10px 0; color:var(--muted); line-height:1.6; overflow-wrap:anywhere; max-width:64ch; }
+  .controls { display:flex; align-items:end; flex-wrap:wrap; gap:12px; margin-bottom:16px; }
+  label { display:grid; gap:6px; font-size:.92rem; flex:auto; max-width:100%; }
+  select { min-width:0; min-height:44px; padding:8px; background:var(--paper); color:inherit; border:1px solid var(--control-border); font:1rem var(--sans); }
+  pre { padding:16px; background:var(--wash); border-left:2px solid var(--signal); font:.87rem/1.6 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere; margin:12px 0; }
+  .criterion { display:flex; align-items:center; min-height:48px; gap:12px; border-bottom:1px solid var(--line); cursor:pointer; }
+  input { accent-color:var(--accent); width:18px; height:18px; flex:none; }
+  [role=status] { padding:12px 16px; background:var(--wash); margin-top:16px; line-height:1.55; }
+  .text-link { margin-right:12px; min-height:44px; overflow-wrap:anywhere; }
+  ul { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:.88rem; padding:0; margin:16px 0; }
+  li { display:flex; align-items:center; gap:5px; }
+  li:not([data-done]) :global(svg) { opacity:0; }
+  li:not([data-done]) { background:radial-gradient(circle at 7px 50%, var(--line-strong) 3px,transparent 3px); }
+  li[data-done] { color:#216441; }
+  summary { padding:12px 0; cursor:pointer; font-weight:550; }
+  @media(max-width:740px) { .desk { grid-template-columns:minmax(0,1fr); } }
+</style>

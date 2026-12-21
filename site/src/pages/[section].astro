@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
+import Diagnosis from '../components/Diagnosis.astro';
+import DirectoryDesk from '../components/DirectoryDesk.astro';
 import ResourceGuide from '../components/ResourceGuide.astro';
 import DirectoryCover from '../components/DirectoryCover.astro';
 import type { Artwork } from '../data/artwork';
@@ -10,7 +12,7 @@ import CommunityInvite from '../components/CommunityInvite.astro';
 import PeopleCards from '../components/PeopleCards.astro';
 import Avatar from '../components/Avatar.astro';
 import SocialLinks from '../components/SocialLinks.astro';
-import { getFeaturedPeople } from '../data/people';
+import { getFeaturedPeople, getInterests } from '../data/people';
 import { profileFor } from '../data/community';
 import { categories, getResources, resourceTabs, sections, type Section } from '../data/catalog';
 import { getLocale, localize } from '../lib/locale';
@@ -31,9 +33,15 @@ const peoplePage = section === 'stars';
 const featured = peoplePage ? getFeaturedPeople(locale) : [];
 const portraits = !peoplePage ? [] : ['jessarcher','aarondfrancis','shrutibalasa','nunomaduro'].map(id => featured.find(p => p.id === id)!);
 const glyphs = { doc: 'books', course: 'play', book: 'book', community: 'globe', package: 'package', person: 'users', job: 'work' } as const;
-const kinds = [...new Set(entries.map(entry => entry.category))];
+const interests = getInterests(locale);
+const kinds = peoplePage ? Object.keys(interests) : [...new Set(entries.map(entry => entry.category))];
 const kindLabels = { doc:'Docs', course:'Courses', book:'Books', community:'Communities', package:'Packages', person:'People', job:'Jobs' };
-const catalogSection = !peoplePage && section !== 'jobs';
+function filterLabel(kind:string) {
+  if (peoplePage) return interests[kind as keyof typeof interests];
+  const category = kind as keyof typeof categories;
+  return t(kindLabels[category],categories[category].zh);
+}
+const catalogSection = section !== 'jobs';
 ---
 
 <Base {title} {description}>
@@ -54,17 +62,21 @@ const catalogSection = !peoplePage && section !== 'jobs';
     {section === 'sites' && (
       <div class="community-links"><a class="button" href={href('/stars/')}><Icon name="users" size={18} /> {t('People in Laravel', 'Laravel 人物')}</a><a class="button" href={href('/jobs/')}>{t('Job boards', '招聘与求职')} <Icon name="chevron" size={16} /></a></div>
     )}
-    {indexPage && <a href="#reference-index" class="text-link jump-index">{t('Search the full directory','搜索完整目录')} <Icon name="down" size={16}/></a>}
+    {peoplePage && <p class="editor-note">{t('Choose a skill, then open a project brief below a portrait. We wrote these exercises independently. Each includes a free way to check your work.', '先选想练的技能，再展开头像下的练习。以下题目由本站独立设计，都可以免费自检。')}</p>}
+    {!peoplePage && <a href="#reference-index" class="text-link jump-index">{t('Search the full directory','搜索完整目录')} <Icon name="down" size={16}/></a>}
+    {indexPage && <Diagnosis/>}
+    {(section==='docs' || section==='packages' || section==='jobs' || section==='sites') && <DirectoryDesk id={section}/>}
     <ResourceGuide {section}/>
-    {indexPage && <h2 id="reference-index" class="index-heading">{t('Find a reference','按名称查找资料')}</h2>}
+    {indexPage && <h2 class="index-heading">{t('Find a reference','按名称查找资料')}</h2>}
     {section === 'jobs' && <h2 class="index-heading">{t('Check current openings','查看在招岗位')}</h2>}
+    <div id="reference-index"></div>
     <div class="catalog-filter" data-catalog-controls hidden>
       <label><Icon name="search" size={19} /><span class="sr-only">{t('Filter this directory', '筛选当前目录')}</span><input id="catalog-query" type="search" placeholder={t('Filter this directory…', '搜索当前目录…')} autocomplete="off" /></label>
       <span id="catalog-count" aria-live="polite"></span>
     </div>
 
-    {kinds.length > 1 && <div class="kind-picker" data-kind-picker role="group" aria-label={t('Filter by resource type','按资源类型筛选')} hidden><button type="button" data-kind="" aria-pressed="true">{t('All','全部')}</button>
-      {kinds.map(kind => <button type="button" data-kind={kind} aria-pressed="false"><Icon name={glyphs[kind]} size={14}/>{t(kindLabels[kind],categories[kind].zh)}</button>)}</div>}
+    {kinds.length > 1 && <div class="kind-picker" data-kind-picker role="group" aria-label={peoplePage ? t('Filter people by skill','按技能筛选人物') : t('Filter by resource type','按资源类型筛选')} hidden><button type="button" data-kind="" aria-pressed="true">{t('All','全部')}</button>
+      {kinds.map(kind => <button type="button" data-kind={kind} aria-pressed="false"><Icon name={peoplePage ? 'test' : glyphs[kind as keyof typeof glyphs]} size={14}/>{filterLabel(kind)}</button>)}</div>}
     {peoplePage && <section class="people-feature" data-filter-group aria-labelledby="featured-people">
       <div class="section-heading"><h2 id="featured-people">{t('Featured people', '精选人物')}</h2></div>
       <PeopleCards/>
@@ -82,7 +94,7 @@ const catalogSection = !peoplePage && section !== 'jobs';
         <ul class:list={['catalog-grid',{'compact-index':indexPage}]} id={archived ? 'archive-list' : 'catalog-list'} role="list">
           {items.map(entry => <li data-kind-row={entry.category} data-resource={[entry.title,entry.description,entry.detail,entry.keywords,categories[entry.category][locale]].join(' ')}>
             <a href={entry.href}><span class="entry-glyph"><Icon name={glyphs[entry.category]} size={20}/></span>
-              <div><h2>{entry.title}</h2>{!archived && !indexPage && <p>{entry.description}</p>}</div>
+              <div><h2>{entry.title}</h2>{entry.abandoned && <p class="retired">{entry.description}</p>}{!archived && !indexPage && <p>{entry.description}</p>}</div>
               {!archived && <small>{indexPage ? categories[entry.category][locale] : entry.detail ?? categories[entry.category][locale]}</small>}<Icon name="external" size={17}/>
             </a><SaveButton compact item={entry.key} name={entry.title}/></li>)}
         </ul>
@@ -156,9 +168,12 @@ const catalogSection = !peoplePage && section !== 'jobs';
   });
   function revealPerson(hash: string) {
     const target = document.getElementById(hash.slice(1));
-    if (people && input.value && target?.closest('[hidden]')) {
+    if (!people || !target) return;
+    const assignment = target.querySelector('details');
+    if (assignment) assignment.open = true;
+    if ((kind || input.value) && target.closest('[hidden]')) {
       input.value = '';
-      filter();
+      selectKind('');
       target.scrollIntoView({block:'start'});
     }
   }
@@ -169,7 +184,7 @@ const catalogSection = !peoplePage && section !== 'jobs';
     }
   });
   window.addEventListener('hashchange', () => revealPerson(location.hash));
-  window.addEventListener('pageshow', filter);
+  window.addEventListener('pageshow', () => { filter(); revealPerson(location.hash); });
 </script>
 
 <style>
@@ -181,6 +196,7 @@ const catalogSection = !peoplePage && section !== 'jobs';
   .contact-sheet :global(img) { aspect-ratio:.81; height:auto; width:100%; object-fit:cover; }
   .contact-sheet span { display:block; padding:8px 3px; text-align:center; font:520 clamp(.74rem,1vw,.9rem)/1.3 var(--sans); }
   .contact-sheet a:is(:hover,:focus-visible) span { text-decoration:underline; text-underline-offset:3px; }
+  .editor-note { margin:20px 0 0; line-height:1.55; max-width:68ch; color:var(--muted); }
   .catalog-tabs { display:flex; flex-wrap:wrap; gap:0 15px; border-bottom:1px solid var(--line-strong); }
   .catalog-tabs a { position:relative; padding:13px 2px; color:var(--muted); font-size:.9rem; font-weight:550; }
   .catalog-tabs a:hover,.catalog-tabs a[aria-current] { color:var(--accent); }
@@ -227,6 +243,7 @@ const catalogSection = !peoplePage && section !== 'jobs';
   .archive summary small { color:var(--muted); margin-left:auto; font:.76rem var(--mono); }
   .archive[open] summary>svg:last-child { rotate:180deg; }
   .archive .catalog-grid a { grid-template-columns:32px minmax(0,1fr) 18px; padding-block:10px; }
+  .archive .retired { color:#95441c; font-size:.87rem; }
   .archive .entry-glyph { border:0; }
   .catalog-empty { padding:20px 0; border-top:1px solid var(--line); }
   #community-directory { scroll-margin-top:18px; }

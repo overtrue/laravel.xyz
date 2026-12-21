@@ -20,6 +20,7 @@ const furtherReading = [
 ] as const;
 const practice: Partial<Record<typeof topics[number]['id'], { path: string; title: string }>> = {
   setup: { path: '/learn/', title: t('Build your first Laravel project', '做第一个 Laravel 项目') },
+  frontend: { path: '/courses/blade-components/', title: t('Build a reusable Blade notice','制作可复用的 Blade 提示组件') },
   data: { path: '/courses/api-access/', title: t('Practice API access with Sanctum', '动手练习 Sanctum 认证') },
   async: { path: '/courses/async-work/', title: t('Build and test a queued job', '编写并测试队列任务') },
   quality: { path: '/courses/automated-tests/', title: t('Write tests that catch regressions', '写出能发现回归的测试') },
@@ -92,6 +93,7 @@ const practice: Partial<Record<typeof topics[number]['id'], { path: string; titl
                 </div>
                 <h3 id={`project-${project.id}`}><a href={project.repositoryUrl}>{project.name} <Icon name="external" size={17} /></a></h3>
                 <p>{project.description}</p>
+                <details class="source-note"><summary>{project.question}</summary><p>{project.answer}</p></details>
                 <a class="source-entry" href={project.sourceUrl}><Icon name="code" size={16} /><code>{project.entry}</code><Icon name="external" size={15} /></a>
               </li>
             ))}
@@ -113,6 +115,8 @@ const practice: Partial<Record<typeof topics[number]['id'], { path: string; titl
 </Base>
 
 <style>
+  .source-note summary { cursor:pointer; font-weight:570; padding-block:12px; line-height:1.45; }
+  .source-note summary:hover,.source-note[open] summary { color:var(--accent); }
   .saveable-choice { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:4px; }
   .project-meta :global(.save-item) { width:32px; height:32px; min-height:32px; margin-right:auto; }
 
